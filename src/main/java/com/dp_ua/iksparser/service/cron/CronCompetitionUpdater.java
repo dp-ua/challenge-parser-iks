@@ -20,6 +20,7 @@ import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.exeption.ParsingException;
 import com.dp_ua.iksparser.service.CompetitionUpdatePolicy;
 import com.dp_ua.iksparser.service.CompetitionUpdateQueue;
+import com.dp_ua.iksparser.service.UpdateBackoff;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,7 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
     private final CompetitionFacade competitionFacade;
     private final CompetitionUpdateQueue updateQueue;
     private final CompetitionUpdatePolicy updatePolicy;
+    private final UpdateBackoff backoff;
 
     private final Set<String> finishedOrCanceledStatuses = Set.of(C_FINISHED.getName(), C_CANCELED.getName());
 
@@ -124,6 +126,11 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
         }
         if (competition.isUrlNotValid()) {
             log.warn("Can't update. Competition URL is not valid, id: {}", competition.getId());
+            return;
+        }
+        if (backoff.isInBackoff(competition.getId())) {
+            log.debug("[{}] Skip scheduled update, backoff after {} failures",
+                    competition.getId(), backoff.failures(competition.getId()));
             return;
         }
         updateQueue.requestUpdate(competition.getId());

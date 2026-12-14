@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.jsoup.nodes.Document;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
@@ -26,6 +27,7 @@ import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.DayService;
 import com.dp_ua.iksparser.dba.service.EventService;
 import com.dp_ua.iksparser.dba.service.HeatService;
+import com.dp_ua.iksparser.exeption.PageNotAvailableException;
 import com.dp_ua.iksparser.exeption.ParsingException;
 import com.dp_ua.iksparser.service.parser.CompetitionPageParser;
 import com.dp_ua.iksparser.service.parser.EventPageParser;
@@ -48,6 +50,7 @@ public class DataUpdateService {
     private final DayService dayService;
     private final EventService eventService;
     private final HeatService heatService;
+    private final UpdateBackoff backoff;
 
 
     /**
@@ -68,8 +71,14 @@ public class DataUpdateService {
                 log.info("[{}] Competition page has no days, counted as a failed update day", competitionId);
                 registerUpdateFailure(competitionId);
             }
+        } catch (PageNotAvailableException e) {
+            log.warn("[{}] Competition page is not available: HTTP {}, url: {} (consecutive failures: {})",
+                    competitionId, e.getStatusCode(), e.getUrl(), backoff.failures(competitionId) + 1);
+            registerUpdateFailure(competitionId);
         } catch (Exception e) {
-            log.error("[{}]Error updating competition", competitionId, e);
+            Throwable root = ExceptionUtils.getRootCause(e);
+            log.error("[{}] Error updating competition: {}: {}; root cause: {}", competitionId,
+                    e.getClass().getSimpleName(), e.getMessage(), root == null ? "-" : root.toString(), e);
             registerUpdateFailure(competitionId);
         } catch (ParsingException e) {
             log.warn("[{}] Error parsing competition, reason:{}", competitionId, e.getMessage());
@@ -80,6 +89,7 @@ public class DataUpdateService {
     }
 
     private void registerUpdateSuccess(CompetitionEntity competition) {
+        backoff.registerSuccess(competition.getId());
         if (competition.getFailedUpdateDays() > 0) {
             competition.resetUpdateFailures();
             competitionService.save(competition);
@@ -87,6 +97,7 @@ public class DataUpdateService {
     }
 
     private void registerUpdateFailure(long competitionId) {
+        backoff.registerFailure(competitionId);
         try {
             CompetitionEntity competition = competitionService.findById(competitionId);
             if (competition != null) {

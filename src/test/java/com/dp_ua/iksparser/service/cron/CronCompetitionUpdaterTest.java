@@ -22,6 +22,7 @@ import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.service.CompetitionUpdatePolicy;
 import com.dp_ua.iksparser.service.CompetitionUpdateQueue;
+import com.dp_ua.iksparser.service.UpdateBackoff;
 
 class CronCompetitionUpdaterTest {
 
@@ -36,7 +37,7 @@ class CronCompetitionUpdaterTest {
         updateQueue = mock(CompetitionUpdateQueue.class);
         CompetitionUpdatePolicy policy = new CompetitionUpdatePolicy(new CompetitionProperties());
         updater = new CronCompetitionUpdater(competitionService,
-                mock(CompetitionFacade.class), updateQueue, policy);
+                mock(CompetitionFacade.class), updateQueue, policy, new UpdateBackoff());
     }
 
     private static String date(LocalDate date) {
