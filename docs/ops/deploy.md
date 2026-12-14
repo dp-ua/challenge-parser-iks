@@ -1,0 +1,12 @@
+# Деплой
+
+- Сборка образа: `deploy/01-build.sh` (`docker build -t iks-bot:latest -f deploy/Dockerfile .`), затем копирует
+  `docker-compose.yml`, `02-run.sh`, `db/`, `nginx/` в `/home/dp_ua/bots/docker/iks-bot`.
+- Запуск: `deploy/02-run.sh` (проверяет переменные `IKS_*`).
+- Профиль на проде: `prod` (`application-prod.yml`, БД `iks-db`). Приложение слушает 8181 за nginx.
+- Переменные окружения: `IKS_TELEGRAM_BOT_NAME`, `IKS_TELEGRAM_ADMIN_ID`, `IKS_DB_USERNAME`, `IKS_DB_PASSWORD` и токен бота.
+- Сертификаты: `deploy/certs-update-manually.txt`.
+- Откат: запустить предыдущий образ; схема меняется Hibernate `ddl-auto: update`, поэтому перед релизом с новыми
+  таблицами сделать дамп БД (`pg_dump` из контейнера `iks-db`).
+
+Дополнять по мере появления проверенных шагов; непроверенное сюда не писать.
