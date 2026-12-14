@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
+import org.slf4j.event.Level;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.core.Ordered;
@@ -73,7 +74,9 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
         List<CompetitionEntity> toUpdate = canBeUpdated.stream()
                 .filter(competition -> !updatePolicy.isStale(competition))
                 .toList();
-        log.info("[{}] Competitions: {}, stale (manual update only): {}, queued for update: {}",
+        // an empty run says nothing and repeats every few minutes, so it stays out of the INFO log
+        Level level = competitions.isEmpty() ? Level.DEBUG : Level.INFO;
+        log.atLevel(level).log("[{}] Competitions: {}, stale (manual update only): {}, queued for update: {}",
                 job, competitions.size(), canBeUpdated.size() - toUpdate.size(), toUpdate.size());
         toUpdate.forEach(this::requestCompetitionUpdate);
     }

@@ -68,7 +68,8 @@ public class DataUpdateService {
             if (competition.isFilled()) {
                 registerUpdateSuccess(competition);
             } else {
-                log.info("[{}] Competition page has no days, counted as a failed update day", competitionId);
+                log.info("[{}] Competition page has no days, counted as a failed update day, url: {}",
+                        competitionId, competition.getUrl());
                 registerUpdateFailure(competitionId);
             }
         } catch (PageNotAvailableException e) {
@@ -81,7 +82,8 @@ public class DataUpdateService {
                     e.getClass().getSimpleName(), e.getMessage(), root == null ? "-" : root.toString(), e);
             registerUpdateFailure(competitionId);
         } catch (ParsingException e) {
-            log.warn("[{}] Error parsing competition, reason:{}", competitionId, e.getMessage());
+            log.warn("[{}] Error parsing competition, reason: {}, url: {}",
+                    competitionId, e.getMessage(), competition.getUrl());
             registerUpdateFailure(competitionId);
         } finally {
             log.debug("[{}]Finished updating competition", competitionId);
