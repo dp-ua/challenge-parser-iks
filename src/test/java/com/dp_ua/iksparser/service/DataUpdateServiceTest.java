@@ -39,7 +39,7 @@ class DataUpdateServiceTest {
         competitionParser = mock(CompetitionPageParser.class);
         service = new DataUpdateService(competitionService, downloader, competitionParser,
                 mock(EventPageParser.class), mock(ApplicationEventPublisher.class), mock(DayService.class),
-                mock(EventService.class), mock(HeatService.class));
+                mock(EventService.class), mock(HeatService.class), new UpdateBackoff());
     }
 
     private CompetitionEntity competition() {
