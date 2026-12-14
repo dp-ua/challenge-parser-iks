@@ -17,6 +17,8 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Changed
 
+- An empty competition page before the start date no longer counts for the update backoff, so the schedule is picked
+  up within 20 minutes after it is published; the cron summary shows how many competitions have no usable URL.
 - A competition page answering HTTP 404/5xx is logged as one WARN line with the status and URL instead of an ERROR with
   a stack trace; other update errors carry the exception class and root cause in the first line.
 - Log noise reduced: bot session, message events and typing actions moved to DEBUG.

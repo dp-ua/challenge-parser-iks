@@ -59,6 +59,16 @@ public class CompetitionUpdatePolicy {
         return filled && isOld(competition, today);
     }
 
+    /**
+     * @return true if the competition has not started yet (or starts today): an empty page is then expected,
+     * the organizers have not published the schedule. Unknown begin date means false.
+     */
+    public boolean isAwaitingSchedule(CompetitionEntity competition, LocalDate today) {
+        return parseDate(competition, competition.getBeginDate())
+                .map(begin -> !begin.isBefore(today))
+                .orElse(false);
+    }
+
     private boolean isOld(CompetitionEntity competition, LocalDate today) {
         return parseEndDate(competition)
                 .map(end -> end.isBefore(today.minusMonths(properties.getStaleAfterMonths())))
@@ -66,14 +76,17 @@ public class CompetitionUpdatePolicy {
     }
 
     private Optional<LocalDate> parseEndDate(CompetitionEntity competition) {
-        String endDate = competition.getEndDate();
-        if (StringUtils.isBlank(endDate)) {
+        return parseDate(competition, competition.getEndDate());
+    }
+
+    private Optional<LocalDate> parseDate(CompetitionEntity competition, String date) {
+        if (StringUtils.isBlank(date)) {
             return Optional.empty();
         }
         try {
-            return Optional.of(LocalDate.parse(endDate, FORMATTER));
+            return Optional.of(LocalDate.parse(date, FORMATTER));
         } catch (DateTimeParseException e) {
-            log.warn("[{}] Can't parse end date '{}'", competition.getId(), endDate);
+            log.warn("[{}] Can't parse date '{}'", competition.getId(), date);
             return Optional.empty();
         }
     }

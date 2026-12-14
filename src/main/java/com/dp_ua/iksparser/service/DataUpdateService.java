@@ -51,6 +51,7 @@ public class DataUpdateService {
     private final EventService eventService;
     private final HeatService heatService;
     private final UpdateBackoff backoff;
+    private final CompetitionUpdatePolicy updatePolicy;
 
 
     /**
@@ -70,7 +71,7 @@ public class DataUpdateService {
             } else {
                 log.info("[{}] Competition page has no days, counted as a failed update day, url: {}",
                         competitionId, competition.getUrl());
-                registerUpdateFailure(competitionId);
+                registerUpdateFailure(competitionId, !isAwaitingSchedule(competition));
             }
         } catch (PageNotAvailableException e) {
             log.warn("[{}] Competition page is not available: HTTP {}, url: {} (consecutive failures: {})",
@@ -84,7 +85,8 @@ public class DataUpdateService {
         } catch (ParsingException e) {
             log.warn("[{}] Error parsing competition, reason: {}, url: {}",
                     competitionId, e.getMessage(), competition.getUrl());
-            registerUpdateFailure(competitionId);
+            // an empty page before the start is normal, so it must not delay the poll when the schedule appears
+            registerUpdateFailure(competitionId, !isAwaitingSchedule(competition));
         } finally {
             log.debug("[{}]Finished updating competition", competitionId);
         }
@@ -98,8 +100,18 @@ public class DataUpdateService {
         }
     }
 
+    private boolean isAwaitingSchedule(CompetitionEntity competition) {
+        return updatePolicy.isAwaitingSchedule(competition, LocalDate.now());
+    }
+
     private void registerUpdateFailure(long competitionId) {
-        backoff.registerFailure(competitionId);
+        registerUpdateFailure(competitionId, true);
+    }
+
+    private void registerUpdateFailure(long competitionId, boolean withBackoff) {
+        if (withBackoff) {
+            backoff.registerFailure(competitionId);
+        }
         try {
             CompetitionEntity competition = competitionService.findById(competitionId);
             if (competition != null) {

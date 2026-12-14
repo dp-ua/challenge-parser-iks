@@ -127,4 +127,27 @@ class CompetitionUpdatePolicyTest {
         assertFalse(policy.isFrozen(withEndDate(""), TODAY, true));
         assertFalse(policy.isFrozen(withEndDate("not a date"), TODAY, true));
     }
+
+    private CompetitionEntity withBeginDate(String beginDate) {
+        CompetitionEntity competition = new CompetitionEntity();
+        competition.setBeginDate(beginDate);
+        return competition;
+    }
+
+    @Test
+    void awaitingSchedule_beginsInFutureOrToday_isTrue() {
+        assertTrue(policy.isAwaitingSchedule(withBeginDate("20.11.2026"), TODAY));
+        assertTrue(policy.isAwaitingSchedule(withBeginDate("18.11.2026"), TODAY));
+    }
+
+    @Test
+    void awaitingSchedule_alreadyStarted_isFalse() {
+        assertFalse(policy.isAwaitingSchedule(withBeginDate("17.11.2026"), TODAY));
+    }
+
+    @Test
+    void awaitingSchedule_unknownBeginDate_isFalse() {
+        assertFalse(policy.isAwaitingSchedule(withBeginDate(null), TODAY));
+        assertFalse(policy.isAwaitingSchedule(withBeginDate("not a date"), TODAY));
+    }
 }
