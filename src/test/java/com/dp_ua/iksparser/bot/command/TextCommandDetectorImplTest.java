@@ -54,6 +54,19 @@ class TextCommandDetectorImplTest {
 
     @Test
     @SneakyThrows
+    void nullTextIsNotACommand() {
+        assertEquals(0, textCmdDetector.getParsedCommands(null).size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "a", "/a"})
+    @SneakyThrows
+    void tooShortTextIsNotACommand(String text) {
+        assertEquals(0, textCmdDetector.getParsedCommands(text).size());
+    }
+
+    @Test
+    @SneakyThrows
     void shouldNotParseCommand_Case1() {
         String text = "/tweets";
         String actual = textCmdDetector.getParsedCommands(text).toString();

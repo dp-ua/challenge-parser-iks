@@ -39,7 +39,7 @@ public class TextCommandDetectorImpl implements TextCommandDetectorService {
     }
 
     private boolean isCanBeCommand(String text) {
-        return text != null || text.length() > 2;
+        return text != null && text.length() > 2;
     }
 
     private List<CommandInterface> getParsedSimpleCommands(String text) throws NotForMeException {

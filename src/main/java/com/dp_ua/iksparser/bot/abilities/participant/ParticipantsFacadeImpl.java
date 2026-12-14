@@ -108,6 +108,7 @@ public class ParticipantsFacadeImpl extends FacadeMethods implements Participant
             validate(content, "ResponseContent for PARTICIPANTS_VIEW_MAIN not found");
             ResponseContainer container = content.getContainer(participant, competitions, subscribed);
 
+            setStateShowFindAll(chatId);
             SendMessageEvent event = SERVICE.getSendMessageEvent(chatId, editMessageId, container);
             publisher.publishEvent(event);
         });
