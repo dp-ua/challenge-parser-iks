@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to ChallengeParser (iks-bot) are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[Semantic Versioning](https://semver.org/). Tags (`vX.Y.Z`) are set by the owner only. There are no tags yet; the
+version in `pom.xml` is `2.0-SNAPSHOT`.
+
+## [Unreleased]
+
+### Added
+
+- `PageNotAvailableException` and `UpdateBackoff`: scheduled updates of a competition that keeps failing slow down
+  (20 min up to 6 h) and reset after a success.
+- Project documentation for working with an assistant: `AGENTS.md`, `docs/` (context, plan, journal, decisions, ideas, test
+  rules, design, ops).
+
+### Changed
+
+- A competition page answering HTTP 404/5xx is logged as one WARN line with the status and URL instead of an ERROR with
+  a stack trace; other update errors carry the exception class and root cause in the first line.
+- Log noise reduced: bot session, message events and typing actions moved to DEBUG.
+- Old competitions: frequent updates only inside a window, finished old competitions are frozen or marked stale.
+- Competition updates run one by one in a single-threaded executor with a queue (no concurrent update of one competition).
+- Participants search reworked.
