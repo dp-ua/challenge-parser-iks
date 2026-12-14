@@ -76,8 +76,9 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
                 .toList();
         // an empty run says nothing and repeats every few minutes, so it stays out of the INFO log
         Level level = competitions.isEmpty() ? Level.DEBUG : Level.INFO;
-        log.atLevel(level).log("[{}] Competitions: {}, stale (manual update only): {}, queued for update: {}",
-                job, competitions.size(), canBeUpdated.size() - toUpdate.size(), toUpdate.size());
+        log.atLevel(level).log("[{}] Competitions: {}, no usable url: {}, stale (manual update only): {}, queued for update: {}",
+                job, competitions.size(), competitions.size() - canBeUpdated.size(),
+                canBeUpdated.size() - toUpdate.size(), toUpdate.size());
         toUpdate.forEach(this::requestCompetitionUpdate);
     }
 
