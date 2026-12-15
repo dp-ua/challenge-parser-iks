@@ -15,6 +15,11 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 - Project documentation for working with an assistant: `AGENTS.md`, `docs/` (context, plan, journal, decisions, ideas, test
   rules, design, ops).
 
+### Fixed
+
+- Searching coaches, participants and competitions by text with `%` or `_` found nothing (double escaping) or matched
+  everything (no LIKE escape for participants); now these characters match literally.
+
 ### Changed
 
 - An empty competition page before the start date no longer counts for the update backoff, so the schedule is picked
