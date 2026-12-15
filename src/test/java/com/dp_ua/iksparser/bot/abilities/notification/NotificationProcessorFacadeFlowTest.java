@@ -1,0 +1,207 @@
+package com.dp_ua.iksparser.bot.abilities.notification;
+
+import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestCompetition;
+import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestEvent;
+import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestHeat;
+import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestHeatLine;
+import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestNotification;
+import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestParticipant;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
+
+import com.dp_ua.iksparser.bot.event.SendMessageEvent;
+import com.dp_ua.iksparser.configuration.NotificationConfigProperties;
+import com.dp_ua.iksparser.configuration.TelegramBotProperties;
+import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
+import com.dp_ua.iksparser.dba.entity.NotificationQueueEntity;
+import com.dp_ua.iksparser.dba.entity.NotificationStatus;
+import com.dp_ua.iksparser.dba.repo.NotificationQueueRepository;
+import com.dp_ua.iksparser.testdata.DayTestUtils;
+
+/** Sending, filtering and cleaning of the notification queue in {@link NotificationProcessorFacade}. */
+class NotificationProcessorFacadeFlowTest {
+
+    private static final String ADMIN_CHAT = "admin-chat";
+    private static final String USER_CHAT = "user-chat";
+    private static final long FIRST_ID = 1L;
+    private static final long SECOND_ID = 2L;
+
+    private NotificationQueueService queueService;
+    private NotificationQueueRepository repository;
+    private NotificationMessageBuilder messageBuilder;
+    private ApplicationEventPublisher publisher;
+    private TelegramBotProperties botProperties;
+    private NotificationConfigProperties config;
+    private NotificationProcessorFacade facade;
+
+    @BeforeEach
+    void setUp() {
+        queueService = mock(NotificationQueueService.class);
+        repository = mock(NotificationQueueRepository.class);
+        messageBuilder = mock(NotificationMessageBuilder.class);
+        publisher = mock(ApplicationEventPublisher.class);
+        botProperties = mock(TelegramBotProperties.class);
+        config = new NotificationConfigProperties();
+        facade = new NotificationProcessorFacade(queueService, repository, messageBuilder, publisher, botProperties, config);
+        when(botProperties.isAdmin(ADMIN_CHAT)).thenReturn(true);
+    }
+
+    /** A notification whose heat line sits in a full chain up to the competition. */
+    private NotificationQueueEntity notification(String chatId, long id, CompetitionEntity competition) {
+        var day = DayTestUtils.day(1);
+        day.setCompetition(competition);
+        var event = createTestEvent();
+        event.setDay(day);
+        var heat = createTestHeat();
+        heat.setEvent(event);
+        var participant = createTestParticipant();
+        var heatLine = createTestHeatLine(participant, heat);
+        heatLine.setHeat(heat);
+        var notification = createTestNotification(chatId, participant, heatLine);
+        notification.setId(id);
+        return notification;
+    }
+
+    private static NotificationMessage message(CompetitionEntity competition, long... notificationIds) {
+        return NotificationMessage.builder()
+                .competition(competition)
+                .text("text")
+                .notificationIds(java.util.Arrays.stream(notificationIds).boxed().toList())
+                .build();
+    }
+
+    private void chatHasNotifications(String chatId, NotificationQueueEntity... notifications) {
+        when(queueService.markAsProcessing(chatId)).thenReturn(notifications.length);
+        when(queueService.getProcessingNotifications(chatId)).thenReturn(List.of(notifications));
+    }
+
+    @Test
+    @DisplayName("with onlyForAdmin only the admin chat is processed")
+    void onlyForAdmin_processesOnlyAdminChat() {
+        config.setOnlyForAdmin(true);
+        when(repository.findDistinctChatIdsByStatus(NotificationStatus.NEW)).thenReturn(List.of(USER_CHAT, ADMIN_CHAT));
+
+        facade.processAllPendingNotifications();
+
+        verify(queueService).markAsProcessing(ADMIN_CHAT);
+        verify(queueService, never()).markAsProcessing(USER_CHAT);
+    }
+
+    @Test
+    void withoutAdminRestriction_processesEveryChat() {
+        config.setOnlyForAdmin(false);
+        when(repository.findDistinctChatIdsByStatus(NotificationStatus.NEW)).thenReturn(List.of(USER_CHAT, ADMIN_CHAT));
+
+        facade.processAllPendingNotifications();
+
+        verify(queueService).markAsProcessing(ADMIN_CHAT);
+        verify(queueService).markAsProcessing(USER_CHAT);
+    }
+
+    @Test
+    @DisplayName("a broken database call does not stop the scheduler thread")
+    void repositoryFailure_isSwallowed() {
+        when(repository.findDistinctChatIdsByStatus(NotificationStatus.NEW)).thenThrow(new IllegalStateException("db down"));
+
+        assertThatCode(() -> facade.processAllPendingNotifications()).doesNotThrowAnyException();
+    }
+
+    @Test
+    void notificationsDisappearedAfterMarking_nothingIsBuilt() {
+        when(queueService.markAsProcessing(USER_CHAT)).thenReturn(2);
+        when(queueService.getProcessingNotifications(USER_CHAT)).thenReturn(List.of());
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(messageBuilder, never()).buildAggregatedMessages(any());
+    }
+
+    @Test
+    @DisplayName("a message that could not be sent is marked as error, not as sent")
+    void sendFailure_marksNotificationsAsError() {
+        var competition = createTestCompetition();
+        chatHasNotifications(USER_CHAT, notification(USER_CHAT, FIRST_ID, competition));
+        when(messageBuilder.buildAggregatedMessages(any())).thenReturn(List.of(message(competition, FIRST_ID)));
+        doThrow(new IllegalStateException("telegram is down")).when(publisher).publishEvent(any(SendMessageEvent.class));
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(queueService).markAsError(List.of(FIRST_ID), "Failed to send telegram message");
+        verify(queueService, never()).markAsSent(anyList());
+    }
+
+    @Test
+    @DisplayName("the notifications are grouped by competition and every competition gets its own message")
+    void severalCompetitions_areSentSeparately() {
+        var firstCompetition = createTestCompetition("First");
+        firstCompetition.setId(10L);
+        var secondCompetition = createTestCompetition("Second");
+        secondCompetition.setId(20L);
+        chatHasNotifications(USER_CHAT, notification(USER_CHAT, FIRST_ID, firstCompetition),
+                notification(USER_CHAT, SECOND_ID, secondCompetition));
+        when(messageBuilder.buildAggregatedMessages(any())).thenReturn(
+                List.of(message(firstCompetition, FIRST_ID), message(secondCompetition, SECOND_ID)));
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(queueService).markAsSent(List.of(FIRST_ID));
+        verify(queueService).markAsSent(List.of(SECOND_ID));
+        verify(queueService, never()).markAsError(anyList(), anyString());
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<java.util.Map<CompetitionEntity, List<NotificationQueueEntity>>> grouped =
+                ArgumentCaptor.forClass(java.util.Map.class);
+        verify(messageBuilder).buildAggregatedMessages(grouped.capture());
+        assertThat(grouped.getValue()).containsOnlyKeys(firstCompetition, secondCompetition);
+    }
+
+    @Test
+    void stuckNotifications_areResetToNew_andRecentOnesAreLeft() {
+        var competition = createTestCompetition();
+        var stuck = notification(USER_CHAT, FIRST_ID, competition);
+        stuck.setCreated(LocalDateTime.now().minusMinutes(30));
+        var recent = notification(USER_CHAT, SECOND_ID, competition);
+        recent.setCreated(LocalDateTime.now().minusMinutes(1));
+        when(repository.findByStatus(NotificationStatus.PROCESSING)).thenReturn(List.of(stuck, recent));
+
+        facade.resetStuckNotifications(10);
+
+        verify(queueService).resetStatus(List.of(FIRST_ID), NotificationStatus.NEW);
+    }
+
+    @Test
+    void noStuckNotifications_resetsNothing() {
+        when(repository.findByStatus(NotificationStatus.PROCESSING)).thenReturn(List.of());
+
+        facade.resetStuckNotifications(10);
+
+        verify(queueService, never()).resetStatus(anyList(), any());
+    }
+
+    @Test
+    void cleanup_deletesNotificationsProcessedBeforeTheThreshold() {
+        var before = LocalDateTime.now();
+
+        facade.cleanupOldNotifications(7);
+
+        var threshold = ArgumentCaptor.forClass(LocalDateTime.class);
+        verify(repository).deleteByProcessedAtBefore(threshold.capture());
+        assertThat(threshold.getValue()).isBetween(before.minusDays(7).minusSeconds(5), LocalDateTime.now().minusDays(7));
+    }
+}
