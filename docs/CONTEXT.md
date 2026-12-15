@@ -81,11 +81,13 @@ there. Anything worth keeping goes to the files above.
   and a comment in `application-common.yml`. Secrets only as environment variables (`IKS_*`).
 - No magic strings and numbers: constants (`Constants`, `Icon`, enums). Texts of exceptions used once stay in place.
 - Null and emptiness checks through `Objects`, `StringUtils`, `CollectionUtils` where a utility fits.
+- Local variables are declared with `var`. No raw `== null` / `!= null`: use `Objects.isNull/nonNull`, `StringUtils`, `CollectionUtils`.
 - Comments: only "why" (a site or Telegram limit, a workaround, an invariant, the contract of a public method). No step
   numbers, dates or links to `docs/` in comments.
 - Parsing the source site is fragile: parse into typed results, never swallow an exception silently, and make an
   unexpected page shape visible in the log (see "Logging").
 - When I edit a file for any reason I check it against these rules and refactor a little if that is not hard.
+  The same applies to its test: a touched test class is converted to `docs/test-rules.md` (factories, `var`, whole-object checks).
 
 ## Logging
 
