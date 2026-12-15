@@ -14,7 +14,7 @@
 
 | Шаг | Что | Статус | Размер | Следующее действие |
 |-----|-----|--------|--------|--------------------|
-| [9](#step-9) | Тестовое покрытие и приведение кода и тестов к правилам | - | L | 9.1 фабрики тестовых данных |
+| [9](#step-9) | Тестовое покрытие и приведение кода и тестов к правилам | 9.1 готово | L | 9.2 недавно менявшийся код |
 | [3](#step-3) | Баги из ReadMe: состояние поиска, детектор команд, битые дни | - | M | 3.1 воспроизвести баг со страницами |
 | [7](#step-7) | Текст ответа для незаполненного события | - | S | 7.1 найти, где сейчас строится ответ |
 | [8](#step-8) | Технический долг: версии, миграции схемы, CI | - | M | 8.1 обновление Spring Boot (до шага 5) |
@@ -71,10 +71,6 @@
 Принцип: каждый подэтап - отдельный коммит; сначала тесты на текущее поведение (если поведение неверное, баг в
 `docs/decisions.md`, не чинить молча), потом рефакторинг под защитой тестов. После каждой группы поднять порог JaCoCo.
 
-- [ ] 9.1 Фабрики тестовых данных: `CompetitionTestUtils`, `DayTestUtils`/`EventTestUtils`/`HeatTestUtils`,
-  `ParticipantTestUtils`, `CoachTestUtils` (по семейству сущностей, как `NotificationTestUtils`). Решить сравнение
-  целиком: `usingRecursiveComparison().ignoringFields("id", "created", "updated")`, для `CompetitionEntity` и
-  `CoachEntity` обычный `isEqualTo`; `equals` в остальные сущности не добавляем (решение владельца).
 - [ ] 9.2 Недавно менявшееся: `DataUpdateService` (новые и существующие события, `isHasNewInformation`, подписчики, ветки
   `isStatusForUpdate`/`isDateForUpdate`), `CronCompetitionUpdater` (`updateCompetitionsList`, `requestCompetitionUpdate`,
   backoff), `Downloader`/`PageNotAvailableException` (404/5xx в типизированное исключение), `ParticipantsFacadeImpl`
@@ -87,7 +83,7 @@
   `SendMessagePerformer`, `BaseCommand`, `CommandProvider`, `ActionController`, админ-команды. Порог -> 0.45.
 - [ ] 9.5 Экраны и фасады: `CompetitionFacadeImpl`, `*View`, `ResponseShowAll*`, `SubscribeFacadeImpl`: тесты на тексты и
   клавиатуры, где формат важен пользователю; сначала крупные (`CompetitionFacadeImpl`, `CompetitionView`). Порог -> 0.50.
-- [ ] 9.6 Перевести старые тесты под правила (список выше): фабрики, `var`, сравнение целиком, AssertJ для null.
+- [ ] 9.6 Перевести старые тесты под правила (список выше; фабрики Event/Heat/HeatLine/Coach ещё не созданы, `ComplexDBATest`, `EventPageParserTest`, `SubscriptionViewTest` не тронуты): фабрики, `var`, сравнение целиком, AssertJ для null.
   Делать вместе с 9.1-9.5, когда класс трогается, остаток добить отдельным коммитом `[refactor]`.
 - [ ] 9.7 Рефакторинг `src/main` под правила: `== null` на утилиты, `var`, магические строки/числа в
   `CompetitionFacadeImpl`, `*View`; только под защитой тестов 9.2-9.5, отдельными коммитами `[refactor]`.
