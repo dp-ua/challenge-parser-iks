@@ -52,7 +52,11 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
 
     @Scheduled(cron = "0 0 0/1 * * *") // update competitions list every 1 hour
     public void updateCompetitionsList() {
-        LocalDate now = LocalDate.now();
+        updateCompetitionsList(LocalDate.now());
+    }
+
+    // the site publishes the calendar of the next year in the second half of December
+    void updateCompetitionsList(LocalDate now) {
         update(now.getYear());
         if (now.getMonthValue() == 12 && now.getDayOfMonth() >= 20) {
             update(now.getYear() + 1);

@@ -1,7 +1,9 @@
 package com.dp_ua.iksparser.service.cron;
 
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -21,6 +23,8 @@ import com.dp_ua.iksparser.configuration.CompetitionProperties;
 import com.dp_ua.iksparser.configuration.Constants;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
+import com.dp_ua.iksparser.exeption.ExceptionType;
+import com.dp_ua.iksparser.exeption.ParsingException;
 import com.dp_ua.iksparser.service.CompetitionUpdatePolicy;
 import com.dp_ua.iksparser.service.CompetitionUpdateQueue;
 import com.dp_ua.iksparser.service.UpdateBackoff;
@@ -29,6 +33,8 @@ class CronCompetitionUpdaterTest {
 
     private CompetitionService competitionService;
     private CompetitionUpdateQueue updateQueue;
+    private CompetitionFacade competitionFacade;
+    private UpdateBackoff backoff;
     private CronCompetitionUpdater updater;
 
     @BeforeEach
@@ -37,8 +43,9 @@ class CronCompetitionUpdaterTest {
         when(competitionService.getParsedDate(anyString())).thenCallRealMethod();
         updateQueue = mock(CompetitionUpdateQueue.class);
         CompetitionUpdatePolicy policy = new CompetitionUpdatePolicy(new CompetitionProperties());
-        updater = new CronCompetitionUpdater(competitionService,
-                mock(CompetitionFacade.class), updateQueue, policy, new UpdateBackoff());
+        competitionFacade = mock(CompetitionFacade.class);
+        backoff = new UpdateBackoff();
+        updater = new CronCompetitionUpdater(competitionService, competitionFacade, updateQueue, policy, backoff);
     }
 
     private static String date(LocalDate date) {
@@ -131,5 +138,78 @@ class CronCompetitionUpdaterTest {
         updater.updateAllCompetitionsDetails();
 
         verify(updateQueue, never()).requestUpdate(anyLong());
+    }
+
+    // ---- competitions list ----
+
+    @Test
+    void listUpdate_inOrdinaryMonth_loadsOnlyCurrentYear() throws Throwable {
+        updater.updateCompetitionsList(LocalDate.of(2026, 6, 10));
+
+        verify(competitionFacade).updateCompetitionsList(2026);
+        verify(competitionFacade, times(1)).updateCompetitionsList(anyInt());
+    }
+
+    @Test
+    void listUpdate_fromDecember20_alsoLoadsNextYear() throws Throwable {
+        updater.updateCompetitionsList(LocalDate.of(2026, 12, 20));
+
+        verify(competitionFacade).updateCompetitionsList(2026);
+        verify(competitionFacade).updateCompetitionsList(2027);
+    }
+
+    @Test
+    void listUpdate_beforeDecember20_doesNotLoadNextYear() throws Throwable {
+        updater.updateCompetitionsList(LocalDate.of(2026, 12, 19));
+
+        verify(competitionFacade, never()).updateCompetitionsList(2027);
+    }
+
+    @Test
+    void listUpdate_parsingFailure_doesNotStopTheNextYear() throws Throwable {
+        doThrow(new ParsingException("calendar is broken", ExceptionType.CANT_PARSE_DAYS))
+                .when(competitionFacade).updateCompetitionsList(2026);
+
+        updater.updateCompetitionsList(LocalDate.of(2026, 12, 25));
+
+        verify(competitionFacade).updateCompetitionsList(2027);
+    }
+
+    // ---- first start ----
+
+    @Test
+    void firstStart_withEmptyDatabase_loadsCurrentYear() throws Throwable {
+        when(competitionService.count()).thenReturn(0L);
+
+        updater.onApplicationEvent(null);
+
+        verify(competitionFacade).updateCompetitionsList(LocalDate.now().getYear());
+    }
+
+    @Test
+    void firstStart_withCompetitionsInDatabase_loadsNothing() throws Throwable {
+        when(competitionService.count()).thenReturn(3L);
+
+        updater.onApplicationEvent(null);
+
+        verify(competitionFacade, never()).updateCompetitionsList(anyInt());
+    }
+
+    // ---- backoff ----
+
+    @Test
+    void competitionInBackoff_isNotQueued() {
+        var failing = finishedCompetition(1, LocalDate.now().minusDays(1));
+        var healthy = finishedCompetition(2, LocalDate.now().minusDays(1));
+        backoff.registerFailure(1L);
+        backoff.registerFailure(1L);
+        backoff.registerFailure(1L);
+        when(competitionService.findAllOrderByUpdated()).thenReturn(List.of(failing, healthy));
+        when(competitionService.findFilledCompetitionIds()).thenReturn(Set.of());
+
+        updater.updateAllCompetitionsDetails();
+
+        verify(updateQueue, never()).requestUpdate(1L);
+        verify(updateQueue).requestUpdate(2L);
     }
 }
