@@ -132,10 +132,9 @@ class CompetitionServiceTest {
 
         @Bean
         public CompetitionService competitionService(CompetitionRepo repo,
-                                                     SqlPreprocessorService sqlPreprocessorService,
                                                      PageableService pageableService,
                                                      DayService dayService) {
-            return new CompetitionService(repo, sqlPreprocessorService, pageableService, dayService);
+            return new CompetitionService(repo, pageableService, dayService);
         }
 
         @Bean

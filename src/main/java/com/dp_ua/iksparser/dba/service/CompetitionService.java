@@ -29,7 +29,6 @@ import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.dba.repo.CompetitionRepo;
 import com.dp_ua.iksparser.service.PageableService;
-import com.dp_ua.iksparser.service.SqlPreprocessorService;
 import com.dp_ua.iksparser.service.YearRange;
 
 import jakarta.transaction.Transactional;
@@ -41,7 +40,6 @@ import lombok.RequiredArgsConstructor;
 public class CompetitionService {
 
     private final CompetitionRepo repo;
-    private final SqlPreprocessorService sqlPreprocessorService;
     private final PageableService pageableService;
     private final DayService dayService;
 
@@ -178,7 +176,7 @@ public class CompetitionService {
     }
 
     private List<CompetitionEntity> getCompetitionFilteredByStatus(String status, List<CompetitionEntity> content) {
-        List<String> filter = getParts(sqlPreprocessorService.escapeSpecialCharacters(status).toLowerCase());
+        List<String> filter = getParts(status.toLowerCase());
 
         content = content.stream().filter(
                         competition ->
@@ -192,7 +190,7 @@ public class CompetitionService {
     }
 
     private List<CompetitionEntity> getCompetitionsFilteredByText(String text, List<CompetitionEntity> content) {
-        List<String> parts = getParts(sqlPreprocessorService.escapeSpecialCharacters(text).toLowerCase());
+        List<String> parts = getParts(text.toLowerCase());
         content = content.stream().filter(
                         competition ->
                                 parts.stream().allMatch(

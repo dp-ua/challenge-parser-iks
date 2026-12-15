@@ -16,6 +16,8 @@ public class ParticipantSpecifications {
 
     private static final String FILED_NAME = "name";
     private static final String FIELD_SURNAME = "surname";
+    // must match SqlPreprocessorService, which escapes % and _ with a backslash
+    private static final char ESCAPE_CHAR = '\\';
 
     public static Specification<ParticipantEntity> hasNameAndSurnameParts(List<String> parts) {
         return (root, query, cb) -> {
@@ -36,7 +38,7 @@ public class ParticipantSpecifications {
                     .filter(StringUtils::isNotBlank)
                     .forEach(part -> {
                         String pattern = "%" + part.toLowerCase() + "%";
-                        predicates.add(cb.like(lowerFullName, pattern));
+                        predicates.add(cb.like(lowerFullName, pattern, ESCAPE_CHAR));
                     });
 
             return cb.and(predicates.toArray(new Predicate[0]));
