@@ -15,6 +15,7 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.dp_ua.iksparser.testdata.CompetitionTestUtils;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
 import com.dp_ua.iksparser.configuration.CompetitionProperties;
 import com.dp_ua.iksparser.configuration.Constants;
@@ -45,13 +46,7 @@ class CronCompetitionUpdaterTest {
     }
 
     private CompetitionEntity competition(long id, LocalDate begin, LocalDate end, String status) {
-        CompetitionEntity c = new CompetitionEntity();
-        c.setId(id);
-        c.setUrl("https://example.com/c" + id);
-        c.setBeginDate(date(begin));
-        c.setEndDate(date(end));
-        c.setStatus(status);
-        return c;
+        return CompetitionTestUtils.competition(id, date(begin), date(end), status);
     }
 
     private CompetitionEntity finishedCompetition(long id, LocalDate end) {

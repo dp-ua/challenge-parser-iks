@@ -17,6 +17,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
+import com.dp_ua.iksparser.testdata.CompetitionTestUtils;
+import com.dp_ua.iksparser.testdata.DayTestUtils;
 import com.dp_ua.iksparser.configuration.CompetitionProperties;
 import com.dp_ua.iksparser.configuration.Constants;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
@@ -51,10 +53,7 @@ class DataUpdateServiceTest {
     }
 
     private CompetitionEntity competition() {
-        CompetitionEntity c = new CompetitionEntity();
-        c.setId(5L);
-        c.setUrl("https://example.com/c5");
-        return c;
+        return CompetitionTestUtils.competition(5L);
     }
 
     @Test
@@ -98,7 +97,7 @@ class DataUpdateServiceTest {
         when(competitionService.findById(5L)).thenReturn(competition);
         when(downloader.getDocument(anyString())).thenReturn(mock(Document.class));
         when(competitionParser.getUnsavedUnfilledDays(any()))
-                .thenReturn(List.of(new DayEntity("10.11.2026", "101126", "Tue", "Tue")));
+                .thenReturn(List.of(DayTestUtils.day(1)));
 
         service.update(5L);
 

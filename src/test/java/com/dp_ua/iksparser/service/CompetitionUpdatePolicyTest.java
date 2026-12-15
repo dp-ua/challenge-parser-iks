@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competitionWithBeginDate;
+import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competitionWithEndDate;
 import com.dp_ua.iksparser.configuration.CompetitionProperties;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 
@@ -25,8 +27,7 @@ class CompetitionUpdatePolicyTest {
     }
 
     private CompetitionEntity withEndDate(String endDate) {
-        CompetitionEntity competition = new CompetitionEntity();
-        competition.setEndDate(endDate);
+        var competition = competitionWithEndDate(endDate);
         competition.setFailedUpdateDays(20);
         return competition;
     }
@@ -38,14 +39,14 @@ class CompetitionUpdatePolicyTest {
 
     @Test
     void oldButFewerThanTwentyFailedDays_isNotStale() {
-        CompetitionEntity competition = withEndDate("17.08.2026");
+        var competition = withEndDate("17.08.2026");
         competition.setFailedUpdateDays(19);
         assertFalse(policy.isStale(competition, TODAY));
     }
 
     @Test
     void oldAndNeverFailed_isNotStale() {
-        CompetitionEntity competition = withEndDate("17.08.2026");
+        var competition = withEndDate("17.08.2026");
         competition.setFailedUpdateDays(null);
         assertFalse(policy.isStale(competition, TODAY));
     }
@@ -129,9 +130,7 @@ class CompetitionUpdatePolicyTest {
     }
 
     private CompetitionEntity withBeginDate(String beginDate) {
-        CompetitionEntity competition = new CompetitionEntity();
-        competition.setBeginDate(beginDate);
-        return competition;
+        return competitionWithBeginDate(beginDate);
     }
 
     @Test

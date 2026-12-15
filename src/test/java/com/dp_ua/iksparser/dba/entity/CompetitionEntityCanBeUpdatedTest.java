@@ -5,27 +5,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-class CompetitionEntityCanBeUpdatedTest {
+import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competitionWithUrl;
 
-    private CompetitionEntity withUrl(String url) {
-        CompetitionEntity c = new CompetitionEntity();
-        c.setUrl(url);
-        return c;
-    }
+class CompetitionEntityCanBeUpdatedTest {
 
     @Test
     void normalUrl_canBeUpdated() {
-        assertTrue(withUrl("https://example.com/competition/1").isCanBeUpdated());
+        assertTrue(competitionWithUrl("https://example.com/competition/1").isCanBeUpdated());
     }
 
     @Test
     void emptyUrl_cannotBeUpdated() {
-        assertFalse(withUrl("").isCanBeUpdated());
-        assertFalse(withUrl(null).isCanBeUpdated());
+        assertFalse(competitionWithUrl("").isCanBeUpdated());
+        assertFalse(competitionWithUrl(null).isCanBeUpdated());
     }
 
     @Test
     void pdfUrl_cannotBeUpdated() {
-        assertFalse(withUrl("https://example.com/file.pdf").isCanBeUpdated());
+        assertFalse(competitionWithUrl("https://example.com/file.pdf").isCanBeUpdated());
     }
 }

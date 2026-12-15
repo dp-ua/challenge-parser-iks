@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.domain.Page;
 
+import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.repo.CompetitionRepo;
@@ -108,29 +109,10 @@ class CompetitionServiceTest {
     }
 
     private void prepareCompetitionRepo() {
-        CompetitionEntity competitionEntity = new CompetitionEntity();
-        competitionEntity.setName("Test competition alfa");
-        competitionEntity.setBeginDate("01.01.2021");
-        competitionEntity.setUrl("http://test.com");
-        repo.save(competitionEntity);
-
-        competitionEntity = new CompetitionEntity();
-        competitionEntity.setName("Test competition beta");
-        competitionEntity.setBeginDate("01.01.2022");
-        competitionEntity.setUrl("http://test.com");
-        repo.save(competitionEntity);
-
-        competitionEntity = new CompetitionEntity();
-        competitionEntity.setName("Test competition gamma");
-        competitionEntity.setBeginDate("01.01.2023");
-        competitionEntity.setUrl("http://test.com");
-        repo.save(competitionEntity);
-
-        competitionEntity = new CompetitionEntity();
-        competitionEntity.setName("Test competition delta");
-        competitionEntity.setBeginDate("01.01.2024");
-        competitionEntity.setUrl("http://test.com");
-        repo.save(competitionEntity);
+        repo.save(competition("Test competition alfa", "01.01.2021"));
+        repo.save(competition("Test competition beta", "01.01.2022"));
+        repo.save(competition("Test competition gamma", "01.01.2023"));
+        repo.save(competition("Test competition delta", "01.01.2024"));
     }
 
     @TestConfiguration

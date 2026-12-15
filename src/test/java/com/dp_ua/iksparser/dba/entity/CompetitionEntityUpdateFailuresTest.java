@@ -7,18 +7,20 @@ import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 
+import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
+
 class CompetitionEntityUpdateFailuresTest {
 
     private static final LocalDate DAY1 = LocalDate.of(2026, 11, 18);
 
     @Test
     void newCompetition_hasZeroFailedDays() {
-        assertEquals(0, new CompetitionEntity().getFailedUpdateDays());
+        assertEquals(0, competition().getFailedUpdateDays());
     }
 
     @Test
     void repeatedFailuresSameDay_countOnce() {
-        CompetitionEntity c = new CompetitionEntity();
+        var c = competition();
         c.registerUpdateFailure(DAY1);
         c.registerUpdateFailure(DAY1);
         c.registerUpdateFailure(DAY1);
@@ -27,7 +29,7 @@ class CompetitionEntityUpdateFailuresTest {
 
     @Test
     void failuresOnDifferentDays_accumulate() {
-        CompetitionEntity c = new CompetitionEntity();
+        var c = competition();
         c.registerUpdateFailure(DAY1);
         c.registerUpdateFailure(DAY1.plusDays(1));
         c.registerUpdateFailure(DAY1.plusDays(2));
@@ -36,7 +38,7 @@ class CompetitionEntityUpdateFailuresTest {
 
     @Test
     void reset_clearsCounterAndDate() {
-        CompetitionEntity c = new CompetitionEntity();
+        var c = competition();
         c.registerUpdateFailure(DAY1);
         c.resetUpdateFailures();
         assertEquals(0, c.getFailedUpdateDays());

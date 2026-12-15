@@ -20,6 +20,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
+import static com.dp_ua.iksparser.testdata.DayTestUtils.day;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.DayEntity;
 import com.dp_ua.iksparser.dba.repo.CompetitionRepo;
@@ -55,18 +57,14 @@ class CompetitionServiceUrlChangeTest {
     @BeforeEach
     void setUp() {
         // Setup existing competition
-        existingCompetition = new CompetitionEntity();
-        existingCompetition.setId(1L);
-        existingCompetition.setName("Test Competition");
-        existingCompetition.setBeginDate("01.01.2023");
-        existingCompetition.setEndDate("05.01.2023");
-        existingCompetition.setUrl("http://example.com/competition/1");
+        existingCompetition = competition(1L, "Test Competition", "01.01.2023", "05.01.2023",
+                "http://example.com/competition/1");
 
         // Setup days for existing competition
         days = new ArrayList<>();
-        DayEntity day1 = new DayEntity("01.01.2023", "day1", "Day 1", "Day 1 EN");
+        var day1 = day(1);
         day1.setCompetition(existingCompetition);
-        DayEntity day2 = new DayEntity("02.01.2023", "day2", "Day 2", "Day 2 EN");
+        var day2 = day(2);
         day2.setCompetition(existingCompetition);
         days.add(day1);
         days.add(day2);
@@ -74,9 +72,7 @@ class CompetitionServiceUrlChangeTest {
         existingCompetition.setDays(days);
 
         // Setup new competition with different URL
-        newCompetition = new CompetitionEntity();
-        newCompetition.setName("Test Competition");
-        newCompetition.setBeginDate("01.01.2023");
+        newCompetition = competition("Test Competition", "01.01.2023");
         newCompetition.setEndDate("05.01.2023");
         newCompetition.setUrl("http://example.com/competition/2"); // Different URL
     }

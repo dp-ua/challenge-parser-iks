@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
 import com.dp_ua.iksparser.bot.abilities.StateService;
 import com.dp_ua.iksparser.bot.abilities.response.ResponseContainer;
 import com.dp_ua.iksparser.bot.abilities.response.ResponseContentFactory;
@@ -41,9 +42,7 @@ class ParticipantsFacadeImplStateTest {
     void setUp() {
         stateService = new StateService();
         var participantService = mock(ParticipantService.class);
-        var participant = new ParticipantEntity();
-        participant.setId(7L);
-        when(participantService.findById(7L)).thenReturn(Optional.of(participant));
+        when(participantService.findById(7L)).thenReturn(Optional.of(participant(7L)));
 
         var competitionService = mock(CompetitionService.class);
         Page<CompetitionEntity> competitions = new PageImpl<>(java.util.List.of());
