@@ -14,7 +14,7 @@
 
 | Шаг | Что | Статус | Размер | Следующее действие |
 |-----|-----|--------|--------|--------------------|
-| [9](#step-9) | Тестовое покрытие и приведение кода и тестов к правилам | 9.1 готово | L | 9.2 недавно менявшийся код |
+| [9](#step-9) | Тестовое покрытие и приведение кода и тестов к правилам | 9.1, 9.2 готово | L | 9.3 данные и поиск |
 | [3](#step-3) | Баги из ReadMe: состояние поиска, детектор команд, битые дни | - | M | 3.1 воспроизвести баг со страницами |
 | [7](#step-7) | Текст ответа для незаполненного события | - | S | 7.1 найти, где сейчас строится ответ |
 | [8](#step-8) | Технический долг: версии, миграции схемы, CI | - | M | 8.1 обновление Spring Boot (до шага 5) |
@@ -71,22 +71,27 @@
 Принцип: каждый подэтап - отдельный коммит; сначала тесты на текущее поведение (если поведение неверное, баг в
 `docs/decisions.md`, не чинить молча), потом рефакторинг под защитой тестов. После каждой группы поднять порог JaCoCo.
 
-- [ ] 9.2 Недавно менявшееся: `DataUpdateService` (новые и существующие события, `isHasNewInformation`, подписчики, ветки
-  `isStatusForUpdate`/`isDateForUpdate`), `CronCompetitionUpdater` (`updateCompetitionsList`, `requestCompetitionUpdate`,
-  backoff), `Downloader`/`PageNotAvailableException` (404/5xx в типизированное исключение), `ParticipantsFacadeImpl`
-  (`showParticipants`, `showFindAllParticipants`, состояние поиска), `TextCommandDetectorImpl` (оставшиеся ветки).
-  Порог JaCoCo -> 0.40.
 - [ ] 9.3 Данные и поиск: `ParticipantService` (поиск по частям имени), `CompetitionService` (страницы, годы, статусы),
   `CoachService`, `EventService`, `HeatLineService`, `SubscriberService`, `NotificationQueueService`,
   `NotificationProcessorFacade`. Перед шагом 5 тренеры (`CoachService`) должны быть под тестами.
 - [ ] 9.4 Состояние и маршрутизация бота: `GetMessagePerformer` (сброс состояния, заодно воспроизводит баг 3.1),
-  `SendMessagePerformer`, `BaseCommand`, `CommandProvider`, `ActionController`, админ-команды. Порог -> 0.45.
+  `SendMessagePerformer`, `BaseCommand`, `CommandProvider`, `ActionController`, админ-команды. Порог -> 0.50.
 - [ ] 9.5 Экраны и фасады: `CompetitionFacadeImpl`, `*View`, `ResponseShowAll*`, `SubscribeFacadeImpl`: тесты на тексты и
-  клавиатуры, где формат важен пользователю; сначала крупные (`CompetitionFacadeImpl`, `CompetitionView`). Порог -> 0.50.
+  клавиатуры, где формат важен пользователю; сначала крупные (`CompetitionFacadeImpl`, `CompetitionView`). Порог -> 0.55.
 - [ ] 9.6 Перевести старые тесты под правила (список выше; фабрики Event/Heat/HeatLine/Coach ещё не созданы, `ComplexDBATest`, `EventPageParserTest`, `SubscriptionViewTest` не тронуты): фабрики, `var`, сравнение целиком, AssertJ для null.
   Делать вместе с 9.1-9.5, когда класс трогается, остаток добить отдельным коммитом `[refactor]`.
+- [ ] 9.6a `ComplexDBATest` (оценка 2026-12-14): идея верная (проверить, что граф сущностей competition-day-event-heat-
+  heatline-participant-coach сохраняется и читается, и что подписка шлёт сообщение), реализация плохая: полный
+  `@SpringBootTest` с четырьмя `@MockBean` ради трёх тестов; ~35 проверок по полям с значениями вида `"name"`, `"url"`
+  (перепутанные поля не видны); текст уведомления с эмодзи как строка (хрупко, проверяется не здесь, а в
+  `NotificationMessageBuilderTest`); без очистки БД и `@Transactional` только у одного теста (два других коммитят данные,
+  `findByName("name")` зависит от порядка); `log.warn` в тесте. Заменить: `@DataJpaTest` на фабриках 9.1, один
+  граф, сравнение `usingRecursiveComparison()` с игнорированием обратных ссылок, текст подписки вынести в тест
+  фасада/билдера.
 - [ ] 9.7 Рефакторинг `src/main` под правила: `== null` на утилиты, `var`, магические строки/числа в
-  `CompetitionFacadeImpl`, `*View`; только под защитой тестов 9.2-9.5, отдельными коммитами `[refactor]`.
+  `CompetitionFacadeImpl`, `*View`; `ParsingException extends Throwable` (из-за этого `catch (Exception)` не ловит его и
+  везде `throws Throwable`) заменить на проверяемое `Exception`; `@Transactional` на приватном `updateCompetition` не
+  действует; только под защитой тестов 9.2-9.5, отдельными коммитами `[refactor]`.
 - [ ] 9.8 В CI добавить в отчёт JaCoCo список непокрытых классов (по желанию) и проверить: тесты изменённых за PR
   классов не должны снижать покрытие этого класса.
 

@@ -117,7 +117,7 @@ mvn verify                                # tests + JaCoCo check (CI runs this)
 - Inside an iteration run only the affected tests (changed class `X` -> `XTest`; a changed entity, repo or shared utility ->
   the package). **One full `mvn test` before committing code**, commit only on green. Docs only -> no tests.
 - Tests use JUnit 5, Mockito, H2 (`src/test/resources/application.yml`). Rules: `docs/test-rules.md`.
-- JaCoCo has a minimum coverage threshold in `pom.xml` (now 0.35); do not lower it, raise it when coverage grows.
+- JaCoCo has a minimum coverage threshold in `pom.xml` (now 0.45); do not lower it, raise it when coverage grows.
 - CI: `.github/workflows/github-actions.yml` runs `mvn verify` on every pull request and on pushes to `master`.
 - The output of `mvn test` is long; filter it: `mvn -o test 2>&1 | grep -E "Tests run:|BUILD|ERROR\]"`.
 

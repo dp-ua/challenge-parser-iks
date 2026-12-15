@@ -29,6 +29,8 @@
 
 ## Закрытые шаги
 
+**Шаг 9.2 (2026-12-14).** Тесты на недавно менявшийся код: `DataUpdateServiceEventsTest` (слияние событий с днями, рассылка подписчикам, окно "завершено два дня назад", недоступная страница), `CronCompetitionUpdaterTest` (список за год и 20 декабря, первый старт, backoff), `DownloaderTest` (без сети, `mockStatic(Jsoup)`), `ParticipantsFacadeImplTest` (экраны, поиск, возврат, состояние), `TextCommandDetectorImplTest` переписан без Spring. В `CronCompetitionUpdater.updateCompetitionsList` дата стала параметром (только для теста). Покрытие 45.4% -> 48.6% строк, 27% -> 31.2% веток; порог JaCoCo 0.45. Мутации в `DataUpdateService` (`isDateForUpdate`, `isHasNewInformation`) тесты ловят. Не покрыто: 15 веток `DataUpdateService` (ошибки Hibernate-связей и пустые `Optional`). Коммиты: `[9.2]`, `[build]`.
+
 **Шаг 9.1 (2026-12-14).** Фабрики тестовых данных в `src/test/.../testdata` (`CompetitionTestUtils`, `ParticipantTestUtils`, `DayTestUtils`); по ним переписаны тесты семейств competition и participant (10 классов), `ParticipantServiceTest` сравнивает объекты целиком. Проверено полным `mvn verify` (зелёный, порог пройден) и проверкой, что изменённое ожидание ломает тест. Заметка: при параллельной работе LSP/IDE в `target/` Maven иногда не видит классы (`ClassNotFoundException` у только что собранных тестов); помогает повторный запуск без других процессов. Коммит: `[9.1]`.
 
 
