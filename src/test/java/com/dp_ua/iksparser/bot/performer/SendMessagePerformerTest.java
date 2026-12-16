@@ -5,13 +5,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
+import org.telegram.telegrambots.meta.api.methods.send.SendChatAction;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.DeleteMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
@@ -100,6 +103,35 @@ class SendMessagePerformerTest {
                 .doesNotThrowAnyException();
 
         verify(subscriptions).unsubscribe(CHAT);
+    }
+
+    @Test
+    @DisplayName("the blocking is recognised on any request that carries the chat: edit, delete, chat action")
+    void blockedByUser_onRequestsOtherThanNewMessage_unsubscribesTheChat() throws Exception {
+        var edit = editMessage();
+        var delete = new DeleteMessage(CHAT, 7);
+        var action = SendChatAction.builder().chatId(CHAT).action("typing").build();
+        when(bot.execute(edit)).thenThrow(new TelegramApiException(BLOCKED));
+        when(bot.execute(delete)).thenThrow(new TelegramApiException(BLOCKED));
+        when(bot.execute(action)).thenThrow(new TelegramApiException(BLOCKED));
+
+        performer.onApplicationEvent(event(edit, MsgType.EDIT_MESSAGE));
+        performer.onApplicationEvent(event(delete, MsgType.DELETE_MESSAGE));
+        performer.onApplicationEvent(event(action, MsgType.CHAT_ACTION));
+
+        verify(subscriptions, times(3)).unsubscribe(CHAT);
+    }
+
+    @Test
+    @DisplayName("an answer to a button has no chat: nobody is unsubscribed, not even a null chat")
+    void blockedByUser_onCallbackAnswer_unsubscribesNobody() throws Exception {
+        var answer = new AnswerCallbackQuery("query-1");
+        when(bot.execute(answer)).thenThrow(new TelegramApiException(BLOCKED));
+
+        assertThatCode(() -> performer.onApplicationEvent(event(answer, MsgType.ANSWER_CALLBACK_QUERY)))
+                .doesNotThrowAnyException();
+
+        verifyNoInteractions(subscriptions);
     }
 
     @Test

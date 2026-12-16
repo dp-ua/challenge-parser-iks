@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.bot.performer;
 
+import java.util.Objects;
+
 import org.springframework.context.ApplicationListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -25,7 +27,26 @@ import lombok.extern.slf4j.Slf4j;
 public class SendMessagePerformer implements ApplicationListener<SendMessageEvent> {
 
     private final Bot bot;
+    private static final String BOT_BLOCKED = "[403] Forbidden: bot was blocked by the user";
+
     private final SubscribeFacade subscriptions;
+
+    /** The chat of a request, or null for requests that do not carry it (answer to a button, bot commands). */
+    private static String chatIdOf(Object request) {
+        if (request instanceof SendMessage message) {
+            return message.getChatId();
+        }
+        if (request instanceof EditMessageText message) {
+            return message.getChatId();
+        }
+        if (request instanceof DeleteMessage message) {
+            return message.getChatId();
+        }
+        if (request instanceof SendChatAction message) {
+            return message.getChatId();
+        }
+        return null;
+    }
 
     @Override
     @Async
@@ -35,11 +56,10 @@ public class SendMessagePerformer implements ApplicationListener<SendMessageEven
                 event.getMsgType(),
                 event.getMessage().toString().replace("\n", " "));
         Message result = null;
-        String chatId = null;
+        var chatId = chatIdOf(event.getMessage());
         try {
             switch (event.getMsgType()) {
                 case SEND_MESSAGE:
-                    chatId = ((SendMessage) event.getMessage()).getChatId();
                     result = bot.execute((SendMessage) event.getMessage());
                     break;
                 case EDIT_MESSAGE:
@@ -61,12 +81,14 @@ public class SendMessagePerformer implements ApplicationListener<SendMessageEven
                     throw new IllegalArgumentException("Unknown msgType: " + event.getMsgType());
             }
         } catch (TelegramApiException e) {
-            log.error("TelegramApiException: {}", e.getMessage());
-            if ("[403] Forbidden: bot was blocked by the user".equals(e.getMessage())) {
+            if (BOT_BLOCKED.equals(e.getMessage())) {
                 log.info("User blocked bot. ChatId: {}", chatId);
-                subscriptions.unsubscribe(chatId);
+                if (Objects.nonNull(chatId)) {
+                    subscriptions.unsubscribe(chatId);
+                }
                 return;
             }
+            log.error("TelegramApiException: {}", e.getMessage());
             throw new RuntimeException(e);
         }
         if (result != null) {
