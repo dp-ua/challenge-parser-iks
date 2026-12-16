@@ -73,6 +73,16 @@
 
 - [ ] 9.4 Состояние и маршрутизация бота: `GetMessagePerformer` (сброс состояния, заодно воспроизводит баг 3.1),
   `SendMessagePerformer`, `BaseCommand`, `CommandProvider`, `ActionController`, админ-команды. Порог -> 0.50.
+- [ ] 9.4a Очередь уведомлений (разбор флоу 2026-12-16), под защитой тестов 9.3:
+  - [ ] 9.4a.1 один запрос подписчиков на все участия соревнования вместо запроса на каждого участника и `saveAll`
+    вместо `save` по строке (`NotificationQueueService`, `SubscriberRepo.findByParticipantIn`);
+  - [ ] 9.4a.2 ошибка постановки в очередь не должна ломать обновление соревнования (данные уже сохранены):
+    событие обрабатывается после коммита или ошибка ловится и пишется в лог;
+  - [ ] 9.4a.3 `@Transactional` не работает на приватном `updateCompetition` и на вызове `processChatNotifications`
+    внутри класса; `processAllPendingNotifications` держит транзакцию на время отправки в Telegram (входит в 9.7,
+    делать вместе с 9.4a.2);
+  - [ ] 9.4a.4 после ответов на D6-D8: уникальность `(chatId, heatLine)`, повтор отправки при ошибке, удаление режима
+    `LEGACY`/`BOTH` и `SubscribeFacade.operateParticipantWithHeatlines`.
 - [ ] 9.5 Экраны и фасады: `CompetitionFacadeImpl`, `*View`, `ResponseShowAll*`, `SubscribeFacadeImpl`: тесты на тексты и
   клавиатуры, где формат важен пользователю; сначала крупные (`CompetitionFacadeImpl`, `CompetitionView`). Порог -> 0.55.
 - [ ] 9.6 Перевести старые тесты под правила (список выше; фабрики Event/Heat/HeatLine/Coach ещё не созданы, `ComplexDBATest`, `EventPageParserTest`, `SubscriptionViewTest` не тронуты): фабрики, `var`, сравнение целиком, AssertJ для null.
