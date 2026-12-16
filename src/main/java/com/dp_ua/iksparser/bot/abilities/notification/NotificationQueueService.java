@@ -25,29 +25,28 @@ public class NotificationQueueService {
     private final SubscriberService subscriberService;
 
     @Transactional
-    public void saveNotificationsToQueue(ParticipantEntity participant, List<HeatLineEntity> heatLines) {
+    /** Queues one notification per subscriber of the participant and heat line; returns how many were queued. */
+    public int saveNotificationsToQueue(ParticipantEntity participant, List<HeatLineEntity> heatLines) {
         if (heatLines.isEmpty()) {
             log.debug("No heat lines for participant '{}', skipping notification queue", participant.getId());
-            return;
+            return 0;
         }
 
-        log.info("Saving notifications to queue for participant '{}' with '{}' heat lines",
-                participant.getId(), heatLines.size());
+        var subscribers = subscriberService.findAllByParticipant(participant);
+        log.debug("Participant '{}': {} heat lines, {} subscribers",
+                participant.getId(), heatLines.size(), subscribers.size());
 
-        subscriberService.findAllByParticipant(participant).forEach(subscriber -> {
-            var chatId = subscriber.getChatId();
+        subscribers.forEach(subscriber -> heatLines.forEach(heatLine -> {
+            var notification = NotificationQueueEntity.builder()
+                    .chatId(subscriber.getChatId())
+                    .participant(participant)
+                    .heatLine(heatLine)
+                    .build();
 
-            heatLines.forEach(heatLine -> {
-                var notification = NotificationQueueEntity.builder()
-                        .chatId(chatId)
-                        .participant(participant)
-                        .heatLine(heatLine)
-                        .build();
-
-                notificationQueueRepository.save(notification);
-                log.debug("Added notification to queue: '{}'", notification);
-            });
-        });
+            notificationQueueRepository.save(notification);
+            log.debug("Added notification to queue: '{}'", notification);
+        }));
+        return subscribers.size() * heatLines.size();
     }
 
     @Transactional

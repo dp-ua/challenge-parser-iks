@@ -32,7 +32,12 @@ public class SubscriberPerformer implements ApplicationListener<SubscribeEvent> 
         }
 
         if (notificationConfig.isAggregatedEnabled()) {
-            participations.forEach(notificationQueueService::saveNotificationsToQueue);
+            var queued = participations.entrySet().stream()
+                    .mapToInt(entry -> notificationQueueService.saveNotificationsToQueue(entry.getKey(), entry.getValue()))
+                    .filter(count -> count > 0)
+                    .summaryStatistics();
+            log.info("Notification queue: participants {}, with subscribers {}, notifications queued {}",
+                    participations.size(), queued.getCount(), queued.getSum());
         }
     }
 

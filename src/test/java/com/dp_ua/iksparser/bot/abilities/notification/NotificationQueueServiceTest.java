@@ -193,6 +193,26 @@ class NotificationQueueServiceTest {
     }
 
     @Test
+    void saveNotificationsToQueue_returnsNumberOfQueuedNotifications() {
+        var participant = createTestParticipant(TEST_PARTICIPANT_ID_1);
+        var heatLines = createTestHeatLines(TEST_HEAT_LINE_ID_1, TEST_HEAT_LINE_ID_2);
+        when(subscriberService.findAllByParticipant(participant))
+                .thenReturn(createTestSubscribers(TEST_CHAT_ID_1, TEST_CHAT_ID_2));
+
+        assertThat(notificationQueueService.saveNotificationsToQueue(participant, heatLines))
+                .isEqualTo(EXPECTED_NOTIFICATIONS_2_SUBS_2_HEATS);
+    }
+
+    @Test
+    void saveNotificationsToQueue_withoutSubscribers_returnsZero() {
+        var participant = createTestParticipant(TEST_PARTICIPANT_ID_1);
+        when(subscriberService.findAllByParticipant(participant)).thenReturn(Collections.emptyList());
+
+        assertThat(notificationQueueService.saveNotificationsToQueue(participant,
+                createTestHeatLines(TEST_HEAT_LINE_ID_1))).isZero();
+    }
+
+    @Test
     void saveNotificationsToQueue_whenThreeSubscribersAndThreeHeatLines_shouldSaveNineCombinations() {
         // Given
         var participant = createTestParticipant(TEST_PARTICIPANT_ID_1);
