@@ -24,6 +24,8 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Changed
 
+- Notification queue: subscribers of all participants of an update are loaded with one request and the queue records
+  are saved in one batch; a failure of the queue is logged as an error and does not fail the competition update.
 - Notification queue logging: one `Notification queue: participants N, with subscribers M, notifications queued K` line
   per update instead of an INFO line per participant.
 - An empty competition page before the start date no longer counts for the update backoff, so the schedule is picked
