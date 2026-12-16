@@ -19,9 +19,13 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 - Searching coaches, participants and competitions by text with `%` or `_` found nothing (double escaping) or matched
   everything (no LIKE escape for participants); now these characters match literally.
+- The competition list no longer fails on an empty database, the status filter no longer fails on a competition without
+  status, and the surname search inside a competition treats `%` and `_` literally.
 
 ### Changed
 
+- Notification queue logging: one `Notification queue: participants N, with subscribers M, notifications queued K` line
+  per update instead of an INFO line per participant.
 - An empty competition page before the start date no longer counts for the update backoff, so the schedule is picked
   up within 20 minutes after it is published; the cron summary shows how many competitions have no usable URL.
 - A competition page answering HTTP 404/5xx is logged as one WARN line with the status and URL instead of an ERROR with
