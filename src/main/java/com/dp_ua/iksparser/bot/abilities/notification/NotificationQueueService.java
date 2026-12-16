@@ -1,7 +1,9 @@
 package com.dp_ua.iksparser.bot.abilities.notification;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,29 +26,41 @@ public class NotificationQueueService {
     private final NotificationQueueRepository notificationQueueRepository;
     private final SubscriberService subscriberService;
 
+    /**
+     * Queues one notification per subscriber and heat line of every participant. Subscribers are loaded with one
+     * request and the records are saved in one batch: a competition brings hundreds of participants.
+     */
     @Transactional
-    /** Queues one notification per subscriber of the participant and heat line; returns how many were queued. */
-    public int saveNotificationsToQueue(ParticipantEntity participant, List<HeatLineEntity> heatLines) {
-        if (heatLines.isEmpty()) {
-            log.debug("No heat lines for participant '{}', skipping notification queue", participant.getId());
-            return 0;
+    public QueueingResult saveNotificationsToQueue(Map<ParticipantEntity, List<HeatLineEntity>> participations) {
+        if (participations.isEmpty()) {
+            return new QueueingResult(0, 0);
+        }
+        var subscribers = subscriberService.findAllByParticipants(participations.keySet());
+
+        var notifications = new ArrayList<NotificationQueueEntity>();
+        var participantsWithSubscribers = 0;
+        for (var participation : participations.entrySet()) {
+            var participant = participation.getKey();
+            var heatLines = participation.getValue();
+            var participantSubscribers = subscribers.getOrDefault(participant, List.of());
+            if (participantSubscribers.isEmpty() || heatLines.isEmpty()) {
+                log.debug("Participant '{}': {} heat lines, {} subscribers, nothing to queue",
+                        participant.getId(), heatLines.size(), participantSubscribers.size());
+                continue;
+            }
+            participantsWithSubscribers++;
+            participantSubscribers.forEach(subscriber -> heatLines.forEach(heatLine ->
+                    notifications.add(NotificationQueueEntity.builder()
+                            .chatId(subscriber.getChatId())
+                            .participant(participant)
+                            .heatLine(heatLine)
+                            .build())));
         }
 
-        var subscribers = subscriberService.findAllByParticipant(participant);
-        log.debug("Participant '{}': {} heat lines, {} subscribers",
-                participant.getId(), heatLines.size(), subscribers.size());
-
-        subscribers.forEach(subscriber -> heatLines.forEach(heatLine -> {
-            var notification = NotificationQueueEntity.builder()
-                    .chatId(subscriber.getChatId())
-                    .participant(participant)
-                    .heatLine(heatLine)
-                    .build();
-
-            notificationQueueRepository.save(notification);
-            log.debug("Added notification to queue: '{}'", notification);
-        }));
-        return subscribers.size() * heatLines.size();
+        if (!notifications.isEmpty()) {
+            notificationQueueRepository.saveAll(notifications);
+        }
+        return new QueueingResult(participantsWithSubscribers, notifications.size());
     }
 
     @Transactional

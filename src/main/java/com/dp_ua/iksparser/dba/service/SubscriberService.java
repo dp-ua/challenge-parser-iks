@@ -1,9 +1,11 @@
 package com.dp_ua.iksparser.dba.service;
 
 import java.text.Collator;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -50,6 +52,16 @@ public class SubscriberService {
 
     public List<SubscriberEntity> findAllByParticipant(ParticipantEntity participant) {
         return repo.findByParticipant(participant);
+    }
+
+    /** Subscribers of all given participants with one request; participants without subscribers are absent. */
+    public Map<ParticipantEntity, List<SubscriberEntity>> findAllByParticipants(
+            Collection<ParticipantEntity> participants) {
+        if (participants.isEmpty()) {
+            return Map.of();
+        }
+        return repo.findByParticipantIn(participants).stream()
+                .collect(Collectors.groupingBy(SubscriberEntity::getParticipant));
     }
 
     public List<SubscriberEntity> findAllByChatId(String chatId) {

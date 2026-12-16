@@ -2,6 +2,7 @@ package com.dp_ua.iksparser.dba.service;
 
 import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -39,6 +40,28 @@ class SubscriberServiceTest {
         subscriber.setChatId(chatId);
         subscriber.setParticipant(participant);
         return subscriber;
+    }
+
+    @Test
+    @DisplayName("subscribers of several participants come grouped by participant, from one request")
+    void findAllByParticipants_groupsSubscribersByParticipant() {
+        var ivan = participant("Ivan", "Petrenko");
+        var petro = participant("Petro", "Ivanenko");
+        var first = subscription(CHAT_ID, ivan);
+        var second = subscription("chat-2", ivan);
+        var third = subscription(CHAT_ID, petro);
+        when(repo.findByParticipantIn(List.of(ivan, petro))).thenReturn(List.of(first, second, third));
+
+        var grouped = service.findAllByParticipants(List.of(ivan, petro));
+
+        assertThat(grouped).containsOnly(entry(ivan, List.of(first, second)), entry(petro, List.of(third)));
+    }
+
+    @Test
+    void findAllByParticipants_withoutParticipants_doesNotAskDatabase() {
+        assertThat(service.findAllByParticipants(List.of())).isEmpty();
+
+        verify(repo, never()).findByParticipantIn(any());
     }
 
     @Test
