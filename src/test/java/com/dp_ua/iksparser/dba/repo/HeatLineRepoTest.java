@@ -121,6 +121,12 @@ class HeatLineRepoTest {
     }
 
     @Test
+    @DisplayName("by surname: an escaped % is a literal character, so it matches no surname")
+    void bySurname_escapedPercentIsLiteral() {
+        assertThat(repo.getHeatLinesInCompetitionByParticipantSurname(first.getId(), "\\%")).isEmpty();
+    }
+
+    @Test
     void byParticipant_isLimitedToCompetition() {
         assertThat(ids(repo.getHeatLinesInCompetitionByParticipantId(first.getId(), ivan.getId())))
                 .containsExactly(ivanInFirst.getId());

@@ -121,6 +121,25 @@ class CompetitionServiceFilterTest {
     }
 
     @Test
+    @DisplayName("an empty database gives an empty first page instead of an exception")
+    void getPagedCompetitionsClosestToDate_withoutCompetitions_isEmpty() {
+        repositoryHas();
+
+        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 2, 1, 12, 0), 2);
+
+        assertThat(page.getContent()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a competition without status is not found by a status filter, others still are")
+    void getCompetitions_statusFilter_skipsCompetitionWithoutStatus() {
+        repositoryHas(competition(1, "A", "01.01.2024", null),
+                competition(2, "B", "02.01.2024", FINISHED));
+
+        assertThat(ids(service.getCompetitions(null, FINISHED, 0, 10))).containsExactly(2L);
+    }
+
+    @Test
     void getMinAndMaxYear_usesEarliestAndLatestBeginDate() {
         when(repo.findAllBeginDates()).thenReturn(List.of("05.03.2022", "10.01.2019", "20.06.2024"));
 

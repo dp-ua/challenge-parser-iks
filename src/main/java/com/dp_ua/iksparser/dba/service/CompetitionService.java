@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
@@ -182,7 +183,7 @@ public class CompetitionService {
                         competition ->
                                 filter.stream().anyMatch(
                                         part ->
-                                                competition.getStatus().toLowerCase().contains(part)
+                                                StringUtils.containsIgnoreCase(competition.getStatus(), part)
                                 )
                 )
                 .toList();
@@ -260,6 +261,9 @@ public class CompetitionService {
 
     private int getPage(LocalDateTime date, int pageSize, List<CompetitionEntity> content) {
         int page;
+        if (content.isEmpty()) {
+            return 0;
+        }
 
         Map<Long, Integer> compareMap = new HashMap<>();
         for (int i = 0; i < content.size(); i++) {
