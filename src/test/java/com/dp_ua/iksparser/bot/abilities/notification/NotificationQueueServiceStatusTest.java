@@ -68,6 +68,19 @@ class NotificationQueueServiceStatusTest {
     }
 
     @Test
+    @org.junit.jupiter.api.DisplayName("markAsFailed first gives up the notifications without retries left, then requeues the rest")
+    void markAsFailed_givesUpExhaustedFirst_thenRequeues() {
+        when(repository.failExhausted(eq(IDS), eq(3), eq("boom"), any(LocalDateTime.class))).thenReturn(1);
+        when(repository.requeueForRetry(eq(IDS), eq(3), eq("boom"), any(LocalDateTime.class))).thenReturn(1);
+
+        service.markAsFailed(IDS, "boom", 3);
+
+        var order = org.mockito.Mockito.inOrder(repository);
+        order.verify(repository).failExhausted(eq(IDS), eq(3), eq("boom"), any(LocalDateTime.class));
+        order.verify(repository).requeueForRetry(eq(IDS), eq(3), eq("boom"), any(LocalDateTime.class));
+    }
+
+    @Test
     void resetStatus_writesGivenStatus() {
         service.resetStatus(IDS, NotificationStatus.NEW);
 
@@ -79,6 +92,7 @@ class NotificationQueueServiceStatusTest {
     void emptyIdLists_areSkipped() {
         service.markAsSent(List.of());
         service.markAsError(List.of(), "boom");
+        service.markAsFailed(List.of(), "boom", 3);
         service.resetStatus(List.of(), NotificationStatus.NEW);
 
         verify(repository, never()).updateStatusBatch(anyList(), any(), any(), any());

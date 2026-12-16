@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.configuration;
 
+import java.time.Duration;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
@@ -27,6 +29,12 @@ public class NotificationConfigProperties {
         private int cleanupAfterDays = 7;
 
         private int minutesThreshold = 30;
+
+        /** How many times a notification that could not be sent is tried again; one retry per processor run. */
+        private int maxRetries = 3;
+
+        /** How long the processor waits for Telegram to confirm one message before it counts as failed. */
+        private Duration deliveryTimeout = Duration.ofSeconds(60);
 
     }
 

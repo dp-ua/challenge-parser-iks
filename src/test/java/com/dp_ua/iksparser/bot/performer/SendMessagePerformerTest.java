@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.bot.performer;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -9,6 +10,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import java.util.concurrent.CompletableFuture;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,6 +28,7 @@ import com.dp_ua.iksparser.bot.Bot;
 import com.dp_ua.iksparser.bot.abilities.subscribe.SubscribeFacade;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent.MsgType;
+import com.dp_ua.iksparser.exeption.UserBlockedBotException;
 
 /** Sending to Telegram: which API call each event type makes and what happens when Telegram refuses. */
 class SendMessagePerformerTest {
@@ -60,6 +64,44 @@ class SendMessagePerformerTest {
         sent.setMessageId(7);
         sent.setText("hello");
         return sent;
+    }
+
+    @Test
+    @DisplayName("a sent message completes the delivery of the event, so the notification queue knows it left")
+    void delivery_completesOnSuccess() throws Exception {
+        var message = sendMessage();
+        when(bot.execute(message)).thenReturn(sentMessage());
+        var delivery = new CompletableFuture<Void>();
+
+        performer.onApplicationEvent(new SendMessageEvent("test", message, MsgType.SEND_MESSAGE, delivery));
+
+        assertThat(delivery).isCompleted();
+    }
+
+    @Test
+    @DisplayName("a user who blocked the bot is reported as a refusal that must not be retried")
+    void delivery_failsWithUserBlockedBot_whenBlocked() throws Exception {
+        var message = sendMessage();
+        when(bot.execute(message)).thenThrow(new TelegramApiException(BLOCKED));
+        var delivery = new CompletableFuture<Void>();
+
+        performer.onApplicationEvent(new SendMessageEvent("test", message, MsgType.SEND_MESSAGE, delivery));
+
+        assertThat(delivery).isCompletedExceptionally();
+        assertThatThrownBy(delivery::get).hasCauseInstanceOf(UserBlockedBotException.class);
+    }
+
+    @Test
+    void delivery_failsWithTheTelegramError_andTheErrorIsStillRethrown() throws Exception {
+        var message = sendMessage();
+        when(bot.execute(message)).thenThrow(new TelegramApiException("[500] Internal error"));
+        var delivery = new CompletableFuture<Void>();
+
+        assertThatThrownBy(() -> performer.onApplicationEvent(
+                new SendMessageEvent("test", message, MsgType.SEND_MESSAGE, delivery)))
+                .isInstanceOf(RuntimeException.class);
+
+        assertThatThrownBy(delivery::get).hasCauseInstanceOf(TelegramApiException.class);
     }
 
     @Test

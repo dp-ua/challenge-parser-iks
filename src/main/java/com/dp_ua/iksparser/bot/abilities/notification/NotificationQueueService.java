@@ -112,6 +112,22 @@ public class NotificationQueueService {
         log.warn("Marked {} notifications as ERROR: {}", updatedCount, errorMessage);
     }
 
+    /**
+     * A send that failed but may succeed later (Telegram is down): the notification goes back to NEW and is sent by the
+     * next processing, until {@code maxRetries} retries are used up, then it becomes ERROR.
+     */
+    @Transactional
+    public void markAsFailed(List<Long> notificationIds, String errorMessage, int maxRetries) {
+        if (notificationIds.isEmpty()) return;
+
+        var now = LocalDateTime.now();
+        // the order matters: a row requeued first would already look exhausted
+        var gaveUp = notificationQueueRepository.failExhausted(notificationIds, maxRetries, errorMessage, now);
+        var requeued = notificationQueueRepository.requeueForRetry(notificationIds, maxRetries, errorMessage, now);
+        log.warn("Notifications not sent: {} will be retried, {} gave up after {} retries: {}",
+                requeued, gaveUp, maxRetries, errorMessage);
+    }
+
     @Transactional
     public void resetStatus(List<Long> notificationIds, NotificationStatus newStatus) {
         if (notificationIds.isEmpty()) return;

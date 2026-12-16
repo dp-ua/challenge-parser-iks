@@ -486,6 +486,49 @@ class NotificationQueueRepositoryTest {
     }
 
     @Test
+    @org.junit.jupiter.api.DisplayName("a failed send goes back to NEW with a counted retry while retries are left")
+    void failedSend_isRequeuedWhileRetriesAreLeft() {
+        var notification = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1);
+        notification.setStatus(NotificationStatus.PROCESSING);
+        notification.setRetryCount(MAX_RETRY_COUNT - 1);
+        var saved = notificationQueueRepository.save(notification);
+
+        var exhausted = notificationQueueRepository.failExhausted(List.of(saved.getId()), MAX_RETRY_COUNT,
+                TEST_ERROR_MESSAGE, LocalDateTime.now());
+        var requeued = notificationQueueRepository.requeueForRetry(List.of(saved.getId()), MAX_RETRY_COUNT,
+                TEST_ERROR_MESSAGE, LocalDateTime.now());
+
+        var after = notificationQueueRepository.findById(saved.getId()).orElseThrow();
+        assertThat(exhausted).isZero();
+        assertThat(requeued).isEqualTo(1);
+        assertThat(after.getStatus()).isEqualTo(NotificationStatus.NEW);
+        assertThat(after.getRetryCount()).isEqualTo(MAX_RETRY_COUNT);
+        assertThat(after.getErrorMessage()).isEqualTo(TEST_ERROR_MESSAGE);
+        assertThat(after.getProcessedAt()).isNull();
+    }
+
+    @Test
+    @org.junit.jupiter.api.DisplayName("when the retries are used up the notification becomes ERROR and is not requeued")
+    void failedSend_withoutRetriesLeft_becomesError() {
+        var notification = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1);
+        notification.setStatus(NotificationStatus.PROCESSING);
+        notification.setRetryCount(MAX_RETRY_COUNT);
+        var saved = notificationQueueRepository.save(notification);
+
+        var exhausted = notificationQueueRepository.failExhausted(List.of(saved.getId()), MAX_RETRY_COUNT,
+                TEST_ERROR_MESSAGE, LocalDateTime.now());
+        var requeued = notificationQueueRepository.requeueForRetry(List.of(saved.getId()), MAX_RETRY_COUNT,
+                TEST_ERROR_MESSAGE, LocalDateTime.now());
+
+        var after = notificationQueueRepository.findById(saved.getId()).orElseThrow();
+        assertThat(exhausted).isEqualTo(1);
+        assertThat(requeued).isZero();
+        assertThat(after.getStatus()).isEqualTo(NotificationStatus.ERROR);
+        assertThat(after.getRetryCount()).isEqualTo(MAX_RETRY_COUNT + 1);
+        assertThat(after.getProcessedAt()).isNotNull();
+    }
+
+    @Test
     void shouldFindByChatIdAndStatusWithDetails() {
         // Given
         NotificationQueueEntity notif1 = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1);

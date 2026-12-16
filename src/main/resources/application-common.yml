@@ -16,6 +16,10 @@ notification:
     enabled: true
     cleanupAfterDays: 7
     minutesThreshold: 60
+    # retries of a notification that Telegram did not accept, one retry per processor run (every 30 minutes, 10:00-23:30)
+    maxRetries: 3
+    # how long to wait for Telegram to confirm one message
+    deliveryTimeout: 60s
 
 logging:
   level:

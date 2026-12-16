@@ -9,7 +9,10 @@ import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTes
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -17,6 +20,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -33,6 +37,7 @@ import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.NotificationQueueEntity;
 import com.dp_ua.iksparser.dba.entity.NotificationStatus;
 import com.dp_ua.iksparser.dba.repo.NotificationQueueRepository;
+import com.dp_ua.iksparser.exeption.UserBlockedBotException;
 import com.dp_ua.iksparser.testdata.DayTestUtils;
 
 /** Sending, filtering and cleaning of the notification queue in {@link NotificationProcessorFacade}. */
@@ -61,6 +66,15 @@ class NotificationProcessorFacadeFlowTest {
         config = new NotificationConfigProperties();
         facade = new NotificationProcessorFacade(queueService, repository, messageBuilder, publisher, botProperties, config);
         when(botProperties.isAdmin(ADMIN_CHAT)).thenReturn(true);
+        telegramAnswers(delivery -> delivery.complete(null));
+    }
+
+    /** The sender of the messages (SendMessagePerformer in the application) reports the outcome of every send. */
+    private void telegramAnswers(java.util.function.Consumer<java.util.concurrent.CompletableFuture<Void>> outcome) {
+        doAnswer(invocation -> {
+            outcome.accept(((SendMessageEvent) invocation.getArgument(0)).getDelivery());
+            return null;
+        }).when(publisher).publishEvent(any(SendMessageEvent.class));
     }
 
     /** A notification whose heat line sits in a full chain up to the competition. */
@@ -116,6 +130,16 @@ class NotificationProcessorFacadeFlowTest {
     }
 
     @Test
+    void chatWithoutNewNotifications_isNotProcessed() {
+        when(queueService.markAsProcessing(USER_CHAT)).thenReturn(0);
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(queueService, never()).getProcessingNotifications(USER_CHAT);
+        verify(messageBuilder, never()).buildAggregatedMessages(any());
+    }
+
+    @Test
     @DisplayName("a broken database call does not stop the scheduler thread")
     void repositoryFailure_isSwallowed() {
         when(repository.findDistinctChatIdsByStatus(NotificationStatus.NEW)).thenThrow(new IllegalStateException("db down"));
@@ -133,18 +157,82 @@ class NotificationProcessorFacadeFlowTest {
         verify(messageBuilder, never()).buildAggregatedMessages(any());
     }
 
-    @Test
-    @DisplayName("a message that could not be sent is marked as error, not as sent")
-    void sendFailure_marksNotificationsAsError() {
+    private void oneMessageIsReady() {
         var competition = createTestCompetition();
         chatHasNotifications(USER_CHAT, notification(USER_CHAT, FIRST_ID, competition));
         when(messageBuilder.buildAggregatedMessages(any())).thenReturn(List.of(message(competition, FIRST_ID)));
-        doThrow(new IllegalStateException("telegram is down")).when(publisher).publishEvent(any(SendMessageEvent.class));
+    }
+
+    @Test
+    @DisplayName("a message that left is marked as sent after Telegram confirmed it")
+    void confirmedMessage_isMarkedAsSent() {
+        oneMessageIsReady();
 
         facade.processChatNotifications(USER_CHAT);
 
-        verify(queueService).markAsError(List.of(FIRST_ID), "Failed to send telegram message");
+        verify(queueService).markAsSent(List.of(FIRST_ID));
+        verify(queueService, never()).markAsFailed(anyList(), anyString(), anyInt());
+    }
+
+    @Test
+    @DisplayName("a message that Telegram did not accept goes back to the queue for another try")
+    void telegramFailure_requeuesNotificationsForRetry() {
+        oneMessageIsReady();
+        telegramAnswers(delivery -> delivery.completeExceptionally(new RuntimeException("[500] Internal error")));
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(queueService).markAsFailed(eq(List.of(FIRST_ID)), anyString(), eq(3));
         verify(queueService, never()).markAsSent(anyList());
+        verify(queueService, never()).markAsError(anyList(), anyString());
+    }
+
+    @Test
+    void publishFailure_requeuesNotificationsForRetry() {
+        oneMessageIsReady();
+        doThrow(new IllegalStateException("executor is full")).when(publisher).publishEvent(any(SendMessageEvent.class));
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(queueService).markAsFailed(eq(List.of(FIRST_ID)), anyString(), eq(3));
+        verify(queueService, never()).markAsSent(anyList());
+    }
+
+    @Test
+    @DisplayName("no answer from Telegram in time counts as a failure of this try")
+    void noAnswerInTime_requeuesNotificationsForRetry() {
+        oneMessageIsReady();
+        config.getAggregated().setDeliveryTimeout(Duration.ofMillis(50));
+        telegramAnswers(delivery -> { });
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(queueService).markAsFailed(eq(List.of(FIRST_ID)), anyString(), eq(3));
+    }
+
+    @Test
+    @DisplayName("a user who blocked the bot is an error at once, there is nothing to retry")
+    void blockedUser_isMarkedAsErrorWithoutRetry() {
+        oneMessageIsReady();
+        telegramAnswers(delivery -> delivery.completeExceptionally(new UserBlockedBotException("blocked")));
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(queueService).markAsError(eq(List.of(FIRST_ID)), anyString());
+        verify(queueService, never()).markAsFailed(anyList(), anyString(), anyInt());
+        verify(queueService, never()).markAsSent(anyList());
+    }
+
+    @Test
+    @DisplayName("the number of retries comes from the settings")
+    void retryLimit_comesFromSettings() {
+        oneMessageIsReady();
+        config.getAggregated().setMaxRetries(5);
+        telegramAnswers(delivery -> delivery.completeExceptionally(new RuntimeException("down")));
+
+        facade.processChatNotifications(USER_CHAT);
+
+        verify(queueService).markAsFailed(eq(List.of(FIRST_ID)), anyString(), eq(5));
     }
 
     @Test
