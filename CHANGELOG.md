@@ -17,6 +17,8 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Fixed
 
+- A chat that blocked the bot is now unsubscribed also when Telegram refuses an edit, delete or chat action request,
+  not only a new message; blocking is logged without an ERROR line.
 - Searching coaches, participants and competitions by text with `%` or `_` found nothing (double escaping) or matched
   everything (no LIKE escape for participants); now these characters match literally.
 - The competition list no longer fails on an empty database, the status filter no longer fails on a competition without
@@ -24,6 +26,11 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Changed
 
+- Notifications that Telegram did not accept are sent again on the next processor run, up to
+  `notification.aggregated.maxRetries` (3) times, then marked as errors; a user who blocked the bot is not retried.
+  The processor waits for Telegram's confirmation (`notification.aggregated.deliveryTimeout`) before it marks a
+  notification as sent.
+- The old notification mode (`notification.mode` `LEGACY`/`BOTH`) is removed; only the aggregated notifications remain.
 - Notification queue: subscribers of all participants of an update are loaded with one request and the queue records
   are saved in one batch; a failure of the queue is logged as an error and does not fail the competition update.
 - Notification queue logging: one `Notification queue: participants N, with subscribers M, notifications queued K` line
