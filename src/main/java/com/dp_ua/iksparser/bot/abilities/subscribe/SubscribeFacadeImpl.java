@@ -1,6 +1,5 @@
 package com.dp_ua.iksparser.bot.abilities.subscribe;
 
-import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.NEW_EVENT_INFORM;
 import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.SUBSCRIPTIONS_LIST;
 import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
@@ -17,10 +16,8 @@ import com.dp_ua.iksparser.bot.abilities.response.ResponseContentFactory;
 import com.dp_ua.iksparser.bot.abilities.response.ResponseContentGenerator;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.configuration.ViewProperties;
-import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.dba.entity.SubscriberEntity;
-import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.SubscriberService;
 
 import lombok.RequiredArgsConstructor;
@@ -36,7 +33,6 @@ public class SubscribeFacadeImpl implements SubscribeFacade {
     private final ApplicationEventPublisher publisher;
     private final ResponseContentFactory responseContentFactory;
     private final SubscriptionView view;
-    private final CompetitionService competitionService;
 
     @Override
     public boolean isSubscribed(String chatId, ParticipantEntity participant) {
@@ -61,20 +57,6 @@ public class SubscribeFacadeImpl implements SubscribeFacade {
     public void unsubscribe(String chatId, ParticipantEntity participant) {
         log.info("Unsubscribing chatId: {}, participant: {}", chatId, participant);
         subscriberService.unsubscribe(chatId, participant);
-    }
-
-    @Override
-    public void operateParticipantWithHeatlines(ParticipantEntity participant, List<HeatLineEntity> heatLines) {
-        ResponseContentGenerator generator = responseContentFactory.getContentForResponse(NEW_EVENT_INFORM);
-
-        subscriberService.findAllByParticipant(participant).forEach(subscriber ->
-                competitionService.getCompetitionByHeatLine(heatLines.get(0)).ifPresent(competition -> {
-                    log.info("Informing subscriber: {} about participant: {} with heatlines: {}", subscriber, participant, heatLines.size());
-                    ResponseContainer content = generator.getContainer(participant, competition, heatLines);
-
-                    SendMessageEvent sendMessageEvent = SERVICE.getSendMessageEvent(subscriber.getChatId(), null, content);
-                    publisher.publishEvent(sendMessageEvent);
-                }));
     }
 
     @Override

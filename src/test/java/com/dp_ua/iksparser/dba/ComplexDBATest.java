@@ -1,23 +1,15 @@
 package com.dp_ua.iksparser.dba;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 
 import com.dp_ua.iksparser.App;
 import com.dp_ua.iksparser.bot.abilities.subscribe.SubscribeFacade;
 import com.dp_ua.iksparser.bot.command.CommandProvider;
-import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.bot.performer.SendMessagePerformer;
 import com.dp_ua.iksparser.dba.entity.CoachEntity;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
@@ -67,33 +59,6 @@ class ComplexDBATest {
     private CoachService coachService;
     @Autowired
     SubscribeFacade subscribeFacade;
-
-    @Test
-    void shouldInformAboutNewEvents() {
-        fillDB();
-        var heatLine = heatLineService.findAll().iterator().next();
-        var participant = heatLine.getParticipant();
-
-        subscribeFacade.operateParticipantWithHeatlines(participant, List.of(heatLine));
-        var captor = ArgumentCaptor.forClass(SendMessageEvent.class);
-
-        verify(sendMessagePerformer, times(1)).onApplicationEvent(captor.capture());
-
-        var message = (SendMessage) captor.getValue().getMessage();
-        assertEquals("""
-                \uD83D\uDD14Ви підписані на учасника:\s
-                
-                [\uD83C\uDFC3surname firstName ](url) born\uD83C\uDF82
-                   \uD83D\uDDFA️region, team
-                Приймає участь у змаганнях: _name_
-                  \uD83D\uDCC5_ Дата: _beginDate - endDate
-                  \uD83D\uDDFA️_ Місце проведення: _country, *city*  [посилання\uD83C\uDF10](url)
-                
-                Є результати змагання:
-                \uD83C\uDFF7️ dayName, time, [eventName, category, round](resultUrl) [\uD83D\uDCCA](resultUrl), heatName, д.1,bib.bib
-                
-                """, message.getText());
-    }
 
     @Test
     void shouldGetCompetitionByHeatLine() {

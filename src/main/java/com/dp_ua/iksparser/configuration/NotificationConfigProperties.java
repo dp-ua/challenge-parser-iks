@@ -13,8 +13,6 @@ import lombok.Data;
 @Data
 public class NotificationConfigProperties {
 
-    private NotificationMode mode = NotificationMode.BOTH;
-
     private Boolean onlyForAdmin = true;
 
     private AggregatedConfig aggregated = new AggregatedConfig();
@@ -39,13 +37,8 @@ public class NotificationConfigProperties {
 
     }
 
-    public boolean isLegacyEnabled() {
-        return mode == NotificationMode.LEGACY || mode == NotificationMode.BOTH;
-    }
-
     public boolean isAggregatedEnabled() {
-        return (mode == NotificationMode.AGGREGATED || mode == NotificationMode.BOTH)
-                && aggregated.isEnabled();
+        return aggregated.isEnabled();
     }
 
 }

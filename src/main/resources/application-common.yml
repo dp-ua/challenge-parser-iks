@@ -9,7 +9,6 @@ view:
 
 # Notification settings
 notification:
-  mode: AGGREGATED  # LEGACY, AGGREGATED, or BOTH
   onlyForAdmin: false
   processor:
     cron-pattern: "0 15,45 6,10,14,18,22 * * *"
