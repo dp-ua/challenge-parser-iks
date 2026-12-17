@@ -21,8 +21,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
-import com.dp_ua.iksparser.exeption.ExceptionType;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ExceptionType;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.service.Downloader;
 
 import lombok.SneakyThrows;

@@ -28,7 +28,7 @@ import com.dp_ua.iksparser.bot.Bot;
 import com.dp_ua.iksparser.bot.abilities.subscribe.SubscribeFacade;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent.MsgType;
-import com.dp_ua.iksparser.exeption.UserBlockedBotException;
+import com.dp_ua.iksparser.exception.UserBlockedBotException;
 
 /** Sending to Telegram: which API call each event type makes and what happens when Telegram refuses. */
 class SendMessagePerformerTest {

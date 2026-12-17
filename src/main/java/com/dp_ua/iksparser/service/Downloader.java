@@ -1,6 +1,6 @@
 package com.dp_ua.iksparser.service;
 
-import static com.dp_ua.iksparser.exeption.ExceptionType.EMPTY_URL;
+import static com.dp_ua.iksparser.exception.ExceptionType.EMPTY_URL;
 
 import java.io.IOException;
 import java.net.URLDecoder;
@@ -11,8 +11,8 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.springframework.stereotype.Component;
 
-import com.dp_ua.iksparser.exeption.PageNotAvailableException;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.PageNotAvailableException;
+import com.dp_ua.iksparser.exception.ParsingException;
 
 import lombok.extern.slf4j.Slf4j;
 

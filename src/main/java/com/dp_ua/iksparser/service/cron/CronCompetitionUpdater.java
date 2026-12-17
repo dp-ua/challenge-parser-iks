@@ -18,7 +18,7 @@ import com.dp_ua.iksparser.SpringApp;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.service.CompetitionUpdatePolicy;
 import com.dp_ua.iksparser.service.CompetitionUpdateQueue;
 import com.dp_ua.iksparser.service.UpdateBackoff;

@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import com.dp_ua.iksparser.bot.Bot;
-import com.dp_ua.iksparser.exeption.NotForMeException;
+import com.dp_ua.iksparser.exception.NotForMeException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

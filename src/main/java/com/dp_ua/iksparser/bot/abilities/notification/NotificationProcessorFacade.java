@@ -28,7 +28,7 @@ import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.NotificationQueueEntity;
 import com.dp_ua.iksparser.dba.entity.NotificationStatus;
 import com.dp_ua.iksparser.dba.repo.NotificationQueueRepository;
-import com.dp_ua.iksparser.exeption.UserBlockedBotException;
+import com.dp_ua.iksparser.exception.UserBlockedBotException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -56,7 +56,7 @@ import com.dp_ua.iksparser.dba.service.CoachService;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.HeatLineService;
 import com.dp_ua.iksparser.dba.service.ParticipantService;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.service.YearRange;
 import com.dp_ua.iksparser.service.parser.MainParserService;
 

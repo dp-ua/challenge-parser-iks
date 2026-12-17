@@ -1,4 +1,4 @@
-package com.dp_ua.iksparser.exeption;
+package com.dp_ua.iksparser.exception;
 
 import lombok.Getter;
 

@@ -27,8 +27,8 @@ import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.DayService;
 import com.dp_ua.iksparser.dba.service.EventService;
 import com.dp_ua.iksparser.dba.service.HeatService;
-import com.dp_ua.iksparser.exeption.PageNotAvailableException;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.PageNotAvailableException;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.service.parser.CompetitionPageParser;
 import com.dp_ua.iksparser.service.parser.EventPageParser;
 

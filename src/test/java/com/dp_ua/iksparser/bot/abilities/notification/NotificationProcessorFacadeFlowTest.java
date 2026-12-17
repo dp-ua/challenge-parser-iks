@@ -37,7 +37,7 @@ import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.NotificationQueueEntity;
 import com.dp_ua.iksparser.dba.entity.NotificationStatus;
 import com.dp_ua.iksparser.dba.repo.NotificationQueueRepository;
-import com.dp_ua.iksparser.exeption.UserBlockedBotException;
+import com.dp_ua.iksparser.exception.UserBlockedBotException;
 import com.dp_ua.iksparser.testdata.DayTestUtils;
 
 /** Sending, filtering and cleaning of the notification queue in {@link NotificationProcessorFacade}. */

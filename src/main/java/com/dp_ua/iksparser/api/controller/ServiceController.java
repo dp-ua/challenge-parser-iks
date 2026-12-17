@@ -21,7 +21,7 @@ import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.EventEntity;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.EventService;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.monitor.LogRequestDetails;
 import com.dp_ua.iksparser.service.CompetitionUpdateQueue;
 

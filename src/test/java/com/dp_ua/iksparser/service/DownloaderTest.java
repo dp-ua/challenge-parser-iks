@@ -16,9 +16,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import com.dp_ua.iksparser.exeption.ExceptionType;
-import com.dp_ua.iksparser.exeption.PageNotAvailableException;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ExceptionType;
+import com.dp_ua.iksparser.exception.PageNotAvailableException;
+import com.dp_ua.iksparser.exception.ParsingException;
 
 /** The site is never called: {@link Jsoup#connect(String)} is replaced for the time of a test. */
 class DownloaderTest {

@@ -13,7 +13,7 @@ import com.dp_ua.iksparser.bot.command.TextCommandDetectorService;
 import com.dp_ua.iksparser.bot.event.GetMessageEvent;
 import com.dp_ua.iksparser.bot.message.Message;
 import com.dp_ua.iksparser.bot.message.SelfMessage;
-import com.dp_ua.iksparser.exeption.NotForMeException;
+import com.dp_ua.iksparser.exception.NotForMeException;
 import com.dp_ua.iksparser.service.SqlPreprocessorService;
 
 import lombok.RequiredArgsConstructor;

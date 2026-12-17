@@ -13,7 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.dp_ua.iksparser.bot.Bot;
-import com.dp_ua.iksparser.exeption.NotForMeException;
+import com.dp_ua.iksparser.exception.NotForMeException;
 
 import lombok.SneakyThrows;
 

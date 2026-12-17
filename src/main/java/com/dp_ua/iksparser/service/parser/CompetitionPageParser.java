@@ -1,6 +1,6 @@
 package com.dp_ua.iksparser.service.parser;
 
-import static com.dp_ua.iksparser.exeption.ExceptionType.CANT_PARSE_DAYS;
+import static com.dp_ua.iksparser.exception.ExceptionType.CANT_PARSE_DAYS;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 import com.dp_ua.iksparser.dba.entity.DayEntity;
 import com.dp_ua.iksparser.dba.entity.EventEntity;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
