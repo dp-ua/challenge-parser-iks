@@ -29,6 +29,8 @@
 
 ## Закрытые шаги
 
+**Шаг 9.6, часть 3 (2026-12-16).** Фабрики `CoachTestUtils.coach(id, name)` и `SubscriberTestUtils`; `CoachService*Test`, `Subscriber*Test`, `HeatLineRepoTest`, `CompetitionRepoNotFilledEventsTest`, `ParticipantServiceTest` без ручной сборки сущностей. Оставшиеся сеттеры в других тестах относятся к проверяемому полю (URL, статус) и оставлены. Проверено полным `mvn test`. Коммит: `[9.6]`.
+
 **Шаг 9.6, часть 2 (2026-12-16).** `NotificationTestUtils` перенесён в `testdata`; `NotificationMessageBuilderTest` переписан без цепочек сеттеров (хелпер связывает день, событие, забег и уведомление; добавлены `createDay(name)` и `createTestEvent(name, time, resultUrl)`). Проверено полным `mvn test`. Коммит: `[9.6]`.
 
 **Шаг 9.6, часть (2026-12-16).** `EventPageParserTest` переписан: общий конструктор HTML-строки таблицы, проверяются получившиеся забеги, строки, участники, тренеры и связи, а не число вызовов `save` (разбор 8 тестов -> 8 по поведению); `SubscriptionViewTest` на фабриках и AssertJ; в `SearchViewTest` тренер из `CoachTestUtils`; фабрика участника с полным набором полей. Проверено полным `mvn test`. Коммиты: `[9.6]`.
