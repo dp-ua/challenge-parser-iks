@@ -17,16 +17,21 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 
-import com.dp_ua.iksparser.bot.abilities.FacadeMethods;
 import com.dp_ua.iksparser.bot.abilities.StateService;
 import com.dp_ua.iksparser.bot.abilities.infoview.ParticipantView;
 import com.dp_ua.iksparser.bot.abilities.response.ResponseContainer;
@@ -43,51 +48,47 @@ import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.ParticipantService;
 import com.dp_ua.iksparser.service.JsonReader;
 
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class ParticipantsFacadeImplTest {
 
     private static final String CHAT_ID = "42";
     private static final String SCREEN_TEXT = "screen text";
     private static final int EDIT_MESSAGE_ID = 77;
 
-    private StateService stateService;
+    @Spy
+    private StateService stateService = new StateService();
+    @Spy
+    private ViewProperties viewProperties = new ViewProperties();
+    @Spy
+    private JsonReader jSonReader = new JsonReader();
+    @Mock
     private ParticipantService participantService;
+    @Mock
     private ApplicationEventPublisher publisher;
+    @Mock
     private ResponseContentFactory contentFactory;
-    private ResponseContentGenerator generator;
+    @Mock
     private ParticipantView participantView;
+    @Mock
+    private CompetitionService competitionService;
+    @Mock
+    private SubscribeFacade subscribeFacade;
+    @InjectMocks
     private ParticipantsFacadeImpl facade;
+    private ResponseContentGenerator generator;
 
     @BeforeEach
     void setUp() {
-        stateService = new StateService();
-        participantService = mock(ParticipantService.class);
         when(participantService.findById(7L)).thenReturn(Optional.of(participant(7L)));
 
-        var competitionService = mock(CompetitionService.class);
         Page<CompetitionEntity> competitions = new PageImpl<>(List.of());
         when(competitionService.findCompetitionsByParticipant(any(), anyInt(), anyInt())).thenReturn(competitions);
 
         generator = mock(ResponseContentGenerator.class);
         var container = new ResponseContainer(SCREEN_TEXT, new InlineKeyboardMarkup(new ArrayList<>()));
         when(generator.getContainer(any(Object[].class))).thenReturn(container);
-        contentFactory = mock(ResponseContentFactory.class);
         when(contentFactory.getContentForResponse(any(ResponseType.class))).thenReturn(generator);
-
-        publisher = mock(ApplicationEventPublisher.class);
-        participantView = mock(ParticipantView.class);
-
-        facade = new ParticipantsFacadeImpl();
-        ReflectionTestUtils.setField(facade, "viewProperties", new ViewProperties());
-        ReflectionTestUtils.setField(facade, "participantService", participantService);
-        ReflectionTestUtils.setField(facade, "subscribeFacade", mock(SubscribeFacade.class));
-        ReflectionTestUtils.setField(facade, "participantView", participantView);
-        ReflectionTestUtils.setField(facade, "competitionService", competitionService);
-        ReflectionTestUtils.setField(facade, "contentFactory", contentFactory);
-        ReflectionTestUtils.setField(facade, "jSonReader", new JsonReader());
-        ReflectionTestUtils.setField(facade, "publisher", publisher);
-        // both the facade and its parent declare a StateService field
-        ReflectionTestUtils.setField(facade, ParticipantsFacadeImpl.class, "stateService", stateService, StateService.class);
-        ReflectionTestUtils.setField(facade, FacadeMethods.class, "stateService", stateService, StateService.class);
     }
 
     private SendMessageEvent publishedEvent() {
@@ -154,7 +155,7 @@ class ParticipantsFacadeImplTest {
     @Test
     @DisplayName("search page is looked up by the typed text with the configured page size")
     void showFindAll_searchesBySurnameAndNameParts() {
-        List<ParticipantEntity> found = List.of(participant("Ivan", "Petrenko"));
+        var found = List.of(participant("Ivan", "Petrenko"));
         Page<ParticipantEntity> page = new PageImpl<>(found);
         when(participantService.findAllBySurnameAndNameParts(List.of("Petrenko"), 2, new ViewProperties().getParticipants().getPageSize()))
                 .thenReturn(page);

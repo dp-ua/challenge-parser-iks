@@ -101,8 +101,8 @@ class NotificationQueueRepositoryTest {
 
         // Create test heat
         var heat1 = createTestHeat();
-        EventEntity event1 = createTestEvent();
-        DayEntity day1 = new DayEntity("2025-03-20", "day1", "День 1", "Day 1");
+        var event1 = createTestEvent();
+        var day1 = new DayEntity("2025-03-20", "day1", "День 1", "Day 1");
         day1.setCompetition(competition1);
         day1.addEvent(event1);
         event1.setDay(day1);
@@ -125,12 +125,12 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldFindNewNotifications() {
         // Given
-        NotificationQueueEntity newNotification = createTestNotification(
+        var newNotification = createTestNotification(
                 TEST_CHAT_ID_1, participant1, heatLine1
         );
         notificationQueueRepository.save(newNotification);
 
-        NotificationQueueEntity sentNotification = createSentNotification(
+        var sentNotification = createSentNotification(
                 TEST_CHAT_ID_2, participant2, heatLine2
         );
         notificationQueueRepository.save(sentNotification);
@@ -161,7 +161,7 @@ class NotificationQueueRepositoryTest {
         );
 
         // When
-        List<String> chatIds = notificationQueueRepository.findDistinctChatIdsByStatus(NotificationStatus.NEW);
+        var chatIds = notificationQueueRepository.findDistinctChatIdsByStatus(NotificationStatus.NEW);
 
         // Then
         assertThat(chatIds)
@@ -183,7 +183,7 @@ class NotificationQueueRepositoryTest {
         );
 
         // When
-        List<NotificationQueueEntity> found = notificationQueueRepository
+        var found = notificationQueueRepository
                 .findByChatIdAndStatus(TEST_CHAT_ID_1, NotificationStatus.NEW);
 
         // Then
@@ -195,7 +195,7 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldCheckIfNotificationExists() {
         // Given
-        NotificationQueueEntity notification = createTestNotification(
+        var notification = createTestNotification(
                 TEST_CHAT_ID_1, participant1, heatLine1
         );
         notificationQueueRepository.save(notification);
@@ -223,18 +223,18 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldDeleteOldNotifications() {
         // Given
-        NotificationQueueEntity recentNotification = createSentNotification(
+        var recentNotification = createSentNotification(
                 TEST_CHAT_ID_1, participant1, heatLine1
         );
         notificationQueueRepository.save(recentNotification);
 
-        NotificationQueueEntity oldNotification = createSentNotification(
+        var oldNotification = createSentNotification(
                 TEST_CHAT_ID_2, participant2, heatLine2
         );
         notificationQueueRepository.save(oldNotification);
 
         // When
-        LocalDateTime cutoffDate = LocalDateTime.now().minusDays(DAYS_OLD_FOR_CLEANUP);
+        var cutoffDate = LocalDateTime.now().minusDays(DAYS_OLD_FOR_CLEANUP);
         int deleted = notificationQueueRepository.deleteByProcessedAtBefore(cutoffDate);
 
         // Then
@@ -242,7 +242,7 @@ class NotificationQueueRepositoryTest {
         assertThat(deleted).isZero();
 
         // Проверяем, что все записи остались
-        List<NotificationQueueEntity> all = notificationQueueRepository.findAll();
+        var all = notificationQueueRepository.findAll();
         assertThat(all).hasSize(2);
     }
 
@@ -271,13 +271,13 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldHandleErrorNotifications() {
         // Given
-        NotificationQueueEntity errorNotification = createErrorNotification(
+        var errorNotification = createErrorNotification(
                 TEST_CHAT_ID_1, participant1, heatLine1, TEST_ERROR_MESSAGE
         );
         notificationQueueRepository.save(errorNotification);
 
         // When
-        List<NotificationQueueEntity> errors = notificationQueueRepository
+        var errors = notificationQueueRepository
                 .findByStatus(NotificationStatus.ERROR);
 
         // Then
@@ -289,14 +289,14 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldAutomaticallySetDefaultValues() {
         // Given
-        NotificationQueueEntity notification = NotificationQueueEntity.builder()
+        var notification = NotificationQueueEntity.builder()
                 .chatId(TEST_CHAT_ID_1)
                 .participant(participant1)
                 .heatLine(heatLine1)
                 .build();
 
         // When
-        NotificationQueueEntity saved = notificationQueueRepository.save(notification);
+        var saved = notificationQueueRepository.save(notification);
 
         // Then
         assertThat(saved.getStatus()).isEqualTo(NotificationStatus.NEW);
@@ -318,7 +318,7 @@ class NotificationQueueRepositoryTest {
         );
 
         // When
-        LocalDateTime updateTime = LocalDateTime.now();
+        var updateTime = LocalDateTime.now();
         int updated = notificationQueueRepository.updateStatusForChat(
                 TEST_CHAT_ID_1,
                 NotificationStatus.NEW,
@@ -371,20 +371,20 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldUpdateStatusBatch() {
         // Given
-        NotificationQueueEntity notif1 = notificationQueueRepository.save(
+        var notif1 = notificationQueueRepository.save(
                 createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1)
         );
-        NotificationQueueEntity notif2 = notificationQueueRepository.save(
+        var notif2 = notificationQueueRepository.save(
                 createTestNotification(TEST_CHAT_ID_1, participant2, heatLine2)
         );
-        NotificationQueueEntity notif3 = notificationQueueRepository.save(
+        var notif3 = notificationQueueRepository.save(
                 createTestNotification(TEST_CHAT_ID_2, participant1, heatLine1)
         );
 
-        List<Long> idsToUpdate = List.of(notif1.getId(), notif2.getId());
+        var idsToUpdate = List.of(notif1.getId(), notif2.getId());
 
         // When
-        LocalDateTime processedTime = LocalDateTime.now();
+        var processedTime = LocalDateTime.now();
         int updated = notificationQueueRepository.updateStatusBatch(
                 idsToUpdate,
                 NotificationStatus.SENT,
@@ -408,25 +408,25 @@ class NotificationQueueRepositoryTest {
                 .allMatch(n -> n.getUpdated() != null);
 
         // Verify notif3 is still NEW
-        NotificationQueueEntity notif3After = notificationQueueRepository.findById(notif3.getId()).orElseThrow();
+        var notif3After = notificationQueueRepository.findById(notif3.getId()).orElseThrow();
         assertThat(notif3After.getStatus()).isEqualTo(NotificationStatus.NEW);
     }
 
     @Test
     void shouldUpdateStatusWithError() {
         // Given
-        NotificationQueueEntity notif1 = notificationQueueRepository.save(
+        var notif1 = notificationQueueRepository.save(
                 createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1)
         );
-        NotificationQueueEntity notif2 = notificationQueueRepository.save(
+        var notif2 = notificationQueueRepository.save(
                 createTestNotification(TEST_CHAT_ID_1, participant2, heatLine2)
         );
 
-        List<Long> idsToUpdate = List.of(notif1.getId(), notif2.getId());
-        String errorMsg = "Connection timeout";
+        var idsToUpdate = List.of(notif1.getId(), notif2.getId());
+        var errorMsg = "Connection timeout";
 
         // When
-        LocalDateTime errorTime = LocalDateTime.now();
+        var errorTime = LocalDateTime.now();
         int updated = notificationQueueRepository.updateStatusWithError(
                 idsToUpdate,
                 NotificationStatus.ERROR,
@@ -454,7 +454,7 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldIncrementRetryCountOnMultipleErrors() {
         // Given
-        NotificationQueueEntity notif = notificationQueueRepository.save(
+        var notif = notificationQueueRepository.save(
                 createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1)
         );
 
@@ -467,7 +467,7 @@ class NotificationQueueRepositoryTest {
                 LocalDateTime.now()
         );
 
-        NotificationQueueEntity afterFirstError = notificationQueueRepository.findById(notif.getId()).orElseThrow();
+        var afterFirstError = notificationQueueRepository.findById(notif.getId()).orElseThrow();
         assertThat(afterFirstError.getRetryCount()).isEqualTo(1);
 
         // When - second error (retry)
@@ -480,7 +480,7 @@ class NotificationQueueRepositoryTest {
         );
 
         // Then
-        NotificationQueueEntity afterSecondError = notificationQueueRepository.findById(notif.getId()).orElseThrow();
+        var afterSecondError = notificationQueueRepository.findById(notif.getId()).orElseThrow();
         assertThat(afterSecondError.getRetryCount()).isEqualTo(2);
         assertThat(afterSecondError.getErrorMessage()).isEqualTo("Error 2");
     }
@@ -488,8 +488,7 @@ class NotificationQueueRepositoryTest {
     @Test
     @org.junit.jupiter.api.DisplayName("a failed send goes back to NEW with a counted retry while retries are left")
     void failedSend_isRequeuedWhileRetriesAreLeft() {
-        var notification = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1);
-        notification.setStatus(NotificationStatus.PROCESSING);
+        var notification = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1, NotificationStatus.PROCESSING);
         notification.setRetryCount(MAX_RETRY_COUNT - 1);
         var saved = notificationQueueRepository.save(notification);
 
@@ -510,8 +509,7 @@ class NotificationQueueRepositoryTest {
     @Test
     @org.junit.jupiter.api.DisplayName("when the retries are used up the notification becomes ERROR and is not requeued")
     void failedSend_withoutRetriesLeft_becomesError() {
-        var notification = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1);
-        notification.setStatus(NotificationStatus.PROCESSING);
+        var notification = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1, NotificationStatus.PROCESSING);
         notification.setRetryCount(MAX_RETRY_COUNT);
         var saved = notificationQueueRepository.save(notification);
 
@@ -531,20 +529,17 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldFindByChatIdAndStatusWithDetails() {
         // Given
-        NotificationQueueEntity notif1 = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1);
-        notif1.setStatus(NotificationStatus.PROCESSING);
+        var notif1 = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1, NotificationStatus.PROCESSING);
         notificationQueueRepository.save(notif1);
 
-        NotificationQueueEntity notif2 = createTestNotification(TEST_CHAT_ID_1, participant2, heatLine2);
-        notif2.setStatus(NotificationStatus.PROCESSING);
+        var notif2 = createTestNotification(TEST_CHAT_ID_1, participant2, heatLine2, NotificationStatus.PROCESSING);
         notificationQueueRepository.save(notif2);
 
-        NotificationQueueEntity notif3 = createTestNotification(TEST_CHAT_ID_2, participant1, heatLine1);
-        notif3.setStatus(NotificationStatus.PROCESSING);
+        var notif3 = createTestNotification(TEST_CHAT_ID_2, participant1, heatLine1, NotificationStatus.PROCESSING);
         notificationQueueRepository.save(notif3);
 
         // When
-        List<NotificationQueueEntity> found = notificationQueueRepository
+        var found = notificationQueueRepository
                 .findByChatIdAndStatusWithDetails(TEST_CHAT_ID_1, NotificationStatus.PROCESSING);
 
         // Then
@@ -562,18 +557,16 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldResetStatusBatch() {
         // Given
-        NotificationQueueEntity notif1 = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1);
-        notif1.setStatus(NotificationStatus.PROCESSING);
+        var notif1 = createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1, NotificationStatus.PROCESSING);
         notif1 = notificationQueueRepository.save(notif1);
 
-        NotificationQueueEntity notif2 = createTestNotification(TEST_CHAT_ID_1, participant2, heatLine2);
-        notif2.setStatus(NotificationStatus.PROCESSING);
+        var notif2 = createTestNotification(TEST_CHAT_ID_1, participant2, heatLine2, NotificationStatus.PROCESSING);
         notif2 = notificationQueueRepository.save(notif2);
 
-        List<Long> idsToReset = List.of(notif1.getId(), notif2.getId());
+        var idsToReset = List.of(notif1.getId(), notif2.getId());
 
         // When
-        LocalDateTime resetTime = LocalDateTime.now();
+        var resetTime = LocalDateTime.now();
         int updated = notificationQueueRepository.resetStatusBatch(
                 idsToReset,
                 NotificationStatus.NEW,
@@ -628,7 +621,7 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldDeleteOldProcessedNotifications_RealScenario() {
         // Given - create old notification manually setting processedAt
-        NotificationQueueEntity oldNotif = NotificationQueueEntity.builder()
+        var oldNotif = NotificationQueueEntity.builder()
                 .chatId(TEST_CHAT_ID_1)
                 .participant(participant1)
                 .heatLine(heatLine1)
@@ -637,19 +630,19 @@ class NotificationQueueRepositoryTest {
                 .build();
         notificationQueueRepository.save(oldNotif);
 
-        NotificationQueueEntity recentNotif = createSentNotification(
+        var recentNotif = createSentNotification(
                 TEST_CHAT_ID_2, participant2, heatLine2
         );
         notificationQueueRepository.save(recentNotif);
 
         // When
-        LocalDateTime cutoffDate = LocalDateTime.now().minusDays(7);
+        var cutoffDate = LocalDateTime.now().minusDays(7);
         int deleted = notificationQueueRepository.deleteByProcessedAtBefore(cutoffDate);
 
         // Then
         assertThat(deleted).isEqualTo(1);
 
-        List<NotificationQueueEntity> remaining = notificationQueueRepository.findAll();
+        var remaining = notificationQueueRepository.findAll();
         assertThat(remaining).hasSize(1);
         assertThat(remaining.get(0).getChatId()).isEqualTo(TEST_CHAT_ID_2);
     }
@@ -657,7 +650,7 @@ class NotificationQueueRepositoryTest {
     @Test
     void shouldHandleConcurrentUpdateScenario() {
         // Given - simulate scenario where two processes try to update same chat
-        NotificationQueueEntity notif = notificationQueueRepository.save(
+        var notif = notificationQueueRepository.save(
                 createTestNotification(TEST_CHAT_ID_1, participant1, heatLine1)
         );
 
@@ -682,7 +675,7 @@ class NotificationQueueRepositoryTest {
         assertThat(secondUpdate).isZero(); // No update because status is already PROCESSING
 
         // Verify final state
-        NotificationQueueEntity finalState = notificationQueueRepository.findById(notif.getId()).orElseThrow();
+        var finalState = notificationQueueRepository.findById(notif.getId()).orElseThrow();
         assertThat(finalState.getStatus()).isEqualTo(NotificationStatus.PROCESSING);
     }
 

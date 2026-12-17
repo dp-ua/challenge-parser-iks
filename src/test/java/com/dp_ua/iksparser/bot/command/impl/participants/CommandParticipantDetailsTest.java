@@ -20,9 +20,9 @@ class CommandParticipantDetailsTest {
         // given
         int page = 1;
         long id = 2;
-        String expected = "/shpartdet {\"pg\":\"1\",\"pi\":\"2\"}";
+        var expected = "/shpartdet {\"pg\":\"1\",\"pi\":\"2\"}";
         // when
-        String actual = CommandParticipantDetails.getCallbackCommand(page, id);
+        var actual = CommandParticipantDetails.getCallbackCommand(page, id);
         // then
         assertEquals(expected, actual);
     }
@@ -32,9 +32,9 @@ class CommandParticipantDetailsTest {
         // given
         int page = 1;
         long id = 2;
-        String expected = "/shpartdet {\"pg\":\"1\",\"pi\":\"2\",\"a\":\"SUB\"}";
+        var expected = "/shpartdet {\"pg\":\"1\",\"pi\":\"2\",\"a\":\"SUB\"}";
         // when
-        String actual = CommandParticipantDetails.getCallbackCommand(page, id, ActionType.SUB);
+        var actual = CommandParticipantDetails.getCallbackCommand(page, id, ActionType.SUB);
         // then
         assertEquals(expected, actual);
     }

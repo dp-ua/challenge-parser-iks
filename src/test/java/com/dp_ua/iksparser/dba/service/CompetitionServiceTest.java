@@ -39,7 +39,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_All() {
         // Act
-        Iterable<CompetitionEntity> all = service.findAllOrderByBeginDateDesc();
+        var all = service.findAllOrderByBeginDateDesc();
 
         // Assert
         assertEquals(4, all.spliterator().getExactSizeIfKnown());
@@ -48,7 +48,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_FirstPage_Limit2() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions(null, null, 0, 2);
+        var allCompetitions = service.getCompetitions(null, null, 0, 2);
 
         // Assert
         assertEquals(2, allCompetitions.getContent().size());
@@ -57,7 +57,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_SecondPage_Limit3() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions(null, null, 1, 3);
+        var allCompetitions = service.getCompetitions(null, null, 1, 3);
 
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
@@ -67,7 +67,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_OnlyOne_TextInput() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions("alfa", null, 0, 4);
+        var allCompetitions = service.getCompetitions("alfa", null, 0, 4);
 
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
@@ -77,8 +77,8 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetitions_Matched_All() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions("Test", null, 0, 4);
-        List<CompetitionDto> content = allCompetitions.getContent();
+        var allCompetitions = service.getCompetitions("Test", null, 0, 4);
+        var content = allCompetitions.getContent();
 
         // Assert
         assertEquals(4, content.size());
@@ -91,7 +91,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_OnlyOne_TextInput_IgnoreCase() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions("Alfa", null, 0, 4);
+        var allCompetitions = service.getCompetitions("Alfa", null, 0, 4);
 
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
@@ -101,7 +101,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_OnlyOne_TextInputTwoWords_IgnoreCase() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions("Alfa test", null, 0, 4);
+        var allCompetitions = service.getCompetitions("Alfa test", null, 0, 4);
 
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
@@ -121,7 +121,7 @@ class CompetitionServiceTest {
         @Bean
         public DayService dayService() {
             // ✅ Создаем мок напрямую через Mockito
-            DayRepo dayRepo = mock(DayRepo.class);
+            var dayRepo = mock(DayRepo.class);
             return new DayService(dayRepo);
         }
 

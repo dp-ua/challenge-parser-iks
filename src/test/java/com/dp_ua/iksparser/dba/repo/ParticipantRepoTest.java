@@ -30,13 +30,13 @@ class ParticipantRepoTest {
 
     @Test
     void shouldFindAll() {
-        List<ParticipantEntity> found = participantRepo.findAll();
+        var found = participantRepo.findAll();
         assertEquals(4, found.size());
     }
 
     @Test
     void shouldFindDuplicates() {
-        List<ParticipantEntity> duplicates = participantRepo.findDuplicates();
+        var duplicates = participantRepo.findDuplicates();
         assertEquals(2, duplicates.size());
     }
 

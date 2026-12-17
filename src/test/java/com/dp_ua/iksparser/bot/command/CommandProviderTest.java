@@ -53,7 +53,7 @@ class CommandProviderTest {
 
         var provider = new CommandProvider(List.of(menuCmd, hiddenCmd));
 
-        List<BotCommand> menu = provider.menuCommands();
+        var menu = provider.menuCommands();
         assertThat(menu).hasSize(1);
         assertThat(menu.get(0).getCommand()).isEqualTo("menu");
         assertThat(menu.get(0).getDescription()).isEqualTo("Меню");

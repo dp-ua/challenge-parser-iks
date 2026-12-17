@@ -21,15 +21,15 @@ class CommandShowHeatLinesInCompetitionForParticipantTest {
 
     @Test
     void shouldGenerateCorrectCallbackText_withoutAction() {
-        String expected = "/shlcfp {\"pi\":\"1\",\"ci\":\"2\"}";
-        String actual = CommandShowHeatLinesInCompetitionForParticipant.getCallbackCommand(1, 2);
+        var expected = "/shlcfp {\"pi\":\"1\",\"ci\":\"2\"}";
+        var actual = CommandShowHeatLinesInCompetitionForParticipant.getCallbackCommand(1, 2);
         assertEquals(expected, actual);
     }
 
     @Test
     void shouldGenerateCorrectCallbackText_withAction() {
-        String expected = "/shlcfp {\"pi\":\"1\",\"ci\":\"2\",\"a\":\"SUB\"}";
-        String actual = CommandShowHeatLinesInCompetitionForParticipant.getCallbackCommand(1, 2, SUB);
+        var expected = "/shlcfp {\"pi\":\"1\",\"ci\":\"2\",\"a\":\"SUB\"}";
+        var actual = CommandShowHeatLinesInCompetitionForParticipant.getCallbackCommand(1, 2, SUB);
         assertEquals(expected, actual);
     }
 }

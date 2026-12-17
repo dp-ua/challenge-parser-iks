@@ -1,11 +1,7 @@
 package com.dp_ua.iksparser.bot.abilities.notification;
 
+import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createLinkedNotification;
 import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestCompetition;
-import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestEvent;
-import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestHeat;
-import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestHeatLine;
-import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestNotification;
-import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestParticipant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,7 +37,6 @@ import com.dp_ua.iksparser.dba.entity.NotificationQueueEntity;
 import com.dp_ua.iksparser.dba.entity.NotificationStatus;
 import com.dp_ua.iksparser.dba.repo.NotificationQueueRepository;
 import com.dp_ua.iksparser.exception.UserBlockedBotException;
-import com.dp_ua.iksparser.testdata.DayTestUtils;
 
 /** Sending, filtering and cleaning of the notification queue in {@link NotificationProcessorFacade}. */
 class NotificationProcessorFacadeFlowTest {
@@ -79,22 +74,6 @@ class NotificationProcessorFacadeFlowTest {
             outcome.accept(((SendMessageEvent) invocation.getArgument(0)).getDelivery());
             return null;
         }).when(publisher).publishEvent(any(SendMessageEvent.class));
-    }
-
-    /** A notification whose heat line sits in a full chain up to the competition. */
-    private NotificationQueueEntity notification(String chatId, long id, CompetitionEntity competition) {
-        var day = DayTestUtils.day(1);
-        day.setCompetition(competition);
-        var event = createTestEvent();
-        event.setDay(day);
-        var heat = createTestHeat();
-        heat.setEvent(event);
-        var participant = createTestParticipant();
-        var heatLine = createTestHeatLine(participant, heat);
-        heatLine.setHeat(heat);
-        var notification = createTestNotification(chatId, participant, heatLine);
-        notification.setId(id);
-        return notification;
     }
 
     private static NotificationMessage message(CompetitionEntity competition, long... notificationIds) {
@@ -163,7 +142,7 @@ class NotificationProcessorFacadeFlowTest {
 
     private void oneMessageIsReady() {
         var competition = createTestCompetition();
-        chatHasNotifications(USER_CHAT, notification(USER_CHAT, FIRST_ID, competition));
+        chatHasNotifications(USER_CHAT, createLinkedNotification(USER_CHAT, FIRST_ID, competition));
         when(messageBuilder.buildAggregatedMessages(any())).thenReturn(List.of(message(competition, FIRST_ID)));
     }
 
@@ -242,12 +221,10 @@ class NotificationProcessorFacadeFlowTest {
     @Test
     @DisplayName("the notifications are grouped by competition and every competition gets its own message")
     void severalCompetitions_areSentSeparately() {
-        var firstCompetition = createTestCompetition("First");
-        firstCompetition.setId(10L);
-        var secondCompetition = createTestCompetition("Second");
-        secondCompetition.setId(20L);
-        chatHasNotifications(USER_CHAT, notification(USER_CHAT, FIRST_ID, firstCompetition),
-                notification(USER_CHAT, SECOND_ID, secondCompetition));
+        var firstCompetition = createTestCompetition(10L, "First");
+        var secondCompetition = createTestCompetition(20L, "Second");
+        chatHasNotifications(USER_CHAT, createLinkedNotification(USER_CHAT, FIRST_ID, firstCompetition),
+                createLinkedNotification(USER_CHAT, SECOND_ID, secondCompetition));
         when(messageBuilder.buildAggregatedMessages(any())).thenReturn(
                 List.of(message(firstCompetition, FIRST_ID), message(secondCompetition, SECOND_ID)));
 
@@ -266,9 +243,9 @@ class NotificationProcessorFacadeFlowTest {
     @Test
     void stuckNotifications_areResetToNew_andRecentOnesAreLeft() {
         var competition = createTestCompetition();
-        var stuck = notification(USER_CHAT, FIRST_ID, competition);
+        var stuck = createLinkedNotification(USER_CHAT, FIRST_ID, competition);
         stuck.setCreated(LocalDateTime.now().minusMinutes(30));
-        var recent = notification(USER_CHAT, SECOND_ID, competition);
+        var recent = createLinkedNotification(USER_CHAT, SECOND_ID, competition);
         recent.setCreated(LocalDateTime.now().minusMinutes(1));
         when(repository.findByStatus(NotificationStatus.PROCESSING)).thenReturn(List.of(stuck, recent));
 

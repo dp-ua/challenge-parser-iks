@@ -39,7 +39,7 @@ class ParticipantServiceTest {
     @DisplayName("Should find all participants")
     void shouldFindAll() {
         // Act
-        Iterable<ParticipantEntity> all = service.findAll();
+        var all = service.findAll();
 
         // Assert
         assertEquals(3, all.spliterator().getExactSizeIfKnown());

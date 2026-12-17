@@ -62,19 +62,12 @@ class CompetitionServiceUrlChangeTest {
 
         // Setup days for existing competition
         days = new ArrayList<>();
-        var day1 = day(1);
-        day1.setCompetition(existingCompetition);
-        var day2 = day(2);
-        day2.setCompetition(existingCompetition);
-        days.add(day1);
-        days.add(day2);
-
         existingCompetition.setDays(days);
+        day(1, existingCompetition);
+        day(2, existingCompetition);
 
         // Setup new competition with different URL
-        newCompetition = competition("Test Competition", "01.01.2023");
-        newCompetition.setEndDate("05.01.2023");
-        newCompetition.setUrl("http://example.com/competition/2"); // Different URL
+        newCompetition = competition("Test Competition", "01.01.2023", "05.01.2023", "http://example.com/competition/2");
     }
 
     @Test
@@ -86,7 +79,7 @@ class CompetitionServiceUrlChangeTest {
         when(repo.save(any(CompetitionEntity.class))).thenReturn(existingCompetition);
 
         // Act
-        CompetitionEntity result = competitionService.saveOrUpdate(newCompetition);
+        var result = competitionService.saveOrUpdate(newCompetition);
 
         // Assert
         assertAll("URL change should clear days and update URL",
@@ -107,7 +100,7 @@ class CompetitionServiceUrlChangeTest {
         when(repo.save(any(CompetitionEntity.class))).thenReturn(existingCompetition);
 
         // Act
-        CompetitionEntity result = competitionService.saveOrUpdate(newCompetition);
+        var result = competitionService.saveOrUpdate(newCompetition);
 
         // Assert
         assertAll("Same URL should not clear days",
@@ -125,7 +118,7 @@ class CompetitionServiceUrlChangeTest {
         when(repo.save(any(CompetitionEntity.class))).thenReturn(newCompetition);
 
         // Act
-        CompetitionEntity result = competitionService.saveOrUpdate(newCompetition);
+        var result = competitionService.saveOrUpdate(newCompetition);
 
         // Assert
         assertAll("New competition should be created",
@@ -146,7 +139,7 @@ class CompetitionServiceUrlChangeTest {
         when(repo.save(any(CompetitionEntity.class))).thenReturn(existingCompetition);
 
         // Act
-        CompetitionEntity result = competitionService.saveOrUpdate(newCompetition);
+        var result = competitionService.saveOrUpdate(newCompetition);
 
         // Assert
         assertAll("URL change from null to non-null should clear days",
@@ -169,7 +162,7 @@ class CompetitionServiceUrlChangeTest {
         when(repo.save(any(CompetitionEntity.class))).thenReturn(existingCompetition);
 
         // Act
-        CompetitionEntity result = competitionService.saveOrUpdate(newCompetition);
+        var result = competitionService.saveOrUpdate(newCompetition);
 
         // Assert
         assertAll("URL change from non-null to null should clear days",
@@ -191,7 +184,7 @@ class CompetitionServiceUrlChangeTest {
         when(repo.save(any(CompetitionEntity.class))).thenReturn(existingCompetition);
 
         // Act
-        CompetitionEntity result = competitionService.saveOrUpdate(newCompetition);
+        var result = competitionService.saveOrUpdate(newCompetition);
 
         // Assert
         assertAll("Both URLs null should not clear days",
@@ -213,7 +206,7 @@ class CompetitionServiceUrlChangeTest {
         when(repo.save(any(CompetitionEntity.class))).thenReturn(existingCompetition);
 
         // Act
-        CompetitionEntity result = competitionService.saveOrUpdate(newCompetition);
+        var result = competitionService.saveOrUpdate(newCompetition);
 
         // Assert
         assertAll("Both URLs empty should not clear days",

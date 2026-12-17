@@ -67,7 +67,7 @@ class DataUpdateServiceTest {
 
     @Test
     void update_failure_countsFailedDayOncePerDay() throws Throwable {
-        CompetitionEntity competition = competition();
+        var competition = competition();
         when(competitionService.findById(5L)).thenReturn(competition);
         when(downloader.getDocument(anyString())).thenThrow(new RuntimeException("site is down"));
 
@@ -80,7 +80,7 @@ class DataUpdateServiceTest {
 
     @Test
     void update_pageWithoutDays_countsAsFailedDay() throws Throwable {
-        CompetitionEntity competition = competition();
+        var competition = competition();
         when(competitionService.findById(5L)).thenReturn(competition);
         when(downloader.getDocument(anyString())).thenReturn(mock(Document.class));
         when(competitionParser.getUnsavedUnfilledDays(any())).thenReturn(List.of());
@@ -92,7 +92,7 @@ class DataUpdateServiceTest {
 
     @Test
     void update_pageWithDays_resetsFailedDays() throws Throwable {
-        CompetitionEntity competition = competition();
+        var competition = competition();
         competition.registerUpdateFailure(LocalDate.now().minusDays(3));
         when(competitionService.findById(5L)).thenReturn(competition);
         when(downloader.getDocument(anyString())).thenReturn(mock(Document.class));
@@ -105,14 +105,14 @@ class DataUpdateServiceTest {
     }
 
     private CompetitionEntity competitionBeginningIn(int days) {
-        CompetitionEntity competition = competition();
+        var competition = competition();
         competition.setBeginDate(LocalDate.now().plusDays(days).format(Constants.FORMATTER));
         return competition;
     }
 
     @Test
     void update_emptyPageBeforeStart_isNotCountedForBackoff() throws Throwable {
-        CompetitionEntity competition = competitionBeginningIn(2);
+        var competition = competitionBeginningIn(2);
         when(competitionService.findById(5L)).thenReturn(competition);
         when(downloader.getDocument(anyString())).thenReturn(mock(Document.class));
         when(competitionParser.getUnsavedUnfilledDays(any()))
@@ -128,7 +128,7 @@ class DataUpdateServiceTest {
 
     @Test
     void update_emptyPageAfterStart_isCountedForBackoff() throws Throwable {
-        CompetitionEntity competition = competitionBeginningIn(-1);
+        var competition = competitionBeginningIn(-1);
         when(competitionService.findById(5L)).thenReturn(competition);
         when(downloader.getDocument(anyString())).thenReturn(mock(Document.class));
         when(competitionParser.getUnsavedUnfilledDays(any()))
@@ -141,7 +141,7 @@ class DataUpdateServiceTest {
 
     @Test
     void update_siteErrorBeforeStart_isStillCountedForBackoff() throws Throwable {
-        CompetitionEntity competition = competitionBeginningIn(2);
+        var competition = competitionBeginningIn(2);
         when(competitionService.findById(5L)).thenReturn(competition);
         when(downloader.getDocument(anyString())).thenThrow(new RuntimeException("site is down"));
 

@@ -28,32 +28,32 @@ class CompetitionRepoNotFilledEventsTest {
         var competition = CompetitionTestUtils.competition();
         competition.setName(name);
         competition.setUrl("http://test.com/" + name);
-        DayEntity day = new DayEntity("10.11.2026", "101126", "Tue", "Tue");
+        var day = new DayEntity("10.11.2026", "101126", "Tue", "Tue");
         day.setCompetition(competition);
         competition.addDay(day);
         for (EventEntity event : events) {
             event.setDay(day);
             day.addEvent(event);
         }
-        CompetitionEntity saved = repo.save(competition);
+        var saved = repo.save(competition);
         repo.flush();
         return saved;
     }
 
     @Test
     void returnsCompetitionWithEventWithoutAnyLinks() {
-        CompetitionEntity expected = saveCompetition("unfilled", event("", ""));
+        var expected = saveCompetition("unfilled", event("", ""));
 
-        List<CompetitionEntity> result = repo.findAllWithNotFilledEvents();
+        var result = repo.findAllWithNotFilledEvents();
 
         assertEquals(List.of(expected.getId()), result.stream().map(CompetitionEntity::getId).toList());
     }
 
     @Test
     void treatsNullLinksAsEmpty() {
-        CompetitionEntity expected = saveCompetition("null links", event(null, null));
+        var expected = saveCompetition("null links", event(null, null));
 
-        List<CompetitionEntity> result = repo.findAllWithNotFilledEvents();
+        var result = repo.findAllWithNotFilledEvents();
 
         assertEquals(List.of(expected.getId()), result.stream().map(CompetitionEntity::getId).toList());
     }
@@ -67,10 +67,10 @@ class CompetitionRepoNotFilledEventsTest {
 
     @Test
     void returnsCompetitionOnlyOnce_whenSeveralEventsAreNotFilled() {
-        CompetitionEntity expected = saveCompetition("mixed",
+        var expected = saveCompetition("mixed",
                 event("", ""), event("", ""), event("http://start", ""));
 
-        List<CompetitionEntity> result = repo.findAllWithNotFilledEvents();
+        var result = repo.findAllWithNotFilledEvents();
 
         assertEquals(List.of(expected.getId()), result.stream().map(CompetitionEntity::getId).toList());
     }

@@ -23,13 +23,13 @@ class ServiceParserTest {
 
     @Test
     void testToString() {
-        String result = parser.parseDay(INPUT).toString();
+        var result = parser.parseDay(INPUT).toString();
         assertEquals("DayEntity{date='15.12.23', dateId='151223', dayName='День 1', dayNameEn='Day 1'}", result);
     }
 
     @Test
     void testParse() {
-        DayEntity day = parser.parseDay(INPUT);
+        var day = parser.parseDay(INPUT);
         assertEquals("15.12.23", day.getDate());
         assertEquals("151223", day.getDateId());
         assertEquals("День 1", day.getDayName());

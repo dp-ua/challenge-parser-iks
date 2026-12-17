@@ -42,7 +42,7 @@ class CronCompetitionUpdaterTest {
         competitionService = mock(CompetitionService.class);
         when(competitionService.getParsedDate(anyString())).thenCallRealMethod();
         updateQueue = mock(CompetitionUpdateQueue.class);
-        CompetitionUpdatePolicy policy = new CompetitionUpdatePolicy(new CompetitionProperties());
+        var policy = new CompetitionUpdatePolicy(new CompetitionProperties());
         competitionFacade = mock(CompetitionFacade.class);
         backoff = new UpdateBackoff();
         updater = new CronCompetitionUpdater(competitionService, competitionFacade, updateQueue, policy, backoff);
@@ -64,9 +64,9 @@ class CronCompetitionUpdaterTest {
 
     @Test
     void dailyUpdate_skipsStaleCompetitions() {
-        CompetitionEntity stale = finishedCompetition(1, LocalDate.now().minusMonths(4));
+        var stale = finishedCompetition(1, LocalDate.now().minusMonths(4));
         stale.setFailedUpdateDays(20);
-        CompetitionEntity fresh = finishedCompetition(2, LocalDate.now().minusDays(5));
+        var fresh = finishedCompetition(2, LocalDate.now().minusDays(5));
         when(competitionService.findAllOrderByUpdated()).thenReturn(List.of(stale, fresh));
         when(competitionService.findFilledCompetitionIds()).thenReturn(Set.of());
 
@@ -78,9 +78,9 @@ class CronCompetitionUpdaterTest {
 
     @Test
     void dailyUpdate_skipsFrozenCompetitions_butKeepsOldNotLoadedAndRecent() {
-        CompetitionEntity oldFilled = finishedCompetition(1, LocalDate.now().minusMonths(6));
-        CompetitionEntity oldNotLoaded = finishedCompetition(2, LocalDate.now().minusMonths(6));
-        CompetitionEntity recentFilled = finishedCompetition(3, LocalDate.now().minusDays(30));
+        var oldFilled = finishedCompetition(1, LocalDate.now().minusMonths(6));
+        var oldNotLoaded = finishedCompetition(2, LocalDate.now().minusMonths(6));
+        var recentFilled = finishedCompetition(3, LocalDate.now().minusDays(30));
         when(competitionService.findAllOrderByUpdated()).thenReturn(List.of(oldFilled, oldNotLoaded, recentFilled));
         when(competitionService.findFilledCompetitionIds()).thenReturn(Set.of(1L, 3L));
 
@@ -95,8 +95,8 @@ class CronCompetitionUpdaterTest {
 
     @Test
     void notFilledEvents_onlyCompetitionsFromFrequentWindow() {
-        CompetitionEntity old = finishedCompetition(1, LocalDate.now().minusYears(1));
-        CompetitionEntity recent = finishedCompetition(2, LocalDate.now().minusDays(2));
+        var old = finishedCompetition(1, LocalDate.now().minusYears(1));
+        var recent = finishedCompetition(2, LocalDate.now().minusDays(2));
         when(competitionService.findCompetitionsWithNotFilledEvents()).thenReturn(List.of(old, recent));
 
         updater.checkNotFilledEvents();
@@ -109,11 +109,11 @@ class CronCompetitionUpdaterTest {
 
     @Test
     void closestCompetitions_ignoreOldCompetitionsWithStuckStatus() {
-        LocalDate today = LocalDate.now();
-        CompetitionEntity stuckOld = competition(1, today.minusYears(1), today.minusYears(1).plusDays(1), "Заплановано");
-        CompetitionEntity upcoming = competition(2, today.plusDays(3), today.plusDays(4), "Відбудеться");
-        CompetitionEntity inProgress = competition(3, today.minusDays(1), today.plusDays(1), "Проводиться");
-        CompetitionEntity finished = finishedCompetition(4, today.minusDays(2));
+        var today = LocalDate.now();
+        var stuckOld = competition(1, today.minusYears(1), today.minusYears(1).plusDays(1), "Заплановано");
+        var upcoming = competition(2, today.plusDays(3), today.plusDays(4), "Відбудеться");
+        var inProgress = competition(3, today.minusDays(1), today.plusDays(1), "Проводиться");
+        var finished = finishedCompetition(4, today.minusDays(2));
         when(competitionService.findAllOrderByBeginDateDesc()).thenReturn(List.of(stuckOld, upcoming, inProgress, finished));
 
         updater.updateClosestCompetitionDetails();
@@ -128,9 +128,9 @@ class CronCompetitionUpdaterTest {
 
     @Test
     void competitionsWithoutValidUrl_areNotQueued() {
-        CompetitionEntity noUrl = finishedCompetition(1, LocalDate.now().minusDays(1));
+        var noUrl = finishedCompetition(1, LocalDate.now().minusDays(1));
         noUrl.setUrl("");
-        CompetitionEntity pdf = finishedCompetition(2, LocalDate.now().minusDays(1));
+        var pdf = finishedCompetition(2, LocalDate.now().minusDays(1));
         pdf.setUrl("https://example.com/file.pdf");
         when(competitionService.findAllOrderByUpdated()).thenReturn(List.of(noUrl, pdf));
         when(competitionService.findFilledCompetitionIds()).thenReturn(Set.of());

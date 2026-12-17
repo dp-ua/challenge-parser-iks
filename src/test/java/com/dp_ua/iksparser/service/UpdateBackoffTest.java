@@ -11,14 +11,14 @@ class UpdateBackoffTest {
 
     @Test
     void firstFailureIsNotDelayed() {
-        UpdateBackoff backoff = new UpdateBackoff();
+        var backoff = new UpdateBackoff();
         backoff.registerFailure(1L);
         assertFalse(backoff.isInBackoff(1L));
     }
 
     @Test
     void repeatedFailuresGrowDelayAndSuccessResets() {
-        UpdateBackoff backoff = new UpdateBackoff();
+        var backoff = new UpdateBackoff();
         backoff.registerFailure(1L);
         backoff.registerFailure(1L);
         assertTrue(backoff.isInBackoff(1L, Instant.now().plusSeconds(10 * 60)));

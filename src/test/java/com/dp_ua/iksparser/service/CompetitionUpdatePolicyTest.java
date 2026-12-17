@@ -21,7 +21,7 @@ class CompetitionUpdatePolicyTest {
 
     @BeforeEach
     void setUp() {
-        CompetitionProperties properties = new CompetitionProperties();
+        var properties = new CompetitionProperties();
         properties.setStaleAfterMonths(3);
         policy = new CompetitionUpdatePolicy(properties);
     }

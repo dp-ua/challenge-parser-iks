@@ -48,6 +48,14 @@ public final class CompetitionTestUtils {
         return competition;
     }
 
+    /** A competition without an id, as the parser delivers it before it is saved. */
+    public static CompetitionEntity competition(String name, String beginDate, String endDate, String url) {
+        var competition = competition(name, beginDate);
+        competition.setEndDate(endDate);
+        competition.setUrl(url);
+        return competition;
+    }
+
     public static CompetitionEntity competition(long id, String beginDate, String endDate, String status) {
         var competition = competition(id);
         competition.setBeginDate(beginDate);

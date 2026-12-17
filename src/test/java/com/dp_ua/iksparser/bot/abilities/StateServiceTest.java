@@ -19,9 +19,9 @@ class StateServiceTest {
 
     @Test
     void shouldFormatString() {
-        String template = "Hello, {}! You are {} years old.";
-        String[] args = {"John", "25"};
-        String result = StateService.formatArgs(template, args);
+        var template = "Hello, {}! You are {} years old.";
+        var args = new String[]{"John", "25"};
+        var result = StateService.formatArgs(template, args);
         assert result.equals("Hello, John! You are 25 years old.");
     }
 }

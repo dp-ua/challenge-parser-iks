@@ -100,7 +100,7 @@ class SearchViewTest {
     void foundParticipantMessageListsHeatLinesAfterTheCompetition() {
         var competition = competition(1);
         var participant = participant();
-        List<HeatLineEntity> heatLines = List.of(heatLine(participant, 1));
+        var heatLines = List.of(heatLine(participant, 1));
         when(participantView.info(participant)).thenReturn(PARTICIPANT_INFO);
         when(competitionView.nameAndDate(competition)).thenReturn(COMPETITION_NAME_AND_DATE);
         when(heatLineView.heatLinesListInfo(participant, heatLines)).thenReturn(List.of("[line 1]", "[line 2]"));
