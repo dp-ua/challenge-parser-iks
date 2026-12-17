@@ -12,6 +12,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.configuration.NotificationConfigProperties;
@@ -64,7 +67,8 @@ class NotificationProcessorFacadeFlowTest {
         publisher = mock(ApplicationEventPublisher.class);
         botProperties = mock(TelegramBotProperties.class);
         config = new NotificationConfigProperties();
-        facade = new NotificationProcessorFacade(queueService, repository, messageBuilder, publisher, botProperties, config);
+        facade = new NotificationProcessorFacade(queueService, repository, messageBuilder, publisher, botProperties, config,
+                new TransactionTemplate(mock(PlatformTransactionManager.class, RETURNS_DEEP_STUBS)));
         when(botProperties.isAdmin(ADMIN_CHAT)).thenReturn(true);
         telegramAnswers(delivery -> delivery.complete(null));
     }

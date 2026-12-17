@@ -15,7 +15,9 @@ import java.util.stream.Collectors;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
 
@@ -47,8 +49,12 @@ public class NotificationProcessorFacade {
     private final ApplicationEventPublisher eventPublisher;
     private final TelegramBotProperties telegramBotProperties;
     private final NotificationConfigProperties notationConfigProperties;
+    private final TransactionTemplate transactionTemplate;
 
-    @Transactional
+    /**
+     * Not transactional on purpose: sending waits for Telegram, and a transaction open all that time would hold a
+     * database connection. Only marking and building the messages runs in a transaction.
+     */
     public void processAllPendingNotifications() {
         log.info("Starting notification processing...");
 
@@ -78,28 +84,10 @@ public class NotificationProcessorFacade {
     public void processChatNotifications(String chatId) {
         log.debug("Processing notifications for chatId '{}'", chatId);
 
-        var marked = notificationQueueService.markAsProcessing(chatId);
-        if (marked == 0) {
-            log.debug("No notifications to process for chatId '{}'", chatId);
+        var messages = transactionTemplate.execute(status -> buildMessages(chatId));
+        if (CollectionUtils.isEmpty(messages)) {
             return;
         }
-
-        var notifications = notificationQueueService.getProcessingNotifications(chatId);
-
-        if (notifications.isEmpty()) {
-            log.warn("No PROCESSING notifications found for chatId '{}', possible race condition", chatId);
-            return;
-        }
-
-        var byCompetition = notifications.stream()
-                .collect(Collectors.groupingBy(
-                        n -> n.getHeatLine().getHeat().getEvent().getDay().getCompetition(),
-                        Collectors.toList()
-                ));
-
-        var messages = messageBuilder.buildAggregatedMessages(byCompetition);
-
-        log.info("Built {} messages for chatId '{}'", messages.size(), chatId);
 
         var allSent = true;
         for (int i = 0; i < messages.size(); i++) {
@@ -137,6 +125,33 @@ public class NotificationProcessorFacade {
         } else {
             log.warn("Some messages failed to send to chatId '{}'", chatId);
         }
+    }
+
+    /** Needs a transaction: the graph of the notifications is read lazily while the messages are built. */
+    private List<NotificationMessage> buildMessages(String chatId) {
+        var marked = notificationQueueService.markAsProcessing(chatId);
+        if (marked == 0) {
+            log.debug("No notifications to process for chatId '{}'", chatId);
+            return List.of();
+        }
+
+        var notifications = notificationQueueService.getProcessingNotifications(chatId);
+
+        if (notifications.isEmpty()) {
+            log.warn("No PROCESSING notifications found for chatId '{}', possible race condition", chatId);
+            return List.of();
+        }
+
+        var byCompetition = notifications.stream()
+                .collect(Collectors.groupingBy(
+                        n -> n.getHeatLine().getHeat().getEvent().getDay().getCompetition(),
+                        Collectors.toList()
+                ));
+
+        var messages = messageBuilder.buildAggregatedMessages(byCompetition);
+
+        log.info("Built {} messages for chatId '{}'", messages.size(), chatId);
+        return messages;
     }
 
     private void sleepBetweenMessages() {
