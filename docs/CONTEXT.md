@@ -74,7 +74,7 @@ there. Anything worth keeping goes to the files above.
 ## Code rules
 
 - Packages under `com.dp_ua.iksparser`: `api` (REST), `bot` (commands, views, facades), `dba` (entities, repos, services,
-  dto), `service` (parsing, updates, cron), `configuration`, `exeption`, `monitor`, `notification`. New code goes to the
+  dto), `service` (parsing, updates, cron), `configuration`, `exception`, `monitor`, `notification`. New code goes to the
   package of its layer; do not add a new top-level package without a note in the design.
 - Components use constructor injection through Lombok `@RequiredArgsConstructor`; no field `@Autowired` in new code.
 - Settings only through `@ConfigurationProperties` classes in `configuration` (see `CompetitionProperties`), with a value
