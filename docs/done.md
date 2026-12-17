@@ -113,3 +113,11 @@ EventPlanner.v2. Проверено чтением; рабочий процес�
 неизвестный тип), `MainFacadeImpl` (меню новым сообщением и правкой, старт), `ResponseParticipantDetails` (тексты, навигация по
 страницам, кнопки подписки и профиля, проверка аргументов; старый тест на `@SpringBootTest` заменён обычным Mockito).
 Проверено: полный `mvn verify` зелёный, пять классов покрыты (в `ResponseParticipantDetails` не покрыта одна строка).
+
+**Шаг 11.4: ядро бота.** 2026-12-17. Тесты `CommandProvider` (конфликты частей строки и полных команд), `Bot` (обновление становится событием),
+`BotController` (отправка, подключение, повтор после сбоя), `StatisticPerformer` (свои сообщения, блокировка бота, новый и
+известный пользователь), `CronStatisticInformer` (порядок и пустой день), `ParticipantService`, `CompetitionService`
+(страница ближайшая к дате), `MessageCreator`. Проверено: полный `mvn verify` зелёный, строки по отчёту около 88%.
+Не взято: остатки `CompetitionFacadeImpl` и `NotificationMessageBuilder` (редкие ветки, `Thread.sleep` в `publishFindMore`),
+тонкие делегирующие методы сервисов. Замечания по коду, не исправлялись: `BotController.botConnect` после успешного
+повтора возвращает `null` (результат рекурсии теряется); `ParticipantService.containsParts` нигде не вызывается.
