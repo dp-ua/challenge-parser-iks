@@ -17,6 +17,8 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Fixed
 
+- Notification sending no longer holds a database transaction while waiting for Telegram; the schedule is read from
+  `notification.processor.cron-pattern` (the default is the schedule that was hard-coded before).
 - A chat that blocked the bot is now unsubscribed also when Telegram refuses an edit, delete or chat action request,
   not only a new message; blocking is logged without an ERROR line.
 - Searching coaches, participants and competitions by text with `%` or `_` found nothing (double escaping) or matched

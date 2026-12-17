@@ -29,6 +29,8 @@
 
 ## Закрытые шаги
 
+**Шаг 9.4a.3-9.4a.4 (2026-12-17).** `processAllPendingNotifications` больше не транзакционный: в `TransactionTemplate` выполняются только разметка PROCESSING и сборка сообщений (граф читается лениво), отправка в Telegram идёт вне транзакции, статусы ставит `NotificationQueueService`. Расписание рассылки читается из `notification.processor.cron-pattern` (SpEL на `NotificationConfigProperties`); значение по умолчанию и в yaml приведено к тому, что реально работало (`0 0/30 10-23 * * *`), поведение на проде не изменилось. Проверено полным `mvn test`; на живом боте не проверялось. Коммиты: `[9.4a]` (два).
+
 **Шаг 9.7, часть 5 (2026-12-16).** `CompetitionFacadeImpl` и все `*View`: локальные переменные на `var`, зашитые значения вынесены в `Constants` (`MIN_SURNAME_LENGTH`, `PAUSE_BEFORE_PROMPT_MS`, `BIB_REGEX`, `SURNAME_REGEX`, `ID`), `CommandCompetitions.command` стал `public static`, как у других команд. В `*View` замены сделаны одной командой `sed` по типовым шаблонам и проверены по `git diff`. Тексты сообщений бота не менялись. Проверено полным `mvn test`. Коммиты: `[refactor]` (два).
 
 **Шаг 9.7, часть 4 (2026-12-16).** Убраны `@Transactional`, которые не действовали: на приватном `DataUpdateService.updateCompetition` (транзакция уже на `update`) и на `processChatNotifications` (вызывается из своего класса). Поведение не менялось. Транзакция на время отправки в Telegram осталась, это 9.4a.3. Проверено полным `mvn test`. Коммит: `[refactor]`.
