@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.dba.service;
 
+import com.dp_ua.iksparser.testdata.SubscriberTestUtils;
 import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
@@ -36,10 +37,7 @@ class SubscriberServiceTest {
     }
 
     private static SubscriberEntity subscription(String chatId, ParticipantEntity participant) {
-        var subscriber = new SubscriberEntity();
-        subscriber.setChatId(chatId);
-        subscriber.setParticipant(participant);
-        return subscriber;
+        return SubscriberTestUtils.subscriber(chatId, participant);
     }
 
     @Test

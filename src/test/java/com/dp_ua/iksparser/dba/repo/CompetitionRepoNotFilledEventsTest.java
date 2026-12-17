@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.dba.repo;
 
+import com.dp_ua.iksparser.testdata.CompetitionTestUtils;
+import com.dp_ua.iksparser.testdata.EventTestUtils;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
@@ -19,15 +21,11 @@ class CompetitionRepoNotFilledEventsTest {
     private CompetitionRepo repo;
 
     private EventEntity event(String startList, String result) {
-        EventEntity event = new EventEntity();
-        event.setEventName("100m");
-        event.setStartListUrl(startList);
-        event.setResultUrl(result);
-        return event;
+        return EventTestUtils.event("100m", startList, result);
     }
 
     private CompetitionEntity saveCompetition(String name, EventEntity... events) {
-        CompetitionEntity competition = new CompetitionEntity();
+        var competition = CompetitionTestUtils.competition();
         competition.setName(name);
         competition.setUrl("http://test.com/" + name);
         DayEntity day = new DayEntity("10.11.2026", "101126", "Tue", "Tue");

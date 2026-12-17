@@ -180,11 +180,8 @@ class ParticipantServiceTest {
 
     @Test
     void toDto_copiesEveryField() {
-        var saved = participant("Ivan", "Petrenko", "2005");
+        var saved = participant("Ivan", "Petrenko", "2005", "Kyiv", "Dynamo", "https://example.com/p/9");
         saved.setId(9L);
-        saved.setTeam("Dynamo");
-        saved.setRegion("Kyiv");
-        saved.setUrl("https://example.com/p/9");
 
         var expected = new ParticipantDto();
         expected.setId(9L);

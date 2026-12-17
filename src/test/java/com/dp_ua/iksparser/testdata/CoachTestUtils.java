@@ -14,6 +14,12 @@ public final class CoachTestUtils {
         return coach(COACH_NAME);
     }
 
+    public static CoachEntity coach(long id, String name) {
+        var coach = coach(name);
+        coach.setId(id);
+        return coach;
+    }
+
     public static CoachEntity coach(String name) {
         var coach = new CoachEntity();
         coach.setName(name);

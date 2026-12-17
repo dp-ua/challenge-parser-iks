@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.dba.repo;
 
+import com.dp_ua.iksparser.testdata.SubscriberTestUtils;
 import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,10 +23,7 @@ class SubscriberRepoTest {
     private TestEntityManager em;
 
     private SubscriberEntity subscribe(String chatId, ParticipantEntity participant) {
-        var subscriber = new SubscriberEntity();
-        subscriber.setChatId(chatId);
-        subscriber.setParticipant(participant);
-        return em.persist(subscriber);
+        return em.persist(SubscriberTestUtils.subscriber(chatId, participant));
     }
 
     @Test

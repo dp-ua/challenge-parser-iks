@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.dba.service;
 
+import static com.dp_ua.iksparser.testdata.CoachTestUtils.coach;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -33,9 +34,7 @@ class CoachServiceSearchTest {
     }
 
     private void save(String name) {
-        var coach = new CoachEntity();
-        coach.setName(name);
-        service.save(coach);
+        service.save(coach(name));
     }
 
     private java.util.List<String> search(String text) {

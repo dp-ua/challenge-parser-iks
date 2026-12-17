@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.dba.service;
 
+import static com.dp_ua.iksparser.testdata.CoachTestUtils.coach;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -29,13 +30,6 @@ class CoachServiceTest {
     void setUp() {
         repo = mock(CoachRepo.class);
         service = new CoachService(repo);
-    }
-
-    private static CoachEntity coach(long id, String name) {
-        var coach = new CoachEntity();
-        coach.setId(id);
-        coach.setName(name);
-        return coach;
     }
 
     private static CoachDto dto(long id, String name) {

@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.dba.repo;
 
+import com.dp_ua.iksparser.testdata.CoachTestUtils;
 import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
 import static com.dp_ua.iksparser.testdata.DayTestUtils.day;
 import static com.dp_ua.iksparser.testdata.EventTestUtils.eventWithStartList;
@@ -65,9 +66,7 @@ class HeatLineRepoTest {
     }
 
     private CoachEntity coach(String name) {
-        var coach = new CoachEntity();
-        coach.setName(name);
-        return em.persist(coach);
+        return em.persist(CoachTestUtils.coach(name));
     }
 
     /** Builds day-event-heat for the competition and puts one participant into the heat. */
