@@ -29,6 +29,8 @@
 
 ## Закрытые шаги
 
+**Шаг 9.7, часть 1 (2026-12-16).** Пакет `exeption` переименован в `exception` (только переименование и импорты, `CONTEXT.md` обновлён). Проверено полным `mvn test`. Коммит: `[refactor]`.
+
 **Шаг 9.6, часть 3 (2026-12-16).** Фабрики `CoachTestUtils.coach(id, name)` и `SubscriberTestUtils`; `CoachService*Test`, `Subscriber*Test`, `HeatLineRepoTest`, `CompetitionRepoNotFilledEventsTest`, `ParticipantServiceTest` без ручной сборки сущностей. Оставшиеся сеттеры в других тестах относятся к проверяемому полю (URL, статус) и оставлены. Проверено полным `mvn test`. Коммит: `[9.6]`.
 
 **Шаг 9.6, часть 2 (2026-12-16).** `NotificationTestUtils` перенесён в `testdata`; `NotificationMessageBuilderTest` переписан без цепочек сеттеров (хелпер связывает день, событие, забег и уведомление; добавлены `createDay(name)` и `createTestEvent(name, time, resultUrl)`). Проверено полным `mvn test`. Коммит: `[9.6]`.
