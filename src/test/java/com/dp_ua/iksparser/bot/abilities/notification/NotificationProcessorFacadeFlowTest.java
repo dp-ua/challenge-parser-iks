@@ -1,11 +1,11 @@
 package com.dp_ua.iksparser.bot.abilities.notification;
 
-import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestCompetition;
-import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestEvent;
-import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestHeat;
-import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestHeatLine;
-import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestNotification;
-import static com.dp_ua.iksparser.dba.repository.NotificationTestUtils.createTestParticipant;
+import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestCompetition;
+import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestEvent;
+import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestHeat;
+import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestHeatLine;
+import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestNotification;
+import static com.dp_ua.iksparser.testdata.NotificationTestUtils.createTestParticipant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;

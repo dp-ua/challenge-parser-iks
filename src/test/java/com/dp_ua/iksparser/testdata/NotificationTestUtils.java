@@ -1,4 +1,4 @@
-package com.dp_ua.iksparser.dba.repository;
+package com.dp_ua.iksparser.testdata;
 
 import java.time.LocalDateTime;
 
@@ -123,6 +123,19 @@ public class NotificationTestUtils {
         var day = new DayEntity();
         day.setDayName("День 1");
         return day;
+    }
+
+    public static DayEntity createDay(String dayName) {
+        var day = createDay();
+        day.setDayName(dayName);
+        return day;
+    }
+
+    /**
+     * Creates a test EventEntity with the given name, time and result url (null or empty: no result yet)
+     */
+    public static EventEntity createTestEvent(String eventName, String time, String resultUrl) {
+        return new EventEntity(time, eventName, "Men", "Final", TEST_COMPETITION_URL, resultUrl);
     }
 
     /**
