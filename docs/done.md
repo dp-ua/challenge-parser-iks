@@ -121,3 +121,8 @@ EventPlanner.v2. Проверено чтением; рабочий процес�
 Не взято: остатки `CompetitionFacadeImpl` и `NotificationMessageBuilder` (редкие ветки, `Thread.sleep` в `publishFindMore`),
 тонкие делегирующие методы сервисов. Замечания по коду, не исправлялись: `BotController.botConnect` после успешного
 повтора возвращает `null` (результат рекурсии теряется); `ParticipantService.containsParts` нигде не вызывается.
+
+**Шаг 11.5: REST-контроллеры.** 2026-12-17. Тесты восьми контроллеров `api/controller/*` на `MockMvcBuilders.standaloneSetup`
+с мок-сервисами: статус и JSON, 404 на неизвестный id, пропуск неизвестных id в списках, 400 на пустой список, 204 у
+участника без соревнований, постановка обновления в очередь (pdf-ссылка не ставится). Фабрики DTO в `DtoTestUtils`.
+Проверено: полный `mvn test` зелёный.
