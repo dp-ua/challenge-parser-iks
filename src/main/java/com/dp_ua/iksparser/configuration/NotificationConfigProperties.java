@@ -41,7 +41,7 @@ public class NotificationConfigProperties {
     @Data
     public static class ProcessorConfig {
 
-        private String cronPattern = "0 15,45 6,10,14,18,22 * * *";
+        private String cronPattern = "0 0/30 10-23 * * *";
 
     }
 

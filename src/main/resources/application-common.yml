@@ -11,7 +11,8 @@ view:
 notification:
   onlyForAdmin: false
   processor:
-    cron-pattern: "0 15,45 6,10,14,18,22 * * *"
+    # when the queue is sent; the pause between retries of a failed send equals the interval
+    cron-pattern: "0 0/30 10-23 * * *"
   aggregated:
     enabled: true
     cleanupAfterDays: 7
