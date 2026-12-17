@@ -94,4 +94,40 @@ class CommandProviderTest {
         assertThrows(DuplicateCommandException.class, () -> new CommandProvider(commands));
     }
 
+    private static CommandInterface command(List<String> full, List<String> part) {
+        var command = mock(CommandInterface.class);
+        when(command.allSimpleCommands()).thenReturn(List.of());
+        when(command.fullStringCommands()).thenReturn(full);
+        when(command.partOfStringCommands()).thenReturn(part);
+        return command;
+    }
+
+    @Test
+    void shouldThrowWhenFullStringCommandContainsPartOfTheSameCommand() {
+        var commands = List.of(command(List.of("hello world"), List.of("world")));
+
+        assertThrows(DuplicateCommandException.class, () -> new CommandProvider(commands));
+    }
+
+    @Test
+    void shouldThrowOnDuplicatePartOfStringCommand() {
+        var commands = List.of(command(List.of(), List.of("part")), command(List.of(), List.of("part")));
+
+        assertThrows(DuplicateCommandException.class, () -> new CommandProvider(commands));
+    }
+
+    @Test
+    void shouldThrowWhenFullStringCommandOfAnotherCommandContainsPart() {
+        var commands = List.of(command(List.of(), List.of("part")), command(List.of("a part b"), List.of()));
+
+        assertThrows(DuplicateCommandException.class, () -> new CommandProvider(commands));
+    }
+
+    @Test
+    void shouldAcceptDifferentPartAndFullStringCommands() {
+        var commands = List.of(command(List.of("one"), List.of("part1")), command(List.of("two"), List.of("part2")));
+
+        assertThat(new CommandProvider(commands).getCommands()).hasSize(2);
+    }
+
 }

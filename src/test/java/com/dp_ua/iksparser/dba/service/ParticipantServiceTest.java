@@ -195,6 +195,19 @@ class ParticipantServiceTest {
         assertThat(service.toDTO(saved)).isEqualTo(expected);
     }
 
+    @Test
+    void countFindByIdAndDelete() {
+        var saved = service.save(participant("Ivan", "Petrenko", "2005"));
+
+        assertThat(service.getCount()).isEqualTo(4);
+        assertThat(service.findById(saved.getId())).contains(saved);
+
+        service.delete(saved);
+
+        assertThat(service.getCount()).isEqualTo(3);
+        assertThat(service.findById(saved.getId())).isEmpty();
+    }
+
     @TestConfiguration
     static class ParticipantServiceTestContextConfiguration {
 
