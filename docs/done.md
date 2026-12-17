@@ -29,6 +29,8 @@
 
 ## Закрытые шаги
 
+**Шаг 9.7, часть 3 (2026-12-16).** Во всём `src/main` проверки на `null` заменены на `Objects.isNull/nonNull`, `StringUtils` и `CollectionUtils` (было 63 места); в `CompetitionService.saveOrUpdate` смена URL считается через `!Objects.equals`. Поведение не менялось. Проверено полным `mvn test`. Коммиты: `[refactor]` (два).
+
 **Шаг 9.7, часть 2 (2026-12-16).** `ParsingException` и `NotForMeException` теперь наследуют `Exception`, а не `Throwable`. В `DataUpdateService.update` `catch (ParsingException)` поставлен перед `catch (Exception)`: иначе пустая страница писалась бы как ERROR вместо WARN. Проверено полным `mvn test`. Коммит: `[refactor]`.
 
 **Шаг 9.7, часть 1 (2026-12-16).** Пакет `exeption` переименован в `exception` (только переименование и импорты, `CONTEXT.md` обновлён). Проверено полным `mvn test`. Коммит: `[refactor]`.
