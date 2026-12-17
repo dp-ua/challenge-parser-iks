@@ -51,6 +51,8 @@ public class ParticipantEntity extends DomainElement {
         heatLines.add(heatLine);
     }
 
+    // The id is ours and unknown for a freshly parsed participant, and the site gives nothing else to tell people
+    // apart, so equality is by value. Participants are map keys while parsing and when matching subscribers.
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
