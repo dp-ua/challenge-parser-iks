@@ -41,7 +41,7 @@
 
 ## Шаг 11. Покрытие бота и API (продолжение шага 9) <a id="step-11"></a>
 
-Замер `master` после слияния шага 9 (2026-12-17): строки **73.9%** (непокрыто 1001 из 3837), инструкции около 70%; порог 0.70.
+Замер `master` после слияния шага 9 (2026-12-17): строки **73.9%** (непокрыто 1001 из 3837; после исключений из отчёта 75.1%), инструкции около 70%; порог 0.70.
 Отчёт PR показывает низкие классы, потому что шаг 9 закрывал **логику** (парсеры, обновление, поиск, уведомления,
 `CompetitionFacadeImpl`), а не всё подряд: команды, часть экранов и REST-контроллеры в него не входили (в таблице шага 9
 они были в строке "низкая ценность"). Минус в колонке дельты в отчёте PR не объясняется нашими изменениями: замер до
@@ -56,7 +56,7 @@
 | Экраны и ответы | `ParticipantView` (1%), `EventView`, `HeatLineView`, `SubscriptionView` (остаток), `ResponseMenu`, `ResponseParticipantsMain`, `ResponseContentFactory`, `ResponseParticipantDetails` (остаток), `MainFacadeImpl` | ~230 |
 | Ядро бота | `CommandProvider` (18), `Bot`, `BotController`, `StatisticPerformer`, `CronStatisticInformer`, остатки `CompetitionFacadeImpl`, `NotificationMessageBuilder`, `ParticipantService`, `CompetitionService`, `MessageCreator` | ~190 |
 | REST | `ParticipantController`, `ServiceController`, `EventController`, `HeatController`, `HeatLineController`, `DayController`, `CoachController`, `CompetitionController` | ~140 |
-| Не гнаться | `App`, `ReceivedMessage`, `SelfMessage`, `RequestLoggingAspect`, `DbServiceOperation` (94 строки, ручной сервис очистки), `TelegramBotProperties`, `NotificationConfigProperties`, `Constants`, `Icon`, `NotificationProcessor` (только расписание) | ~350 |
+| Не гнаться | `DbServiceOperation` (94 строки, ручной сервис очистки), `NotificationProcessor` (только расписание); остальное (`App`, `ReceivedMessage`, `SelfMessage`, `RequestLoggingAspect`, `*Properties`, `Constants`, `Icon`) убрано из отчёта | ~110 |
 
 Принцип тот же, что в шаге 9: каждый подэтап - отдельный коммит; тесты по `docs/test-rules.md`; проверять поведение, а не
 вызовы ради строки; после группы поднять порог JaCoCo (сейчас 0.70). Размер шага большой, но подэтапы независимы.
@@ -84,9 +84,10 @@
   `MessageCreator` (по отчёту `target/site/jacoco`, брать методы с ветками).
 - [ ] 11.5 REST-контроллеры `api/controller/*`: `MockMvcBuilders.standaloneSetup` с мок-сервисом, по тесту на эндпоинт:
   статус, JSON, 404 на отсутствующий id. Низкая ценность, но дёшево (~140 строк); делать последним.
-- [ ] 11.6 Исключения из отчёта и порог. Решение по вопросу `D10` (что исключить из JaCoCo: `App`, `ReceivedMessage`,
-  `SelfMessage`, `RequestLoggingAspect`, `*Properties`, `Constants`, `Icon`); после 11.1-11.5 поднять порог (предложение:
-  0.80 по строкам) и `min-coverage-changed-files` в CI.
+- [ ] 11.6 Порог. После 11.1-11.5 поднять порог JaCoCo (предложение: 0.80 по строкам) и `min-coverage-changed-files` в CI.
+  Исключения из отчёта сделаны (`pom.xml`: `App`, `ReceivedMessage`, `SelfMessage`, `RequestLoggingAspect`,
+  `TelegramBotProperties`, `NotificationConfigProperties`, `Constants`, `Icon`); `DbServiceOperation` остаётся в отчёте,
+  нужен ли он вообще, решить отдельно.
 
 ## Шаг 2. Продакшн: проверка и инструменты <a id="step-2"></a>
 
