@@ -82,10 +82,9 @@
   в `CompetitionServiceUrlChangeTest`, `NotificationProcessorFacadeFlowTest`, `NotificationQueueRepositoryTest`; сборка
   DTO-ожиданий в `EventServiceTest`, `HeatLineServiceTest`; `ParticipantsFacadeImplTest` собирает фасад через
   `ReflectionTestUtils` (заменить на конструктор или `@InjectMocks`).
-- [ ] 9.7 Рефакторинг `src/main` под правила: `== null` на утилиты, `var`, магические строки/числа в
-  `CompetitionFacadeImpl`, `*View`; `ParsingException extends Throwable` (из-за этого `catch (Exception)` не ловит его и
-  везде `throws Throwable`) заменить на проверяемое `Exception`; `@Transactional` на приватном `updateCompetition` не
-  действует; только под защитой тестов 9.2-9.5, отдельными коммитами `[refactor]`.
+- [ ] 9.7 Рефакторинг `src/main` под правила, остаток: `== null` на утилиты, `var`, магические строки/числа в
+  `CompetitionFacadeImpl`, `*View`; `@Transactional` на приватном `updateCompetition` не действует; только под защитой
+  тестов 9.2-9.5, отдельными коммитами `[refactor]`.
 - [ ] 9.8 В CI добавить в отчёт JaCoCo список непокрытых классов (по желанию) и проверить: тесты изменённых за PR
   классов не должны снижать покрытие этого класса.
 
