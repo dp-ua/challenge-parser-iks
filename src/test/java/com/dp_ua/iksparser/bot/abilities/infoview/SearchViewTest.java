@@ -1,7 +1,6 @@
 package com.dp_ua.iksparser.bot.abilities.infoview;
 
 import com.dp_ua.iksparser.bot.Icon;
-import com.dp_ua.iksparser.dba.entity.CoachEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,6 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
+import static com.dp_ua.iksparser.testdata.CoachTestUtils.coach;
 import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
 import static com.dp_ua.iksparser.testdata.HeatTestUtils.heatLine;
 import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
@@ -73,8 +73,7 @@ class SearchViewTest {
     @Test
     void coachHeaderWithAthletesAnnouncesThem() {
         var competition = competition(1);
-        var coach = new CoachEntity();
-        coach.setName("Coach Name");
+        var coach = coach("Coach Name");
         when(competitionView.nameAndDate(competition)).thenReturn(COMPETITION_NAME_AND_DATE);
 
         var header = view.foundParticipantHeader(coach, List.of(heatLine(participant(), 1)), competition);
@@ -89,8 +88,7 @@ class SearchViewTest {
     @Test
     void coachHeaderWithoutAthletesSaysCoachEnrolledNobody() {
         var competition = competition(1);
-        var coach = new CoachEntity();
-        coach.setName("Coach Name");
+        var coach = coach("Coach Name");
         when(competitionView.nameAndDate(competition)).thenReturn(COMPETITION_NAME_AND_DATE);
 
         var header = view.foundParticipantHeader(coach, List.of(), competition);
