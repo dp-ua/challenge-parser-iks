@@ -14,6 +14,7 @@
 
 | Шаг | Что | Статус | Размер | Следующее действие |
 |-----|-----|--------|--------|--------------------|
+| [11](#step-11) | Покрытие бота и API: команды, экраны, контроллеры (продолжение шага 9) | - | L | 11.1 команды |
 | [3](#step-3) | Баги из ReadMe: состояние поиска, детектор команд, битые дни | - | M | 3.1 воспроизвести баг со страницами |
 | [7](#step-7) | Текст ответа для незаполненного события | - | S | 7.1 найти, где сейчас строится ответ |
 | [10](#step-10) | Меню списка соревнований: фильтры, навигация, скрытие незаполненных | - | M | 10.1 изучить текущую логику (лучше после 9.5) |
@@ -37,6 +38,55 @@
 | Шаг | Что | Статус | Размер | Блокер |
 |-----|-----|--------|--------|--------|
 | [5](#step-5) | Тренеры: персоны, модерация, поиск, подписка | - (дизайн готов) | L, риск | брать после шага 3 (поиск и состояние) |
+
+## Шаг 11. Покрытие бота и API (продолжение шага 9) <a id="step-11"></a>
+
+Замер `master` после слияния шага 9 (2026-12-17): строки **73.9%** (непокрыто 1001 из 3837), инструкции около 70%; порог 0.70.
+Отчёт PR показывает низкие классы, потому что шаг 9 закрывал **логику** (парсеры, обновление, поиск, уведомления,
+`CompetitionFacadeImpl`), а не всё подряд: команды, часть экранов и REST-контроллеры в него не входили (в таблице шага 9
+они были в строке "низкая ценность"). Минус в колонке дельты в отчёте PR не объясняется нашими изменениями: замер до
+`d2ec7d4^` (до удаления `ComplexDBATest`) и после даёт одинаковые числа по `MainFacadeImpl`, `ResponseMenu`, `DayController`,
+`CommandSend`; откуда берётся база сравнения у `madrapps/jacoco-report`, надо смотреть в логе действия (11.0).
+
+Непокрытые строки по группам (замер `jacoco.csv`):
+
+| Группа | Классы | Не покрыто строк |
+|---|---|---|
+| Команды бота | `CommandParticipantDetails`, `CommandShowFindAllParticipants`, `CommandShowHeatLinesInCompetitionForParticipant`, `CommandCompetitions`, `CommandMenu`, `CommandDeleteMessage`, `CommandParticipants`, `CommandCompetition`, `CommandSearchBy*` (6), `CommandSubscriptions`, `CommandSubscriptionsList`, `CommandUpdate`, `CommandSend` | ~170 |
+| Экраны и ответы | `ParticipantView` (1%), `EventView`, `HeatLineView`, `SubscriptionView` (остаток), `ResponseMenu`, `ResponseParticipantsMain`, `ResponseContentFactory`, `ResponseParticipantDetails` (остаток), `MainFacadeImpl` | ~230 |
+| Ядро бота | `CommandProvider` (18), `Bot`, `BotController`, `StatisticPerformer`, `CronStatisticInformer`, остатки `CompetitionFacadeImpl`, `NotificationMessageBuilder`, `ParticipantService`, `CompetitionService`, `MessageCreator` | ~190 |
+| REST | `ParticipantController`, `ServiceController`, `EventController`, `HeatController`, `HeatLineController`, `DayController`, `CoachController`, `CompetitionController` | ~140 |
+| Не гнаться | `App`, `ReceivedMessage`, `SelfMessage`, `RequestLoggingAspect`, `DbServiceOperation` (94 строки, ручной сервис очистки), `TelegramBotProperties`, `NotificationConfigProperties`, `Constants`, `Icon`, `NotificationProcessor` (только расписание) | ~350 |
+
+Принцип тот же, что в шаге 9: каждый подэтап - отдельный коммит; тесты по `docs/test-rules.md`; проверять поведение, а не
+вызовы ради строки; после группы поднять порог JaCoCo (сейчас 0.70). Размер шага большой, но подэтапы независимы.
+
+- [ ] 11.0 Разобраться с дельтой в комментарии PR: открыть лог шага `Comment PR with coverage`, откуда берётся база
+  (отчёт `master` или прошлый комментарий), и убедиться, что `min-coverage-changed-files` сравнивает с тем, что нужно.
+  Если база неверная, настроить действие или убрать дельту из требований.
+- [ ] 11.1 Команды (`bot/command/impl/**`). Общий приём: `BaseCommand` уже покрыт `BaseCommandTest`; для каждой команды
+  проверить имя и описание, формат `getCallBackCommand(...)`, разбор аргумента и что `perform` вызывает фасад с нужными
+  аргументами (мок фасада, `verify`). Подгруппы: (а) меню и навигация (`CommandMenu`, `CommandDeleteMessage`,
+  `CommandParticipants`, `CommandSubscriptions`, `CommandSubscriptionsList`, `CommandCompetitions`, `CommandCompetition`);
+  (б) спортсмен (`CommandParticipantDetails`, `CommandShowFindAllParticipants`,
+  `CommandShowHeatLinesInCompetitionForParticipant`); (в) поиск (`CommandSearchByName`, `...WithName`, `...ByCoach`,
+  `...WithName`, `...ByBibNumber`, `...WithBib`); (г) админ (`CommandSend`, `CommandUpdate`, права `AdminAccessCommand`).
+  Если десять команд различаются только именем и фасадом, один параметризованный тест.
+- [ ] 11.2 Экраны: `ParticipantView` (92 строки, почти без тестов), `EventView`, `HeatLineView`, остаток `SubscriptionView`.
+  Тексты с участниками, забегами, пустыми и частично заполненными данными; фабрики из `testdata` (нужны `EventTestUtils`
+  с забегами и `HeatLineEntity` с тренерами). Заодно проверить, что `EventView` показывает незаполненное событие
+  (пригодится для шага 7).
+- [ ] 11.3 Ответы и фасад: `ResponseMenu`, `ResponseParticipantsMain`, `ResponseContentFactory` (выбор по типу),
+  остаток `ResponseParticipantDetails`, `MainFacadeImpl` (меню, статистика).
+- [ ] 11.4 Ядро: `CommandProvider` (поиск команды по тексту и по callback, неизвестная команда), `Bot` (приём обновления
+  и ответ, без реального Telegram), `BotController`, `StatisticPerformer` и `CronStatisticInformer` (что и когда шлётся
+  админу), остатки `CompetitionFacadeImpl`, `NotificationMessageBuilder`, `ParticipantService`, `CompetitionService`,
+  `MessageCreator` (по отчёту `target/site/jacoco`, брать методы с ветками).
+- [ ] 11.5 REST-контроллеры `api/controller/*`: `MockMvcBuilders.standaloneSetup` с мок-сервисом, по тесту на эндпоинт:
+  статус, JSON, 404 на отсутствующий id. Низкая ценность, но дёшево (~140 строк); делать последним.
+- [ ] 11.6 Исключения из отчёта и порог. Решение по вопросу `D10` (что исключить из JaCoCo: `App`, `ReceivedMessage`,
+  `SelfMessage`, `RequestLoggingAspect`, `*Properties`, `Constants`, `Icon`); после 11.1-11.5 поднять порог (предложение:
+  0.80 по строкам) и `min-coverage-changed-files` в CI.
 
 ## Шаг 2. Продакшн: проверка и инструменты <a id="step-2"></a>
 
