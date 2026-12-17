@@ -124,7 +124,6 @@ public class DataUpdateService {
         }
     }
 
-    @Transactional
     private void updateCompetition(CompetitionEntity competition) throws ParsingException {
         log.debug("[{}] Updating competition", competition.getId());
         Document document = downloader.getDocument(competition.getUrl());

@@ -75,7 +75,6 @@ public class NotificationProcessorFacade {
         return chatIds;
     }
 
-    @Transactional
     public void processChatNotifications(String chatId) {
         log.debug("Processing notifications for chatId '{}'", chatId);
 
