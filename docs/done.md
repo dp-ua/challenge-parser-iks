@@ -29,6 +29,8 @@
 
 ## Закрытые шаги
 
+**Шаг 9.7, часть 4 (2026-12-16).** Убраны `@Transactional`, которые не действовали: на приватном `DataUpdateService.updateCompetition` (транзакция уже на `update`) и на `processChatNotifications` (вызывается из своего класса). Поведение не менялось. Транзакция на время отправки в Telegram осталась, это 9.4a.3. Проверено полным `mvn test`. Коммит: `[refactor]`.
+
 **Шаг 9.7, часть 3 (2026-12-16).** Во всём `src/main` проверки на `null` заменены на `Objects.isNull/nonNull`, `StringUtils` и `CollectionUtils` (было 63 места); в `CompetitionService.saveOrUpdate` смена URL считается через `!Objects.equals`. Поведение не менялось. Проверено полным `mvn test`. Коммиты: `[refactor]` (два).
 
 **Шаг 9.7, часть 2 (2026-12-16).** `ParsingException` и `NotForMeException` теперь наследуют `Exception`, а не `Throwable`. В `DataUpdateService.update` `catch (ParsingException)` поставлен перед `catch (Exception)`: иначе пустая страница писалась бы как ERROR вместо WARN. Проверено полным `mvn test`. Коммит: `[refactor]`.

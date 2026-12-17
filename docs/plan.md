@@ -73,8 +73,10 @@
 `docs/decisions.md`, не чинить молча), потом рефакторинг под защитой тестов. После каждой группы поднять порог JaCoCo.
 
 - [ ] 9.4a Очередь уведомлений (разбор флоу 2026-12-16), остаток:
-  - [ ] 9.4a.3 `@Transactional` не работает на приватном `updateCompetition` и на вызове `processChatNotifications`
-    внутри класса; `processAllPendingNotifications` держит транзакцию на время отправки в Telegram (входит в 9.7);
+  - [ ] 9.4a.3 `processAllPendingNotifications` держит одну транзакцию на всё время отправки в Telegram (лишние
+    `@Transactional` на `updateCompetition` и `processChatNotifications` убраны). Исправление: транзакция только на
+    разметку и сборку сообщений (`TransactionTemplate`, граф грузится при сборке), отправка вне транзакции, статусы
+    ставят методы сервиса;
   - [ ] 9.4a.4 расписание рассылки зашито в `NotificationProcessor` (`0 0/30 10-23 * * *`), а настройка
     `notification.processor.cron-pattern` в yaml нигде не читается: либо подключить её, либо удалить
     (от неё зависит пауза между повторами отправки).
@@ -83,7 +85,7 @@
   DTO-ожиданий в `EventServiceTest`, `HeatLineServiceTest`; `ParticipantsFacadeImplTest` собирает фасад через
   `ReflectionTestUtils` (заменить на конструктор или `@InjectMocks`).
 - [ ] 9.7 Рефакторинг `src/main` под правила, остаток: `var`, магические строки/числа в
-  `CompetitionFacadeImpl`, `*View`; `@Transactional` на приватном `updateCompetition` не действует; только под защитой
+  `CompetitionFacadeImpl`, `*View`; только под защитой
   тестов 9.2-9.5, отдельными коммитами `[refactor]`.
 - [ ] 9.8 В CI добавить в отчёт JaCoCo список непокрытых классов (по желанию) и проверить: тесты изменённых за PR
   классов не должны снижать покрытие этого класса.
