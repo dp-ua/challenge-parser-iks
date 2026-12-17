@@ -25,7 +25,7 @@ public class ParticipantView {
     public static final int ROW_LIMIT_BUTTON = 5; //todo move to properties
 
     public String info(ParticipantEntity participant) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append(ATHLETE)
                 .append(getSurname(participant))
@@ -76,10 +76,10 @@ public class ParticipantView {
     }
 
     public InlineKeyboardMarkup getShowParticipantsKeyboard() {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
-        List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var keyboard = new InlineKeyboardMarkup();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
+        var row = new ArrayList<InlineKeyboardButton>();
+        var button = SERVICE.getKeyboardButton(
                 ATHLETE + " Переглянути спортсменів",
                 CommandParticipants.getCallbackCommand()
         );
@@ -99,8 +99,8 @@ public class ParticipantView {
     }
 
     public List<InlineKeyboardButton> getParticipantsFindKeyboard() {
-        List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var row = new ArrayList<InlineKeyboardButton>();
+        var button = SERVICE.getKeyboardButton(
                 FIND + " Шукати спортсменів в базі",
                 CommandShowFindAllParticipants.getCallbackCommand(0, Strings.EMPTY)
         );
@@ -109,7 +109,7 @@ public class ParticipantView {
     }
 
     public String getFindInfoText() {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append(FIND)
                 .append(SPACE)
@@ -125,9 +125,9 @@ public class ParticipantView {
     }
 
     public String getParticipantsInfoList(Page<ParticipantEntity> participants) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         for (int i = 0; i < participants.getContent().size(); i++) {
-            ParticipantEntity participant = participants.getContent().get(i);
+            var participant = participants.getContent().get(i);
             sb
                     .append(getIconicNumber(i + 1))
                     .append(info(participant))
@@ -137,11 +137,11 @@ public class ParticipantView {
     }
 
     public InlineKeyboardMarkup getParticipantsKeyboard(Page<ParticipantEntity> participants) {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
+        var keyboard = new InlineKeyboardMarkup();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
         keyboard.setKeyboard(rows);
 
-        List<ParticipantEntity> content = participants.getContent();
+        var content = participants.getContent();
         if (content.isEmpty()) {
             return keyboard;
         }
@@ -149,9 +149,9 @@ public class ParticipantView {
             if (i % ROW_LIMIT_BUTTON == 0) {
                 rows.add(new ArrayList<>());
             }
-            List<InlineKeyboardButton> row = rows.get(rows.size() - 1);
-            ParticipantEntity participant = content.get(i);
-            InlineKeyboardButton button = SERVICE.getKeyboardButton(
+            var row = rows.get(rows.size() - 1);
+            var participant = content.get(i);
+            var button = SERVICE.getKeyboardButton(
                     getIconicNumber(i + 1) + " " + getSurname(participant) + " " + getName(participant),
                     CommandParticipantDetails.getCallbackCommand(0, participant.getId())
             );

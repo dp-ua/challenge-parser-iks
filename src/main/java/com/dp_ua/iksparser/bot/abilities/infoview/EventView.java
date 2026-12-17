@@ -10,13 +10,13 @@ import static com.dp_ua.iksparser.service.MessageCreator.*;
 @Component
 public class EventView {
     public String info(EventEntity event) {
-        DayEntity day = event.getDay();
-        StringBuilder sb = new StringBuilder();
+        var day = event.getDay();
+        var sb = new StringBuilder();
         sb.append(day.getDayName())
                 .append(", ")
                 .append(event.getTime())
                 .append(", ");
-        String link = getLink(event);
+        var link = getLink(event);
         if (!link.isEmpty()) {
             sb
                     .append(LINK)

@@ -61,7 +61,7 @@ public class SearchView {
     }
 
     public String foundParticipantHeader(CoachEntity coach, List<HeatLineEntity> coachHeatLines, CompetitionEntity competition) {
-        StringBuilder header = new StringBuilder();
+        var header = new StringBuilder();
         header
                 .append(LOOK)
                 .append(BOLD)
@@ -106,7 +106,7 @@ public class SearchView {
             CompetitionEntity competition,
             List<HeatLineEntity> heatLines) {
 
-        StringBuilder message = new StringBuilder();
+        var message = new StringBuilder();
 
         message
                 .append(LOOK)
