@@ -1,16 +1,12 @@
 package com.dp_ua.iksparser.service.parser;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.util.List;
-
+import com.dp_ua.iksparser.dba.entity.CoachEntity;
+import com.dp_ua.iksparser.dba.entity.HeatEntity;
+import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
+import com.dp_ua.iksparser.dba.service.CoachService;
+import com.dp_ua.iksparser.dba.service.HeatLineService;
+import com.dp_ua.iksparser.dba.service.HeatService;
+import com.dp_ua.iksparser.dba.service.ParticipantService;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,327 +16,163 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.dp_ua.iksparser.dba.entity.CoachEntity;
-import com.dp_ua.iksparser.dba.entity.HeatEntity;
-import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
-import com.dp_ua.iksparser.dba.service.CoachService;
-import com.dp_ua.iksparser.dba.service.HeatLineService;
-import com.dp_ua.iksparser.dba.service.HeatService;
-import com.dp_ua.iksparser.dba.service.ParticipantService;
+import java.util.List;
+
+import static com.dp_ua.iksparser.testdata.CoachTestUtils.coach;
+import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class EventPageParserTest {
 
+    private static final String PROFILE_URL = "https://example.com/participant/1";
+    private static final String SECOND_PROFILE_URL = "https://example.com/participant/2";
+
     @Mock
     private HeatService heatService;
-
     @Mock
     private ParticipantService participantService;
-
     @Mock
     private CoachService coachService;
-
     @Mock
     private HeatLineService heatLineService;
-
     @Mock
     private ServiceParser serviceParser;
 
     @InjectMocks
     private EventPageParser eventPageParser;
 
-    private Document sampleDocument;
-
     @BeforeEach
     void setUp() {
-        // Создаем образец HTML документа для тестирования
-        // Структура ячеек: 0-lane, 1-bib, 2-3-пустые, 4-url, 5-surname, 6-name, 7-born, 8-region, 9-team, 10-coaches
-        String html = "<html><body>" +
-                "<div class='table-responsive'>" +
-                "<table class='table'>" +
-                "<tr>" +
-                "<td>1</td>" +
-                "<td>123</td>" +
-                "<td></td>" +
-                "<td></td>" +
-                "<td><a href='https://example.com/participant/1'>Профиль</a></td>" +
-                "<td><span>Петренко</span></td>" +  // Добавили <span> для вложенности
-                "<td><span>Іван</span></td>" +      // Добавили <span> для вложенности
-                "<td>2000</td>" +
-                "<td>Київ</td>" +
-                "<td>ДЮСШ №1</td>" +
-                "<td>Сидоренко В.А., Іваненко А.Б.</td>" +
-                "</tr>" +
-                "<tr>" +
-                "<td>2</td>" +
-                "<td>456</td>" +
-                "<td></td>" +
-                "<td></td>" +
-                "<td><a href='https://example.com/participant/2'>Профиль</a></td>" +
-                "<td><span>Коваленко</span></td>" +
-                "<td><span>Олег</span></td>" +
-                "<td>2001</td>" +
-                "<td>Львів</td>" +
-                "<td>СДЮШОР</td>" +
-                "<td>Петров С.С.</td>" +
-                "</tr>" +
-                "</table>" +
-                "</div>" +
-                "<div class='table-responsive'>" +
-                "<table class='table'>" +
-                "<tr>" +
-                "<td>1</td>" +
-                "<td>789</td>" +
-                "<td></td>" +
-                "<td></td>" +
-                "<td><a href='https://example.com/participant/3'>Профиль</a></td>" +
-                "<td><span>Шевченко</span></td>" +
-                "<td><span>Микола</span></td>" +
-                "<td>1999</td>" +
-                "<td>Одеса</td>" +
-                "<td>СК Олімп</td>" +
-                "<td>Левченко О.В.</td>" +
-                "</tr>" +
-                "</table>" +
-                "</div>" +
-                "</body></html>";
-
-        sampleDocument = Jsoup.parse(html);
-
-        // Настройки моков
         lenient().when(serviceParser.cleanTextFromEmoji(anyString()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
-        lenient().when(participantService.findParticipant(anyString(), anyString(), anyString()))
-                .thenReturn(null);
-        lenient().when(coachService.findByName(anyString()))
-                .thenReturn(null);
+    }
+
+    /** A row of the site table: lane, bib, two empty cells, profile link, surname, name, born, region, team, coaches. */
+    private static String row(String lane, String bib, String url, String surname, String name, String born,
+                              String region, String team, String coaches) {
+        return "<tr><td>" + lane + "</td><td>" + bib + "</td><td></td><td></td>"
+                + "<td><a href='" + url + "'>Профиль</a></td>"
+                + "<td><span>" + surname + "</span></td><td><span>" + name + "</span></td>"
+                + "<td>" + born + "</td><td>" + region + "</td><td>" + team + "</td><td>" + coaches + "</td></tr>";
+    }
+
+    private static String petrenkoRow(String coaches) {
+        return row("1", "123", PROFILE_URL, "Петренко", "Іван", "2000", "Київ", "ДЮСШ №1", coaches);
+    }
+
+    private static Document page(String... tables) {
+        var body = new StringBuilder();
+        for (var table : tables) {
+            body.append("<div class='table-responsive'><table class='table'>").append(table).append("</table></div>");
+        }
+        return Jsoup.parse("<html><body>" + body + "</body></html>");
+    }
+
+    private static List<String> coachNames(HeatLineEntity heatLine) {
+        return heatLine.getCoaches().stream().map(CoachEntity::getName).toList();
     }
 
     @Test
-    void testGetHeats_Success() {
-        // Act
-        List<HeatEntity> heats = eventPageParser.getHeats(sampleDocument);
+    void everyTableBecomesAHeatWithItsLinesParticipantsAndCoaches() {
+        var document = page(
+                petrenkoRow("Сидоренко В.А., Іваненко А.Б.")
+                        + row("2", "456", SECOND_PROFILE_URL, "Коваленко", "Олег", "2001", "Львів", "СДЮШОР",
+                        "Петров С.С."),
+                row("1", "789", "https://example.com/participant/3", "Шевченко", "Микола", "1999", "Одеса",
+                        "СК Олімп", "Левченко О.В."));
 
-        // Assert
-        assertNotNull(heats);
-        assertEquals(2, heats.size());
+        var heats = eventPageParser.getHeats(document);
 
-        // Проверяем количество сохранений
-        // 2 heat (по одному на каждую таблицу)
-        verify(heatService, times(2)).save(any(HeatEntity.class));
-
-        // 3 участника × 2 сохранения (createNewParticipant + saveRelationBetweenHeatLineAndParticipant)
-        verify(participantService, times(6)).save(any(ParticipantEntity.class));
-
-        // 3 heatLine × 1 (getHeatLineFromRow) + 3 × 1 (saveRelationBetweenHeatLineAndParticipant) + 4 тренера × 1
-        // (saveRelationsBetweenCoachAndHeatLine)
-        verify(heatLineService, times(10)).save(any(com.dp_ua.iksparser.dba.entity.HeatLineEntity.class));
-
-        // 4 тренера × 2 сохранения (createNewCoach + saveRelationsBetweenCoachAndHeatLine)
-        verify(coachService, times(8)).save(any(CoachEntity.class));
+        assertThat(heats).extracting(HeatEntity::getName).containsExactly("Забіг 0", "Забіг 1");
+        var firstHeatLines = heats.get(0).getHeatLines();
+        assertThat(firstHeatLines).extracting(HeatLineEntity::getLane, HeatLineEntity::getBib)
+                .containsExactly(tuple("1", "123"), tuple("2", "456"));
+        assertThat(firstHeatLines).extracting(HeatLineEntity::getParticipant).containsExactly(
+                participant("Іван", "Петренко", "2000", "Київ", "ДЮСШ №1", PROFILE_URL),
+                participant("Олег", "Коваленко", "2001", "Львів", "СДЮШОР", SECOND_PROFILE_URL));
+        assertThat(coachNames(firstHeatLines.get(0))).containsExactly("Сидоренко В.А.", "Іваненко А.Б.");
+        assertThat(coachNames(firstHeatLines.get(1))).containsExactly("Петров С.С.");
+        assertThat(heats.get(1).getHeatLines()).hasSize(1);
     }
 
     @Test
-    void testGetHeats_ExistingParticipant() {
-        // Arrange
-        ParticipantEntity existingParticipant = new ParticipantEntity();
-        existingParticipant.setSurname("Петренко");
-        existingParticipant.setName("Іван");
-        existingParticipant.setBorn("2000");
-        existingParticipant.setUrl("https://example.com/existing");
+    void linksBetweenHeatLineHeatAndParticipantAreSetInBothDirections() {
+        var heats = eventPageParser.getHeats(page(petrenkoRow("Сидоренко В.А.")));
 
-        when(participantService.findParticipant("Петренко", "Іван", "2000")).thenReturn(existingParticipant);
-
-        // Act
-        List<HeatEntity> heats = eventPageParser.getHeats(sampleDocument);
-
-        // Assert
-        assertNotNull(heats);
-        assertEquals(2, heats.size());
-
-        // Существующий участник: 1 раз (saveRelationBetweenHeatLineAndParticipant, без updateParticipantUrl т.к. URL уже есть)
-        // Новые участники: 2 × 2 = 4
-        // Итого: 5
-        verify(participantService, times(5)).save(any(ParticipantEntity.class));
+        var heatLine = heats.get(0).getHeatLines().get(0);
+        assertThat(heatLine.getHeat()).isSameAs(heats.get(0));
+        assertThat(heatLine.getParticipant().getHeatLines()).containsExactly(heatLine);
+        assertThat(heatLine.getCoaches().get(0).getHeatLines()).containsExactly(heatLine);
     }
 
     @Test
-    void testGetHeats_ExistingCoach() {
-        // Arrange
-        CoachEntity existingCoach = new CoachEntity();
-        existingCoach.setName("Сидоренко В.А.");
+    void tableWithoutParticipantRowsGivesNoHeatAndTheCreatedHeatIsDeleted() {
+        var heats = eventPageParser.getHeats(page("<tr><td colspan='11'>Нет участников</td></tr>"));
 
-        when(coachService.findByName("Сидоренко В.А.")).thenReturn(existingCoach);
-
-        // Act
-        List<HeatEntity> heats = eventPageParser.getHeats(sampleDocument);
-
-        // Assert
-        assertNotNull(heats);
-        assertEquals(2, heats.size());
-
-        // Существующий тренер "Сидоренко В.А.": 1 раз (saveRelationsBetweenCoachAndHeatLine)
-        // Новые тренеры (Іваненко А.Б., Петров С.С., Левченко О.В.): 3 × 2 = 6
-        // Итого: 7
-        verify(coachService, times(7)).save(any(CoachEntity.class));
+        assertThat(heats).isEmpty();
+        verify(heatService).delete(any(HeatEntity.class));
     }
 
     @Test
-    void testGetHeats_EmptyHeat() {
-        // Arrange
-        Document documentWithEmptyHeat = Jsoup.parse("<html><body>" +
-                "<div class='table-responsive'>" +
-                "<table class='table'>" +
-                "<tr><td colspan='11'>Нет участников</td></tr>" +
-                "</table>" +
-                "</div>" +
-                "</body></html>");
+    void knownParticipantIsReusedNotCreated() {
+        var known = participant("Іван", "Петренко", "2000", "Київ", "ДЮСШ №1", "https://example.com/existing");
+        when(participantService.findParticipant("Петренко", "Іван", "2000")).thenReturn(known);
 
-        // Act
-        List<HeatEntity> heats = eventPageParser.getHeats(documentWithEmptyHeat);
+        var heats = eventPageParser.getHeats(page(petrenkoRow("")));
 
-        // Assert
-        assertEquals(0, heats.size()); // Пустые забеги не добавляются
-        verify(heatService, times(1)).save(any(HeatEntity.class)); // Heat создается
-        verify(heatService, times(1)).delete(any(HeatEntity.class)); // Но потом удаляется
+        var heatLine = heats.get(0).getHeatLines().get(0);
+        assertThat(heatLine.getParticipant()).isSameAs(known);
+        assertThat(known.getUrl()).isEqualTo("https://example.com/existing");
     }
 
     @Test
-    void testGetHeats_UpdateParticipantUrl() {
-        // Arrange
-        ParticipantEntity participantWithoutUrl = new ParticipantEntity();
-        participantWithoutUrl.setSurname("Петренко");
-        participantWithoutUrl.setName("Іван");
-        participantWithoutUrl.setBorn("2000");
-        participantWithoutUrl.setUrl(""); // Пустой URL
+    void knownParticipantWithoutUrlGetsTheUrlFromThePageAndIsSaved() {
+        var known = participant("Іван", "Петренко", "2000", "Київ", "ДЮСШ №1", "");
+        when(participantService.findParticipant("Петренко", "Іван", "2000")).thenReturn(known);
 
-        when(participantService.findParticipant("Петренко", "Іван", "2000")).thenReturn(participantWithoutUrl);
+        eventPageParser.getHeats(page(petrenkoRow("")));
 
-        // Act
-        eventPageParser.getHeats(sampleDocument);
-
-        // Assert
-        assertEquals("https://example.com/participant/1", participantWithoutUrl.getUrl());
-
-        // Существующий участник с пустым URL: 2 раза (updateParticipantUrl + saveRelationBetweenHeatLineAndParticipant)
-        // Новые участники: 2 × 2 = 4
-        // Итого: 6
-        verify(participantService, times(6)).save(any(ParticipantEntity.class));
+        assertThat(known.getUrl()).isEqualTo(PROFILE_URL);
+        verify(participantService, atLeastOnce()).save(known);
     }
 
     @Test
-    void testGetHeats_ParticipantWithExistingUrl() {
-        // Arrange
-        ParticipantEntity participantWithUrl = new ParticipantEntity();
-        participantWithUrl.setSurname("Петренко");
-        participantWithUrl.setName("Іван");
-        participantWithUrl.setBorn("2000");
-        participantWithUrl.setUrl("https://example.com/existing");
+    void knownCoachIsReusedAndOthersAreCreated() {
+        var known = coach("Сидоренко В.А.");
+        when(coachService.findByName("Сидоренко В.А.")).thenReturn(known);
 
-        when(participantService.findParticipant("Петренко", "Іван", "2000")).thenReturn(participantWithUrl);
+        var heats = eventPageParser.getHeats(page(petrenkoRow("Сидоренко В.А., Іваненко А.Б.")));
 
-        // Act
-        eventPageParser.getHeats(sampleDocument);
-
-        // Assert - URL не должен обновиться
-        assertEquals("https://example.com/existing", participantWithUrl.getUrl());
-
-        // Существующий участник с URL: 1 раз (saveRelationBetweenHeatLineAndParticipant, без updateParticipantUrl)
-        // Новые участники: 2 × 2 = 4
-        // Итого: 5
-        verify(participantService, times(5)).save(any(ParticipantEntity.class));
+        var coaches = heats.get(0).getHeatLines().get(0).getCoaches();
+        assertThat(coaches).containsExactly(known, coach("Іваненко А.Б."));
+        assertThat(coaches.get(0)).isSameAs(known);
     }
 
     @Test
-    void testGetHeats_CleanTextFromEmoji() {
-        // Arrange
+    void emptyCoachCellGivesNoCoaches() {
+        var heats = eventPageParser.getHeats(page(petrenkoRow("")));
+
+        assertThat(heats.get(0).getHeatLines().get(0).getCoaches()).isEmpty();
+        verify(coachService, never()).save(any(CoachEntity.class));
+    }
+
+    @Test
+    void emojiAreCleanedFromSurnameAndName() {
         when(serviceParser.cleanTextFromEmoji("Петренко🏆")).thenReturn("Петренко");
 
-        Document docWithEmoji = Jsoup.parse("<html><body>" +
-                "<div class='table-responsive'>" +
-                "<table class='table'>" +
-                "<tr>" +
-                "<td>1</td><td>123</td><td></td><td></td>" +
-                "<td><a href='https://example.com/participant/1'>Профиль</a></td>" +
-                "<td><span>Петренко🏆</span></td>" +  // Добавили <span>
-                "<td><span>Іван</span></td>" +        // Добавили <span>
-                "<td>2000</td>" +
-                "<td>Київ</td>" +
-                "<td>ДЮСШ №1</td>" +
-                "<td>Тренер</td>" +
-                "</tr>" +
-                "</table>" +
-                "</div>" +
-                "</body></html>");
+        var heats = eventPageParser.getHeats(page(
+                row("1", "123", PROFILE_URL, "Петренко🏆", "Іван", "2000", "Київ", "ДЮСШ №1", "")));
 
-        // Act
-        eventPageParser.getHeats(docWithEmoji);
-
-        // Assert
-        verify(serviceParser, times(1)).cleanTextFromEmoji("Петренко🏆");
-        verify(serviceParser, times(1)).cleanTextFromEmoji("Іван");
+        assertThat(heats.get(0).getHeatLines().get(0).getParticipant())
+                .isEqualTo(participant("Іван", "Петренко", "2000", "Київ", "ДЮСШ №1", PROFILE_URL));
     }
-
-    @Test
-    void testGetHeats_MultipleCoachesPerParticipant() {
-        // Arrange
-        Document docWithMultipleCoaches = Jsoup.parse("<html><body>" +
-                "<div class='table-responsive'>" +
-                "<table class='table'>" +
-                "<tr>" +
-                "<td>1</td><td>123</td><td></td><td></td>" +
-                "<td><a href='https://example.com/participant/1'>Профиль</a></td>" +
-                "<td><span>Петренко</span></td>" +
-                "<td><span>Іван</span></td>" +
-                "<td>2000</td>" +
-                "<td>Київ</td>" +
-                "<td>ДЮСШ №1</td>" +
-                "<td>Тренер1, Тренер2, Тренер3</td>" +  // 3 тренера
-                "</tr>" +
-                "</table>" +
-                "</div>" +
-                "</body></html>");
-
-        // Act
-        List<HeatEntity> heats = eventPageParser.getHeats(docWithMultipleCoaches);
-
-        // Assert
-        assertNotNull(heats);
-        assertEquals(1, heats.size());
-
-        // 3 тренера × 2 сохранения = 6
-        verify(coachService, times(6)).save(any(CoachEntity.class));
-    }
-
-    @Test
-    void testGetHeats_NoCoaches() {
-        // Arrange
-        Document docWithoutCoaches = Jsoup.parse("<html><body>" +
-                "<div class='table-responsive'>" +
-                "<table class='table'>" +
-                "<tr>" +
-                "<td>1</td><td>123</td><td></td><td></td>" +
-                "<td><a href='https://example.com/participant/1'>Профиль</a></td>" +
-                "<td><span>Петренко</span></td>" +
-                "<td><span>Іван</span></td>" +
-                "<td>2000</td>" +
-                "<td>Київ</td>" +
-                "<td>ДЮСШ №1</td>" +
-                "<td></td>" +  // Нет тренеров
-                "</tr>" +
-                "</table>" +
-                "</div>" +
-                "</body></html>");
-
-        // Act
-        List<HeatEntity> heats = eventPageParser.getHeats(docWithoutCoaches);
-
-        // Assert
-        assertNotNull(heats);
-        assertEquals(1, heats.size());
-
-        // Тренеры не создаются
-        verify(coachService, times(0)).save(any(CoachEntity.class));
-    }
-
 }

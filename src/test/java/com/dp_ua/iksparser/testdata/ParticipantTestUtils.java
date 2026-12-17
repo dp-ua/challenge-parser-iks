@@ -33,4 +33,13 @@ public final class ParticipantTestUtils {
         participant.setBorn(born);
         return participant;
     }
+
+    public static ParticipantEntity participant(String name, String surname, String born, String region, String team,
+                                                String url) {
+        var participant = participant(name, surname, born);
+        participant.setRegion(region);
+        participant.setTeam(team);
+        participant.setUrl(url);
+        return participant;
+    }
 }
