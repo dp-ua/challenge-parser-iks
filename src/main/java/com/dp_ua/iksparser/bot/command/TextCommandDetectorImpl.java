@@ -2,6 +2,7 @@ package com.dp_ua.iksparser.bot.command;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Component;
 
@@ -31,7 +32,7 @@ public class TextCommandDetectorImpl implements TextCommandDetectorService {
         log.debug("Try to parse command: {}", text);
         if (isCanBeCommand(text)) {
             List<CommandInterface> simpleCommands = getParsedSimpleCommands(text);
-            if (simpleCommands != null) return simpleCommands;
+            if (Objects.nonNull(simpleCommands)) return simpleCommands;
             // parse full string commands TODO
             // parse part of string commands TODO
         }
@@ -39,7 +40,7 @@ public class TextCommandDetectorImpl implements TextCommandDetectorService {
     }
 
     private boolean isCanBeCommand(String text) {
-        return text != null && text.length() > 2;
+        return Objects.nonNull(text) && text.length() > 2;
     }
 
     private List<CommandInterface> getParsedSimpleCommands(String text) throws NotForMeException {

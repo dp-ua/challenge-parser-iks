@@ -4,6 +4,7 @@ import static com.dp_ua.iksparser.api.v1.Variables.API_V1_URI;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Objects;
 import java.time.format.DateTimeFormatter;
 
 import org.springframework.context.annotation.Conditional;
@@ -54,7 +55,7 @@ public class ServiceController {
             @Parameter(description = "ID of the event to be deleted") @PathVariable long eventId) {
         log.info("Trying to delete event: {}", eventId);
         EventEntity event = eventService.findById(eventId);
-        if (event == null) {
+        if (Objects.isNull(event)) {
             return ResponseEntity.notFound().build();
         }
         log.info("Deleting event: {}", event);
@@ -65,7 +66,7 @@ public class ServiceController {
     @GetMapping("/competition/update")
     @LogRequestDetails(parameters = {"year"})
     public ResponseEntity<String> updateCompetitionList(@RequestParam(required = false) Integer year) {
-        if (year == null) {
+        if (Objects.isNull(year)) {
             year = LocalDate.now().getYear();
         }
         log.info("Going to update competition list for year: {}", year);
@@ -82,7 +83,7 @@ public class ServiceController {
     @LogRequestDetails(parameters = {"id"})
     public ResponseEntity<String> updateCompetitionById(@PathVariable Long id) {
         CompetitionEntity competition = competitionService.findById(id);
-        if (competition == null) {
+        if (Objects.isNull(competition)) {
             return ResponseEntity.notFound().build();
         }
         requestCompetitionUpdate(competition);
@@ -118,7 +119,7 @@ public class ServiceController {
                 request.getHeader("User-Agent"));
 
         CompetitionEntity competition = competitionService.findById(id);
-        if (competition == null) {
+        if (Objects.isNull(competition)) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(competition);

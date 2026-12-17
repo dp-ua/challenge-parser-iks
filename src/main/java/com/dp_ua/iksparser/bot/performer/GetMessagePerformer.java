@@ -3,6 +3,7 @@ package com.dp_ua.iksparser.bot.performer;
 import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
@@ -37,7 +38,7 @@ public class GetMessagePerformer implements ApplicationListener<GetMessageEvent>
             log.info("commands: {}", commands.stream().map(o -> o.getClass().getSimpleName()).toList());
             if (commands.isEmpty()) {
                 String state = stateService.getState(message.getChatId());
-                if (state != null) {
+                if (Objects.nonNull(state)) {
                     log.info("Found state for chatId: {}, State: {}", message.getChatId(), state);
                     GetMessageEvent selfMessageEvent = getGetMessageEvent(state, message);
                     onApplicationEvent(selfMessageEvent);

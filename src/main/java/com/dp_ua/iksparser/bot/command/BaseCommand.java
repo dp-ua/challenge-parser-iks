@@ -7,6 +7,8 @@ import static com.dp_ua.iksparser.bot.command.CommandArgumentName.PAGE;
 import static com.dp_ua.iksparser.bot.command.CommandArgumentName.PARTICIPANT_ID;
 import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
+import java.util.Objects;
+
 import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -82,7 +84,7 @@ public abstract class BaseCommand implements CommandInterface {
         if (message.hasCallbackQuery()) {
             String callBackQueryId = message.getCallBackQueryId();
             SendMessageEvent answerCallbackQuery = SERVICE.getAnswerCallbackQuery(callBackQueryId, text);
-            if (answerCallbackQuery != null) {
+            if (Objects.nonNull(answerCallbackQuery)) {
                 log.debug("answerCallbackQuery: {}", answerCallbackQuery);
                 publisher.publishEvent(answerCallbackQuery);
             }

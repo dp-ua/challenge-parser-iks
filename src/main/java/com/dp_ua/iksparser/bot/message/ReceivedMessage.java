@@ -69,7 +69,7 @@ public class ReceivedMessage implements Message {
     @Override
     public String getUserName() {
         User user = getUser();
-        if (user != null) {
+        if (Objects.nonNull(user)) {
             return user.getFirstName() + " " + user.getLastName() + "[@" + user.getUserName() + "]";
         }
         return "";
@@ -83,7 +83,7 @@ public class ReceivedMessage implements Message {
             if ("kicked".equals(newChatMember.getStatus())) {
                 return true;
             }
-            if (!(newChatMember == null)) {
+            if (Objects.nonNull(newChatMember)) {
                 log.warn("ChatMemberUpdated: " + newChatMember.getStatus() + " " + newChatMember.getUser().getUserName());
             }
         }

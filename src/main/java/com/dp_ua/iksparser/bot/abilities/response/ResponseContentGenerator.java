@@ -3,6 +3,7 @@ package com.dp_ua.iksparser.bot.abilities.response;
 import org.springframework.data.domain.Page;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.dp_ua.iksparser.service.MessageCreator.BOLD;
@@ -17,7 +18,7 @@ public interface ResponseContentGenerator {
     InlineKeyboardMarkup keyboard(Object... args);
 
     default void validate(Object object, String message) {
-        if (object == null) {
+        if (Objects.isNull(object)) {
             throw new IllegalArgumentException(message);
         }
     }

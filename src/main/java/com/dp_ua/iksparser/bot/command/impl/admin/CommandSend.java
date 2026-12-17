@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.bot.command.impl.admin;
 
+import java.util.Objects;
+
 import com.dp_ua.iksparser.bot.command.AdminAccessCommand;
 import com.dp_ua.iksparser.bot.controller.BotController;
 import com.dp_ua.iksparser.bot.message.Message;
@@ -24,7 +26,7 @@ public class CommandSend extends AdminAccessCommand {
     protected void perform(Message message) {
         String textWithChatId = getCommandArgumentString(message.getMessageText());
         String chatId = parseChatIdFromArgument(textWithChatId);
-        if (chatId == null) {
+        if (Objects.isNull(chatId)) {
             log.warn("Empty chatId for send command");
             return;
         }

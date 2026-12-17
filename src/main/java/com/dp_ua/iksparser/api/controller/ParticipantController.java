@@ -7,6 +7,7 @@ import static com.dp_ua.iksparser.api.v1.Variables.PARTICIPANT_URI;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -62,7 +63,7 @@ public class ParticipantController {
     }
 
     private List<String> convertTextToList(String text) {
-        return text != null ? List.of(text.split(" ")) : Collections.emptyList();
+        return Objects.nonNull(text) ? List.of(text.split(" ")) : Collections.emptyList();
     }
 
     @Operation(summary = "Get participant by ID",

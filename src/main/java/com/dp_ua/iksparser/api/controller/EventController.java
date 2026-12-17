@@ -45,7 +45,7 @@ public class EventController {
             @PathVariable Long id) {
 
         EventEntity event = eventService.findById(id);
-        if (event == null) {
+        if (Objects.isNull(event)) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(eventService.toDTO(event));

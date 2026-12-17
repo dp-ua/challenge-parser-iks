@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -219,7 +220,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
 
         Optional<ParticipantEntity> participant = participantService.findById(participantId);
         CompetitionEntity competition = competitionService.findById(competitionId);
-        if (participant.isEmpty() || competition == null) {
+        if (participant.isEmpty() || Objects.isNull(competition)) {
             throw new IllegalArgumentException("Participant:%s or competition:%s not found"
                     .formatted(participantId, competitionId));
         }
@@ -454,7 +455,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private boolean isNotValidCompetition(String chatId, CompetitionEntity competition, long id) {
-        if (competition == null) {
+        if (Objects.isNull(competition)) {
             log.warn("Competition[{}] not found", id);
             publishTextMessage(chatId, "Змагання не знайдено", getBackToCompetitionsKeyboard());
             return true;
@@ -593,7 +594,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     private void handleCompetition(String chatId, long competitionId,
                                    Integer editMessageId, Consumer<CompetitionEntity> callback) {
         CompetitionEntity competition = competitionService.findById(competitionId);
-        if (competition == null) {
+        if (Objects.isNull(competition)) {
             log.info("Competition[{}] not found", competitionId);
             publishEvent(
                     prepareSendMessageEvent(chatId, editMessageId, "Змагання не знайдено", getBackToCompetitionsKeyboard())

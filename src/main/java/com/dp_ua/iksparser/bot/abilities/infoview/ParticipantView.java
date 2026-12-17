@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
+
 import static com.dp_ua.iksparser.bot.Icon.*;
 import static com.dp_ua.iksparser.service.MessageCreator.*;
 
@@ -63,8 +65,8 @@ public class ParticipantView {
     }
 
     public Optional<InlineKeyboardButton> getParticipantProfileButtonLink(ParticipantEntity participant) {
-        String url = participant.getUrl();
-        if (url != null && !url.isEmpty()) {
+        var url = participant.getUrl();
+        if (StringUtils.isNotEmpty(url)) {
             return Optional.of(SERVICE.getURLButton(
                     ATHLETE + " Профіль спортсмена",
                     participant.getUrl()

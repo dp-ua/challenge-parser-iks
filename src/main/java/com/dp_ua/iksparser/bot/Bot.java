@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.bot;
 
+import java.util.Objects;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -32,7 +34,7 @@ public class Bot extends TelegramLongPollingBot {
     }
 
     private static String abbreviate(String text) {
-        if (text == null) {
+        if (Objects.isNull(text)) {
             return null;
         }
         String s = text.replace("\n", " ");
