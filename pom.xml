@@ -233,7 +233,7 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.70</minimum>
+                                            <minimum>0.85</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -251,6 +251,15 @@
                         <exclude>**/dba/entity/**</exclude>
                         <!-- Exclude Spring Boot application class -->
                         <exclude>**/SpringApp.class</exclude>
+                        <!-- Entry point, message wrappers, logging aspect, settings holders and constant sets: nothing to test -->
+                        <exclude>**/iksparser/App*.class</exclude>
+                        <exclude>**/message/ReceivedMessage*.class</exclude>
+                        <exclude>**/message/SelfMessage*.class</exclude>
+                        <exclude>**/monitor/RequestLoggingAspect*.class</exclude>
+                        <exclude>**/configuration/TelegramBotProperties*.class</exclude>
+                        <exclude>**/configuration/NotificationConfigProperties*.class</exclude>
+                        <exclude>**/configuration/Constants*.class</exclude>
+                        <exclude>**/bot/Icon*.class</exclude>
                     </excludes>
                 </configuration>
             </plugin>

@@ -38,6 +38,29 @@
 |-----|-----|--------|--------|--------|
 | [5](#step-5) | Тренеры: персоны, модерация, поиск, подписка | - (дизайн готов) | L, риск | брать после шага 3 (поиск и состояние) |
 
+## Шаг 11. Покрытие бота и API (продолжение шага 9) <a id="step-11"></a>
+
+Замер `master` после слияния шага 9 (2026-12-17): строки **73.9%** (непокрыто 1001 из 3837; после исключений из отчёта 75.1%), инструкции около 70%; порог 0.70.
+Отчёт PR показывает низкие классы, потому что шаг 9 закрывал **логику** (парсеры, обновление, поиск, уведомления,
+`CompetitionFacadeImpl`), а не всё подряд: команды, часть экранов и REST-контроллеры в него не входили (в таблице шага 9
+они были в строке "низкая ценность"). Минус в колонке дельты в отчёте PR не объясняется нашими изменениями: замер до
+`d2ec7d4^` (до удаления `ComplexDBATest`) и после даёт одинаковые числа по `MainFacadeImpl`, `ResponseMenu`, `DayController`,
+`CommandSend`; минус в колонке дельты у `madrapps/jacoco-report` - не сравнение с базой, а доля непокрытых изменённых строк в файле.
+
+Непокрытые строки по группам (замер `jacoco.csv`):
+
+| Группа | Классы | Не покрыто строк |
+|---|---|---|
+| Команды бота | `CommandParticipantDetails`, `CommandShowFindAllParticipants`, `CommandShowHeatLinesInCompetitionForParticipant`, `CommandCompetitions`, `CommandMenu`, `CommandDeleteMessage`, `CommandParticipants`, `CommandCompetition`, `CommandSearchBy*` (6), `CommandSubscriptions`, `CommandSubscriptionsList`, `CommandUpdate`, `CommandSend` | ~170 |
+| Экраны и ответы | `ParticipantView` (1%), `EventView`, `HeatLineView`, `SubscriptionView` (остаток), `ResponseMenu`, `ResponseParticipantsMain`, `ResponseContentFactory`, `ResponseParticipantDetails` (остаток), `MainFacadeImpl` | ~230 |
+| Ядро бота | `CommandProvider` (18), `Bot`, `BotController`, `StatisticPerformer`, `CronStatisticInformer`, остатки `CompetitionFacadeImpl`, `NotificationMessageBuilder`, `ParticipantService`, `CompetitionService`, `MessageCreator` | ~190 |
+| REST | `ParticipantController`, `ServiceController`, `EventController`, `HeatController`, `HeatLineController`, `DayController`, `CoachController`, `CompetitionController` | ~140 |
+| Не гнаться | `DbServiceOperation` (94 строки, ручной сервис очистки), `NotificationProcessor` (только расписание); остальное (`App`, `ReceivedMessage`, `SelfMessage`, `RequestLoggingAspect`, `*Properties`, `Constants`, `Icon`) убрано из отчёта | ~110 |
+
+Принцип тот же, что в шаге 9: каждый подэтап - отдельный коммит; тесты по `docs/test-rules.md`; проверять поведение, а не
+вызовы ради строки; порог JaCoCo поднят в 11.6. Размер шага большой, но подэтапы независимы.
+
+
 ## Шаг 2. Продакшн: проверка и инструменты <a id="step-2"></a>
 
 Контекст: конкурс 4118866 отдавал 404 на `/live` и писал ERROR каждые 20 минут. Исправлено (`PageNotAvailableException`,

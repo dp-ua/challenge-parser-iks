@@ -3,6 +3,7 @@ package com.dp_ua.iksparser.dba.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -106,6 +107,32 @@ class CompetitionServiceTest {
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
         assertEquals("Test competition alfa", allCompetitions.getContent().get(0).getName());
+    }
+
+    @Test
+    void pageClosestToDateHoldsTheCompetitionWithTheNearestBeginDate() {
+        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 1);
+
+        assertEquals(2, page.getNumber());
+        assertEquals("Test competition beta", page.getContent().get(0).getName());
+    }
+
+    @Test
+    void pageClosestToDateUsesThePageSizeToFindThePage() {
+        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 2);
+
+        assertEquals(1, page.getNumber());
+        assertEquals(2, page.getContent().size());
+    }
+
+    @Test
+    void pageClosestToDateOfEmptyBaseIsTheFirstEmptyPage() {
+        repo.deleteAll();
+
+        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 2);
+
+        assertEquals(0, page.getNumber());
+        assertEquals(0, page.getContent().size());
     }
 
     private void prepareCompetitionRepo() {
