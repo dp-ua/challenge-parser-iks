@@ -82,6 +82,18 @@ jobs:
           echo "Coverage = $COVERAGE"
           echo "Branches = $BRANCHES"
 
+      # Список для выбора, что покрывать дальше: классы от 20 строк с наибольшим числом непокрытых строк
+      - name: Least covered classes in job summary
+        run: |
+          {
+            echo "### Least covered classes (lines)"
+            echo
+            echo "| Class | Missed | Total | Covered |"
+            echo "|---|---|---|---|"
+            awk -F, 'NR>1 { t=$8+$9; if (t>=20 && $8>0) printf "%d\t| %s.%s | %d | %d | %.0f%% |\n", $8,$2,$3,$8,t,100*$9/t }' \
+              target/site/jacoco/jacoco.csv | sort -nr | head -15 | cut -f2
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload JaCoCo coverage report
         uses: actions/upload-artifact@v4
         with:

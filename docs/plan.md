@@ -14,7 +14,6 @@
 
 | Шаг | Что | Статус | Размер | Следующее действие |
 |-----|-----|--------|--------|--------------------|
-| [9](#step-9) | Тестовое покрытие и приведение кода и тестов к правилам | 9.1-9.7 готово | L | 9.8 |
 | [3](#step-3) | Баги из ReadMe: состояние поиска, детектор команд, битые дни | - | M | 3.1 воспроизвести баг со страницами |
 | [7](#step-7) | Текст ответа для незаполненного события | - | S | 7.1 найти, где сейчас строится ответ |
 | [10](#step-10) | Меню списка соревнований: фильтры, навигация, скрытие незаполненных | - | M | 10.1 изучить текущую логику (лучше после 9.5) |
@@ -38,42 +37,6 @@
 | Шаг | Что | Статус | Размер | Блокер |
 |-----|-----|--------|--------|--------|
 | [5](#step-5) | Тренеры: персоны, модерация, поиск, подписка | - (дизайн готов) | L, риск | брать после шага 3 (поиск и состояние) |
-
-## Шаг 9. Тестовое покрытие и рефакторинг под правила <a id="step-9"></a>
-
-**Приоритет высокий (владелец 2026-12-14): брать до шагов 3-8.** За день изменено много кода (`DataUpdateService`,
-`CronCompetitionUpdater`, `UpdateBackoff`, `CompetitionUpdatePolicy`, `Downloader`, `ParticipantsFacadeImpl`,
-`TextCommandDetectorImpl`), часть изменений без тестов или с неполными.
-
-Замер `mvn verify` (master `01158cc`, 193 теста зелёные, порог 0.35 пройден): строки **45.4%**, ветки **27.0%**. Отчёт:
-`target/site/jacoco/index.html`. Покрытие считаем без `entity`, `dto`, `model`, `SpringApp` (настройка в `pom.xml`).
-
-Где хуже всего (непокрытые строки / доля):
-
-| Группа | Классы | Строк не покрыто |
-|---|---|---|
-| Недавно менялись, покрыты слабо | `DataUpdateService` 48% (ветки 46 не покрыто: `handleExistingEvent`, `handleNewEvent`, `processUpdatedEvents`, `extractParticipants`, `isStatusForUpdate`, `isDateForUpdate`); `ParticipantsFacadeImpl` 40% (`showParticipants`, `showFindAllParticipants` 0%); `CronCompetitionUpdater` 80% (ветки 11: `updateCompetitionsList`, `requestCompetitionUpdate`); `PageNotAvailableException` 0%; `Downloader.getDocument` | ~140 |
-| Логика данных и поиска | `ParticipantService` 14% (поиск по частям имени, `getMaskedLowerCaseParts`, `toDTO`), `CompetitionService` 62% (`getPage`, `getMinAndMaxYear`, фильтр по статусу), `CoachService` 12%, `EventService` 11%, `HeatLineService` 17%, `SubscriberService` 39%, `NotificationQueueService` 50%, `NotificationProcessorFacade` 47% | ~250 |
-| Бот: состояние и маршрутизация | `GetMessagePerformer` 7% (сброс состояния на любую команду: причина бага 3.1), `SendMessagePerformer` 6%, `BaseCommand` 25%, `CommandProvider` 65%, `ActionController` 25%, `CommandSend`/`CommandUpdate` 16% | ~190 |
-| Бот: экраны и фасады | `CompetitionFacadeImpl` 3% (286 строк), `CompetitionView` 19%, `SearchView` 2%, `MenuView` 2%, `SubscriptionView` 38%, `ParticipantView` 41%, `ResponseShowAllParticipants` 2%, `ResponseShowAllSubscriptions` 3%, `SubscribeFacadeImpl` 35% | ~800 |
-| Низкая ценность (не гнаться) | REST-контроллеры `api/*` 10%, `App`, `ReceivedMessage`/`SelfMessage`, `BotController`, `DbServiceOperation` 2%, `RequestLoggingAspect` | ~330 |
-
-Лучше всего покрыты: парсеры 93%, `NotificationMessageBuilder` 91%, `configuration` 86%.
-
-Нарушения правил в существующих тестах (замер grep по `src/test`, 47 файлов): фабрика тестовых данных одна
-(`NotificationTestUtils`, плюс две узкие), поэтому `new ...Entity()` в телах тестов 55 раз, вызовов сеттеров 237, проверок
-по полям `assert...(x.getY())` около 200, при этом сравнений целиком мало; типы локальных переменных явные у 150 сущностей
-против 192 `var`. Хуже всего: `ComplexDBATest`, `EventPageParserTest`, `CompetitionServiceTest`,
-`CompetitionServiceUrlChangeTest`, `ParticipantsFacadeImplStateTest`, `CronCompetitionUpdaterTest`,
-`CompetitionUpdatePolicyTest`, `SubscriptionViewTest`. В `src/main` ещё 64 места с `== null` / `!= null` (контроллеры,
-`CompetitionFacadeImpl`, `ParticipantView`, `BaseCommand`, сервисы, `Bot` и др.) при том, что утилитами пользуются только
-4 файла. Правила записаны в `docs/test-rules.md` ("Style of test code") и `docs/CONTEXT.md` ("Code rules").
-
-Принцип: каждый подэтап - отдельный коммит; сначала тесты на текущее поведение (если поведение неверное, баг в
-`docs/decisions.md`, не чинить молча), потом рефакторинг под защитой тестов. После каждой группы поднять порог JaCoCo.
-
-- [ ] 9.8 В CI добавить в отчёт JaCoCo список непокрытых классов (по желанию) и проверить: тесты изменённых за PR
-  классов не должны снижать покрытие этого класса.
 
 ## Шаг 2. Продакшн: проверка и инструменты <a id="step-2"></a>
 
