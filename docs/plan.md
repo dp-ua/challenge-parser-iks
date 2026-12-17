@@ -78,11 +78,11 @@
   - [ ] 9.4a.4 расписание рассылки зашито в `NotificationProcessor` (`0 0/30 10-23 * * *`), а настройка
     `notification.processor.cron-pattern` в yaml нигде не читается: либо подключить её, либо удалить
     (от неё зависит пауза между повторами отправки).
-- [~] 9.6 Перевести старые тесты под правила: `ComplexDBATest`, `EventPageParserTest`, `SubscriptionViewTest` готово. Остаток (замер grep):
-  `new ...Entity()` и цепочки сеттеров в `NotificationMessageBuilderTest`, `CompetitionServiceUrlChangeTest`,
+- [~] 9.6 Перевести старые тесты под правила: `ComplexDBATest`, `EventPageParserTest`, `SubscriptionViewTest`, `NotificationMessageBuilderTest` готово. Остаток (замер grep):
+  `new ...Entity()` и цепочки сеттеров в `CompetitionServiceUrlChangeTest`,
   `NotificationProcessorFacadeFlowTest`, `NotificationQueueRepositoryTest`, `ParticipantServiceTest`, `EventServiceTest`,
   `ParticipantsFacadeImplTest`, `HeatLineServiceTest`, `CoachService*Test`, `SubscriberRepoTest`, `HeatLineRepoTest`,
-  `CompetitionRepoNotFilledEventsTest`; `NotificationTestUtils` перенести в `testdata`. Фабрики Event/Heat/HeatLine/Coach есть.
+  `CompetitionRepoNotFilledEventsTest`. Фабрики Event/Heat/HeatLine/Coach есть.
   Делать вместе с правкой класса, остаток добить отдельным коммитом `[refactor]`.
 - [ ] 9.7 Рефакторинг `src/main` под правила: `== null` на утилиты, `var`, магические строки/числа в
   `CompetitionFacadeImpl`, `*View`; `ParsingException extends Throwable` (из-за этого `catch (Exception)` не ловит его и
