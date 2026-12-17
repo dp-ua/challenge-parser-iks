@@ -38,7 +38,7 @@ public class HeatLineService {
     }
 
     public HeatLineDto toDTO(HeatLineEntity heatLineEntity) {
-        HeatLineDto dto = new HeatLineDto();
+        var dto = new HeatLineDto();
         dto.setId(heatLineEntity.getId());
         dto.setLane(heatLineEntity.getLane());
         dto.setBib(heatLineEntity.getBib());

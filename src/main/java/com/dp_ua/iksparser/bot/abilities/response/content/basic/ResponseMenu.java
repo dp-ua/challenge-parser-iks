@@ -26,9 +26,9 @@ public class ResponseMenu implements ResponseContentGenerator {
 
     @Override
     public String messageText(Object... args) {
-        String competitionsInfo = getArgument(ARGS_COMPETITIONS_INFO_INDEX, args).orElseThrow();
-        String participantsInfo = getArgument(ARGS_PARTICIPANTS_INFO_INDEX, args).orElseThrow();
-        String subscribeInfo = getArgument(ARGS_SUBSCRIBE_INFO_INDEX, args).orElseThrow();
+        var competitionsInfo = getArgument(ARGS_COMPETITIONS_INFO_INDEX, args).orElseThrow();
+        var participantsInfo = getArgument(ARGS_PARTICIPANTS_INFO_INDEX, args).orElseThrow();
+        var subscribeInfo = getArgument(ARGS_SUBSCRIBE_INFO_INDEX, args).orElseThrow();
 
         return menuView.mainMenu(competitionsInfo, participantsInfo, subscribeInfo);
     }

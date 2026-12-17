@@ -30,7 +30,7 @@ public class ResponseParticipantsMain implements ResponseContentGenerator {
 
     @Override
     public String messageText(Object... args) {
-        String sb = participantView.participantsInfo(participantService.getCount()) +
+        var sb = participantView.participantsInfo(participantService.getCount()) +
                 END_LINE +
                 END_LINE +
                 participantView.getFindInfoText();
@@ -39,7 +39,7 @@ public class ResponseParticipantsMain implements ResponseContentGenerator {
 
     @Override
     public InlineKeyboardMarkup keyboard(Object... args) {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
+        var keyboard = new InlineKeyboardMarkup();
         List<List<InlineKeyboardButton>> rows = new ArrayList<>();
         keyboard.setKeyboard(rows);
 

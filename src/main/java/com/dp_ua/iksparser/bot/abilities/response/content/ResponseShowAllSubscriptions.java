@@ -35,11 +35,11 @@ public class ResponseShowAllSubscriptions implements ResponseContentGenerator {
 
     @Override
     public String messageText(Object... args) {
-        Page<ParticipantEntity> participants = (Page<ParticipantEntity>) getArgumentObject(ARGS_PARTICIPANTS_INDEX, args).orElseThrow();
+        var participants = (Page<ParticipantEntity>) getArgumentObject(ARGS_PARTICIPANTS_INDEX, args).orElseThrow();
 
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
 
-        String participantsInfo = participantView.getParticipantsInfoList(participants);
+        var participantsInfo = participantView.getParticipantsInfoList(participants);
 
         sb
                 .append(Icon.STAR)
@@ -58,11 +58,11 @@ public class ResponseShowAllSubscriptions implements ResponseContentGenerator {
 
     @Override
     public InlineKeyboardMarkup keyboard(Object... args) {
-        Page<ParticipantEntity> participants = (Page<ParticipantEntity>) getArgumentObject(ARGS_PARTICIPANTS_INDEX, args).orElseThrow();
+        var participants = (Page<ParticipantEntity>) getArgumentObject(ARGS_PARTICIPANTS_INDEX, args).orElseThrow();
 
-        InlineKeyboardMarkup keyboard = participantView.getParticipantsKeyboard(participants);
-        List<InlineKeyboardButton> navigation = getNavigationButtons(participants);
-        List<InlineKeyboardButton> menu = getMenuButton();
+        var keyboard = participantView.getParticipantsKeyboard(participants);
+        var navigation = getNavigationButtons(participants);
+        var menu = getMenuButton();
         keyboard.getKeyboard().add(0, navigation);
         keyboard.getKeyboard().add(menu);
 
@@ -76,13 +76,13 @@ public class ResponseShowAllSubscriptions implements ResponseContentGenerator {
     private List<InlineKeyboardButton> getNavigationButtons(Page<ParticipantEntity> participants) {
         List<InlineKeyboardButton> navigation = new ArrayList<>();
         if (participants.hasPrevious()) {
-            InlineKeyboardButton button = SERVICE.getNavPreviousPageButton(
+            var button = SERVICE.getNavPreviousPageButton(
                     CommandSubscriptionsList.getCallBackCommand(participants.getNumber() - 1)
             );
             navigation.add(button);
         }
         if (participants.hasNext()) {
-            InlineKeyboardButton button = SERVICE.getNavNextPageButton(
+            var button = SERVICE.getNavNextPageButton(
                     CommandSubscriptionsList.getCallBackCommand(participants.getNumber() + 1)
             );
             navigation.add(button);

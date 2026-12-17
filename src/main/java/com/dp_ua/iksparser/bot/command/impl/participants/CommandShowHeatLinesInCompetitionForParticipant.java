@@ -32,9 +32,9 @@ public class CommandShowHeatLinesInCompetitionForParticipant extends BaseCommand
 
     @Override
     protected void perform(Message message) {
-        String chatId = message.getChatId();
-        Integer editMessageId = message.getEditMessageId();
-        String text = message.getMessageText();
+        var chatId = message.getChatId();
+        var editMessageId = message.getEditMessageId();
+        var text = message.getMessageText();
         long participantId = Long.parseLong(parseArgumentFromFullText(text, CommandArgumentName.PARTICIPANT_ID));
         long competitionId = Long.parseLong(parseArgumentFromFullText(text, CommandArgumentName.COMPETITION_ID));
 

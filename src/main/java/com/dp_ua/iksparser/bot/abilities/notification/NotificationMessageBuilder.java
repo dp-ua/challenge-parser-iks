@@ -200,7 +200,7 @@ public class NotificationMessageBuilder {
         }
 
         // Ищем число в строке
-        String[] parts = dayName.split("\\s+");
+        var parts = dayName.split("\\s+");
         for (String part : parts) {
             try {
                 return Integer.parseInt(part.trim());
@@ -238,7 +238,7 @@ public class NotificationMessageBuilder {
             return 0;
         }
 
-        String[] parts = time.split(":");
+        var parts = time.split(":");
         if (parts.length >= 2) {
             int hours = Integer.parseInt(parts[0].trim());
             int minutes = Integer.parseInt(parts[1].trim());

@@ -42,7 +42,7 @@ public class CommandCompetitions extends BaseCommand {
 
     @Override
     protected void perform(Message message) {
-        String chatId = message.getChatId();
+        var chatId = message.getChatId();
         int page = getPage(message);
         competitionFacade.showCompetitions(chatId, page, message.getEditMessageId());
     }

@@ -57,7 +57,7 @@ public class ParticipantEntity extends DomainElement {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (Objects.isNull(o) || getClass() != o.getClass()) return false;
-        ParticipantEntity that = (ParticipantEntity) o;
+        var that = (ParticipantEntity) o;
         return Objects.equals(surname, that.surname) && Objects.equals(name, that.name) && Objects.equals(team, that.team) && Objects.equals(region,
                 that.region) && Objects.equals(born, that.born) && Objects.equals(url, that.url);
     }

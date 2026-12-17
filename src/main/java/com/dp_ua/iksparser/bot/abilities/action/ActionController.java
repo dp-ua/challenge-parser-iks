@@ -27,7 +27,7 @@ public class ActionController {
     public void performAction(ActionType action, String userId, String text) {
         log.info("ActionController: action: {}, userId: {}, text: {}", action, userId, text);
         long participantId = getParticipantId(text);
-        ParticipantEntity participant = participantService.findById(participantId)
+        var participant = participantService.findById(participantId)
                 .orElseThrow(() -> new IllegalArgumentException("Participant not found by id: " + participantId));
         switch (action) { // todo make personal perfomers for actions, use Annotation, remove switch
             case SUB:
@@ -47,7 +47,7 @@ public class ActionController {
 
     public Optional<ActionType> getActionType(String text) {
         try {
-            String action = jsonReader.getVal(text, ACTION.getValue());
+            var action = jsonReader.getVal(text, ACTION.getValue());
             log.debug("ActionController: action: {}, text: {}", action, text);
             return Optional.of(ActionType.valueOf(action));
         } catch (JSONException e) {

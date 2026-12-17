@@ -17,7 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 public class PageableService {
 
     public <T> Page<T> getPage(List<T> content, int page, int size) {
-        Pageable pageRequest = createPageRequest(page, size);
+        var pageRequest = createPageRequest(page, size);
         return getPage(content, pageRequest);
     }
 
@@ -29,7 +29,7 @@ public class PageableService {
         }
 
         int end = Math.min(start + pageRequest.getPageSize(), content.size());
-        List<T> pageContent = content.subList(start, end);
+        var pageContent = content.subList(start, end);
         return new PageImpl<>(pageContent, pageRequest, content.size());
     }
 

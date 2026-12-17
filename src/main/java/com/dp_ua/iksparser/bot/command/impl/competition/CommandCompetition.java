@@ -31,7 +31,7 @@ public class CommandCompetition extends BaseCommand {
 
     @Override
     protected void perform(Message message) {
-        String chatId = message.getChatId();
+        var chatId = message.getChatId();
         long competitionId = Long.parseLong(parseArgumentFromFullText(message.getMessageText(), COMPETITION_ID));
         competitionFacade.showCompetition(chatId, competitionId, message.getEditMessageId());
     }

@@ -68,7 +68,7 @@ public class ReceivedMessage implements Message {
 
     @Override
     public String getUserName() {
-        User user = getUser();
+        var user = getUser();
         if (Objects.nonNull(user)) {
             return user.getFirstName() + " " + user.getLastName() + "[@" + user.getUserName() + "]";
         }
@@ -78,8 +78,8 @@ public class ReceivedMessage implements Message {
     @Override
     public boolean kickBot() {
         if (update.hasMyChatMember()) {
-            ChatMemberUpdated chatMember = update.getMyChatMember();
-            ChatMember newChatMember = chatMember.getNewChatMember();
+            var chatMember = update.getMyChatMember();
+            var newChatMember = chatMember.getNewChatMember();
             if ("kicked".equals(newChatMember.getStatus())) {
                 return true;
             }

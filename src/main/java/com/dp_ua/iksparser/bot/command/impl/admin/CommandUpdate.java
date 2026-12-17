@@ -25,7 +25,7 @@ public class CommandUpdate extends AdminAccessCommand {
 
     @Override
     protected void perform(Message message) {
-        String argument = getCommandArgumentString(message.getMessageText());
+        var argument = getCommandArgumentString(message.getMessageText());
         if (argument.isEmpty()) {
             log.warn("Empty argument for update command");
             return;

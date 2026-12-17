@@ -38,7 +38,7 @@ public interface ResponseContentGenerator {
     }
 
     default String getPageInfoNavigation(Page<?> page) {
-        String sb = "Cторінка " +
+        var sb = "Cторінка " +
                 BOLD +
                 (page.getNumber() + 1) +
                 BOLD +

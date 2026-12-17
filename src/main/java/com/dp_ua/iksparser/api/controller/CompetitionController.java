@@ -63,7 +63,7 @@ public class CompetitionController {
             @Schema(description = "Competition id")
             @PathVariable Long id) {
 
-        CompetitionEntity competition = competitionService.findById(id);
+        var competition = competitionService.findById(id);
         if (Objects.isNull(competition)) {
             return ResponseEntity.notFound().build();
         }

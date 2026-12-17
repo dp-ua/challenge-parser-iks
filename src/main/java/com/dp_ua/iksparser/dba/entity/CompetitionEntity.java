@@ -45,7 +45,7 @@ public class CompetitionEntity extends DomainElement {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (Objects.isNull(o) || getClass() != o.getClass()) return false;
-        CompetitionEntity that = (CompetitionEntity) o;
+        var that = (CompetitionEntity) o;
         return Objects.equals(getName(), that.getName()) && Objects.equals(getStatus(), that.getStatus()) && Objects.equals(getBeginDate(),
                 that.getBeginDate()) && Objects.equals(getEndDate(), that.getEndDate()) && Objects.equals(getCountry(),
                 that.getCountry()) && Objects.equals(getCity(), that.getCity()) && Objects.equals(getUrl(), that.getUrl());

@@ -44,7 +44,7 @@ public class EventController {
             @Schema(description = "Event id")
             @PathVariable Long id) {
 
-        EventEntity event = eventService.findById(id);
+        var event = eventService.findById(id);
         if (Objects.isNull(event)) {
             return ResponseEntity.notFound().build();
         }
@@ -59,7 +59,7 @@ public class EventController {
     public ResponseEntity<List<EventDto>> getEventsByIds(
             @RequestBody List<Long> ids) {
 
-        List<EventDto> events = ids.stream()
+        var events = ids.stream()
                 .map(eventService::findById)
                 .filter(Objects::nonNull)
                 .map(eventService::toDTO)

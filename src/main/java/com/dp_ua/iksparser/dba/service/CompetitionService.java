@@ -51,7 +51,7 @@ public class CompetitionService {
     }
 
     public List<CompetitionEntity> findAllOrderByBeginDateDesc() {
-        List<CompetitionEntity> all = repo.findAll();
+        var all = repo.findAll();
         all.sort((o1, o2) -> dateComparator.compare(o1.getBeginDate(), o2.getBeginDate()));
         Collections.reverse(all);
         return all;
@@ -76,9 +76,9 @@ public class CompetitionService {
     }
 
     public YearRange getMinAndMaxYear() {
-        List<String> beginDates = repo.findAllBeginDates();
+        var beginDates = repo.findAllBeginDates();
 
-        List<Integer> years = beginDates.stream()
+        var years = beginDates.stream()
                 .map(date -> {
                     try {
                         return LocalDate.parse(date, FORMATTER).getYear();
@@ -96,8 +96,8 @@ public class CompetitionService {
     }
 
     private final Comparator<String> dateComparator = (o1, o2) -> {
-        LocalDate date1 = getParsedDate(o1);
-        LocalDate date2 = getParsedDate(o2);
+        var date1 = getParsedDate(o1);
+        var date2 = getParsedDate(o2);
         return date1.compareTo(date2);
     };
 
@@ -113,7 +113,7 @@ public class CompetitionService {
      * @return The saved or updated competition entity
      */
     public CompetitionEntity saveOrUpdate(CompetitionEntity competition) {
-        Optional<CompetitionEntity> competitionFromDb = getCompetitionFromDb(competition);
+        var competitionFromDb = getCompetitionFromDb(competition);
         return competitionFromDb
                 .map(competitionEntity -> {
                     var oldUrl = competitionEntity.getUrl();
@@ -132,7 +132,7 @@ public class CompetitionService {
     }
 
     private Optional<CompetitionEntity> getCompetitionFromDb(CompetitionEntity competition) {
-        List<CompetitionEntity> competitions = repo.findByNameAndBeginDateAndEndDate(
+        var competitions = repo.findByNameAndBeginDateAndEndDate(
                 competition.getName(),
                 competition.getBeginDate(),
                 competition.getEndDate()
@@ -167,7 +167,7 @@ public class CompetitionService {
 
     @Transactional
     public Page<CompetitionDto> getCompetitions(String text, String status, int page, int size) {
-        List<CompetitionEntity> content = findAllOrderByBeginDateDesc();
+        var content = findAllOrderByBeginDateDesc();
         if (StringUtils.isNotEmpty(status)) {
             content = getCompetitionFilteredByStatus(status, content);
         }
@@ -178,7 +178,7 @@ public class CompetitionService {
     }
 
     private List<CompetitionEntity> getCompetitionFilteredByStatus(String status, List<CompetitionEntity> content) {
-        List<String> filter = getParts(status.toLowerCase());
+        var filter = getParts(status.toLowerCase());
 
         content = content.stream().filter(
                         competition ->
@@ -192,7 +192,7 @@ public class CompetitionService {
     }
 
     private List<CompetitionEntity> getCompetitionsFilteredByText(String text, List<CompetitionEntity> content) {
-        List<String> parts = getParts(text.toLowerCase());
+        var parts = getParts(text.toLowerCase());
         content = content.stream().filter(
                         competition ->
                                 parts.stream().allMatch(
@@ -209,7 +209,7 @@ public class CompetitionService {
     }
 
     private Page<CompetitionDto> getCompetitionDtos(List<CompetitionEntity> content, int page, int size) {
-        Page<CompetitionEntity> result = pageableService.getPage(content, page, size);
+        var result = pageableService.getPage(content, page, size);
         return result.map(this::toDTO);
     }
 
@@ -232,7 +232,7 @@ public class CompetitionService {
     }
 
     public CompetitionDto toDTO(CompetitionEntity competition) {
-        CompetitionDto dto = new CompetitionDto();
+        var dto = new CompetitionDto();
         dto.setId(competition.getId());
         dto.setDays(competition.getDays()
                 .stream()
@@ -250,13 +250,13 @@ public class CompetitionService {
     }
 
     public Page<CompetitionEntity> getPagedCompetitionsClosetToDate(LocalDateTime date, int pageSize) {
-        List<CompetitionEntity> content = findAllOrderByBeginDateDesc();
+        var content = findAllOrderByBeginDateDesc();
         int page = getPage(date, pageSize, content);
         return pageableService.getPage(content, page, pageSize);
     }
 
     public Page<CompetitionEntity> getPagedCompetitions(int page, int pageSize) {
-        List<CompetitionEntity> content = findAllOrderByBeginDateDesc();
+        var content = findAllOrderByBeginDateDesc();
         return pageableService.getPage(content, page, pageSize);
     }
 
@@ -268,8 +268,8 @@ public class CompetitionService {
 
         Map<Long, Integer> compareMap = new HashMap<>();
         for (int i = 0; i < content.size(); i++) {
-            CompetitionEntity competition = content.get(i);
-            LocalDateTime competitionDate = LocalDateTime.parse(
+            var competition = content.get(i);
+            var competitionDate = LocalDateTime.parse(
                     String.format("%s %s",
                             competition.getBeginDate(), date.format(DateTimeFormatter.ofPattern("HH:mm:ss"))),
                     DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));

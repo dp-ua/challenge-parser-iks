@@ -23,7 +23,7 @@ public class Downloader {
         log.debug("getDocument: " + url);
         if (url.isEmpty()) throw new ParsingException("Url is empty", EMPTY_URL);
         try {
-            String decodedUrl = URLDecoder.decode(url, StandardCharsets.UTF_8);
+            var decodedUrl = URLDecoder.decode(url, StandardCharsets.UTF_8);
             return Jsoup.connect(decodedUrl).get();
         } catch (HttpStatusException e) {
             throw new PageNotAvailableException(e.getStatusCode(), e.getUrl(), e);

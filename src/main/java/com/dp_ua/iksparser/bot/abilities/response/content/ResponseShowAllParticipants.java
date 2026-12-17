@@ -37,12 +37,12 @@ public class ResponseShowAllParticipants implements ResponseContentGenerator {
     // todo add STAR to list. Information about subscription to the athlete
     @Override
     public String messageText(Object... args) {
-        Page<ParticipantEntity> participants = (Page<ParticipantEntity>) getArgumentObject(0, args).orElseThrow();
+        var participants = (Page<ParticipantEntity>) getArgumentObject(0, args).orElseThrow();
         validate(participants, "Participants not found");
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
 
-        String participantsInfo = participantView.getParticipantsInfoList(participants);
-        String searchString = getArgument(1, args).orElse(Strings.EMPTY);
+        var participantsInfo = participantView.getParticipantsInfoList(participants);
+        var searchString = getArgument(1, args).orElse(Strings.EMPTY);
 
         sb
                 .append(Icon.FIND)
@@ -70,13 +70,13 @@ public class ResponseShowAllParticipants implements ResponseContentGenerator {
 
     @Override
     public InlineKeyboardMarkup keyboard(Object... args) {
-        Page<ParticipantEntity> participants = (Page<ParticipantEntity>) getArgumentObject(0, args).orElseThrow();
+        var participants = (Page<ParticipantEntity>) getArgumentObject(0, args).orElseThrow();
         validate(participants, "Participants not found");
 
-        Optional<String> searchString = getArgument(1, args);
+        var searchString = getArgument(1, args);
 
-        InlineKeyboardMarkup keyboard = participantView.getParticipantsKeyboard(participants);
-        List<InlineKeyboardButton> navigation = getNavigationButtons(participants, searchString.orElse(Strings.EMPTY));
+        var keyboard = participantView.getParticipantsKeyboard(participants);
+        var navigation = getNavigationButtons(participants, searchString.orElse(Strings.EMPTY));
         keyboard.getKeyboard().add(0, navigation);
 
         return keyboard;
@@ -85,13 +85,13 @@ public class ResponseShowAllParticipants implements ResponseContentGenerator {
     private List<InlineKeyboardButton> getNavigationButtons(Page<ParticipantEntity> participants, String search) {
         List<InlineKeyboardButton> navigation = new ArrayList<>();
         if (participants.hasPrevious()) {
-            InlineKeyboardButton button = SERVICE.getNavPreviousPageButton(
+            var button = SERVICE.getNavPreviousPageButton(
                     CommandShowFindAllParticipants.getCallbackCommand(participants.getNumber() - 1, search)
             );
             navigation.add(button);
         }
         if (participants.hasNext()) {
-            InlineKeyboardButton button = SERVICE.getNavNextPageButton(
+            var button = SERVICE.getNavNextPageButton(
                     CommandShowFindAllParticipants.getCallbackCommand(participants.getNumber() + 1, search)
             );
             navigation.add(button);

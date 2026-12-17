@@ -31,16 +31,16 @@ public class GetMessagePerformer implements ApplicationListener<GetMessageEvent>
 
     @Override
     public void onApplicationEvent(GetMessageEvent event) {
-        Message message = event.getMessage();
+        var message = event.getMessage();
         log.debug("GetMessageEvent: {}", message);
         try {
-            List<CommandInterface> commands = commandDetector.getParsedCommands(message.getMessageText());
+            var commands = commandDetector.getParsedCommands(message.getMessageText());
             log.info("commands: {}", commands.stream().map(o -> o.getClass().getSimpleName()).toList());
             if (commands.isEmpty()) {
-                String state = stateService.getState(message.getChatId());
+                var state = stateService.getState(message.getChatId());
                 if (Objects.nonNull(state)) {
                     log.info("Found state for chatId: {}, State: {}", message.getChatId(), state);
-                    GetMessageEvent selfMessageEvent = getGetMessageEvent(state, message);
+                    var selfMessageEvent = getGetMessageEvent(state, message);
                     onApplicationEvent(selfMessageEvent);
                 }
             } else {
@@ -59,9 +59,9 @@ public class GetMessagePerformer implements ApplicationListener<GetMessageEvent>
     }
 
     private GetMessageEvent getGetMessageEvent(String state, Message message) {
-        String text = SERVICE.cleanMarkdown(message.getMessageText());
-        String textCommand = StateService.formatArgs(state, text);
-        SelfMessage selfMessage = new SelfMessage();
+        var text = SERVICE.cleanMarkdown(message.getMessageText());
+        var textCommand = StateService.formatArgs(state, text);
+        var selfMessage = new SelfMessage();
         selfMessage.setChatId(message.getChatId());
         selfMessage.setMessageText(textCommand);
         return new GetMessageEvent(message.getChatId(), selfMessage);

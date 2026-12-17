@@ -60,7 +60,7 @@ public class DataUpdateService {
      */
     @Transactional
     public void update(long competitionId) {
-        CompetitionEntity competition = competitionService.findById(competitionId);
+        var competition = competitionService.findById(competitionId);
         if (Objects.isNull(competition)) {
             log.error("Competition with id {} not found", competitionId);
             return;
@@ -84,7 +84,7 @@ public class DataUpdateService {
             // an empty page before the start is normal, so it must not delay the poll when the schedule appears
             registerUpdateFailure(competitionId, !isAwaitingSchedule(competition));
         } catch (Exception e) {
-            Throwable root = ExceptionUtils.getRootCause(e);
+            var root = ExceptionUtils.getRootCause(e);
             log.error("[{}] Error updating competition: {}: {}; root cause: {}", competitionId,
                     e.getClass().getSimpleName(), e.getMessage(), Objects.isNull(root) ? "-" : root.toString(), e);
             registerUpdateFailure(competitionId);
@@ -114,7 +114,7 @@ public class DataUpdateService {
             backoff.registerFailure(competitionId);
         }
         try {
-            CompetitionEntity competition = competitionService.findById(competitionId);
+            var competition = competitionService.findById(competitionId);
             if (Objects.nonNull(competition)) {
                 competition.registerUpdateFailure(LocalDate.now());
                 competitionService.save(competition);
@@ -126,11 +126,11 @@ public class DataUpdateService {
 
     private void updateCompetition(CompetitionEntity competition) throws ParsingException {
         log.debug("[{}] Updating competition", competition.getId());
-        Document document = downloader.getDocument(competition.getUrl());
+        var document = downloader.getDocument(competition.getUrl());
 
         operateDaysAndAddItToCompetition(competition, document);
-        List<EventEntity> newEvents = operateAndGetNewEventsForDays(competition, document);
-        Map<ParticipantEntity, List<HeatLineEntity>> participations = operateEventsToParseHeats(newEvents);
+        var newEvents = operateAndGetNewEventsForDays(competition, document);
+        var participations = operateEventsToParseHeats(newEvents);
         competitionService.save(competition);
         if (participations.isEmpty()) {
             log.debug("[{}]No new participants", competition.getId());
@@ -145,8 +145,8 @@ public class DataUpdateService {
     }
 
     private boolean isNeedToInformSubscribers(CompetitionEntity competition) {
-        LocalDate date = competitionService.getParsedDate(competition.getEndDate());
-        String status = competition.getStatus();
+        var date = competitionService.getParsedDate(competition.getEndDate());
+        var status = competition.getStatus();
         return isDateForUpdate(date) || isStatusForUpdate(status);
     }
 
@@ -158,7 +158,7 @@ public class DataUpdateService {
 
     private boolean isDateForUpdate(LocalDate date) {
         // if date is more than 2 days ago - no need to inform
-        LocalDate now = LocalDate.now();
+        var now = LocalDate.now();
         return date.isEqual(now) ||                                    // today
                 date.isEqual(now.minusDays(1)) || // yesterday
                 date.isEqual(now.minusDays(2)); // day before yesterday
@@ -170,8 +170,8 @@ public class DataUpdateService {
             if (!event.hasStartListUrl()) {
                 log.debug("Event {} has no start list url", event.getEventName());
             } else {
-                Document eventDocument = downloader.getDocument(event.getStartListUrl());
-                List<HeatEntity> heats = eventParser.getHeats(eventDocument);
+                var eventDocument = downloader.getDocument(event.getStartListUrl());
+                var heats = eventParser.getHeats(eventDocument);
                 heats.forEach(heat -> {
                     heatService.save(heat);
                     heat.setEvent(event);
@@ -185,7 +185,7 @@ public class DataUpdateService {
 
     private void extractParticipants(HeatEntity heat, Map<ParticipantEntity, List<HeatLineEntity>> participations) {
         heat.getHeatLines().forEach(heatLine -> {
-            ParticipantEntity participant = heatLine.getParticipant();
+            var participant = heatLine.getParticipant();
             if (participations.containsKey(participant)) {
                 participations.get(participant).add(heatLine);
             } else {
@@ -200,8 +200,8 @@ public class DataUpdateService {
         List<EventEntity> newEventResults = new ArrayList<>();
 
         competition.getDays().forEach(day -> {
-            List<EventEntity> updatedEvents = getUpdatedEvents(competition, document, day);
-            List<EventEntity> oldEvents = day.getEvents();
+            var updatedEvents = getUpdatedEvents(competition, document, day);
+            var oldEvents = day.getEvents();
 
             if (oldEvents.isEmpty()) {
                 newEventResults.addAll(handleNewEvents(day, updatedEvents));
@@ -275,8 +275,8 @@ public class DataUpdateService {
     }
 
     private void operateDaysAndAddItToCompetition(CompetitionEntity competition, Document document) throws ParsingException {
-        List<DayEntity> updatedDays = competitionParser.getUnsavedUnfilledDays(document);
-        List<DayEntity> oldDays = competition.getDays();
+        var updatedDays = competitionParser.getUnsavedUnfilledDays(document);
+        var oldDays = competition.getDays();
         if (oldDays.isEmpty()) {
             updatedDays.forEach(day -> saveDayAndSetRelationToCompetition(competition, day));
         } else {

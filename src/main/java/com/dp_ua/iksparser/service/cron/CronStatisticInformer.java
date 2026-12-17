@@ -25,9 +25,9 @@ public class CronStatisticInformer {
 
     @Scheduled(cron = "0 0 7 * * *")  // every day at 7:00
     public void inform() {
-        LocalDate now = LocalDate.now().minusDays(1);
-        Map<String, Long> msgCountByChatId = getStatMessagesSorted(now);
-        String msg = msgCountByChatId.entrySet().stream()
+        var now = LocalDate.now().minusDays(1);
+        var msgCountByChatId = getStatMessagesSorted(now);
+        var msg = msgCountByChatId.entrySet().stream()
                 .map(e -> e.getKey() + ": " + e.getValue())
                 .collect(Collectors.joining("\n"));
         if (!msg.isEmpty()) {

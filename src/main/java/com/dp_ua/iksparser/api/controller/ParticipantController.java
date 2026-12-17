@@ -56,7 +56,7 @@ public class ParticipantController {
             @Schema(description = "Text for surname and name search(case-insensitive)", example = "Віктор Павлік")
             @RequestParam(required = false) String text) {
 
-        List<String> safeNameParts = convertTextToList(text);
+        var safeNameParts = convertTextToList(text);
 
         return participantService.findAllBySurnameAndNameParts(safeNameParts, page, size)
                 .map(participantService::toDTO);
@@ -74,7 +74,7 @@ public class ParticipantController {
             @Schema(description = "Participant ID")
             @PathVariable Long id) {
 
-        Optional<ParticipantEntity> participant = participantService.findById(id);
+        var participant = participantService.findById(id);
         return participant
                 .map(participantService::toDTO)
                 .map(ResponseEntity::ok)
@@ -88,7 +88,7 @@ public class ParticipantController {
     public ResponseEntity<List<ParticipantDto>> getParticipantsByIds(
             @RequestBody List<Long> ids) {
 
-        List<ParticipantDto> participants = ids.stream()
+        var participants = ids.stream()
                 .map(participantService::findById)
                 .filter(Optional::isPresent)
                 .map(p -> participantService.toDTO(p.get()))
@@ -105,9 +105,9 @@ public class ParticipantController {
             @Schema(description = "Participant ID")
             @PathVariable Long id) {
 
-        Optional<ParticipantEntity> participant = participantService.findById(id);
+        var participant = participantService.findById(id);
         if (participant.isPresent()) {
-            List<CompetitionDto> competitions = competitionFacade.getCompetitionsForParticipant(participant.get());
+            var competitions = competitionFacade.getCompetitionsForParticipant(participant.get());
             return competitions.isEmpty() ?
                     ResponseEntity.noContent().build()
                     :

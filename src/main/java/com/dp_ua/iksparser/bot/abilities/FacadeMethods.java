@@ -28,7 +28,7 @@ public class FacadeMethods {
 
     protected void sendTypingAction(String chatId) {
         log.debug("sendTyping for chat: {}", chatId);
-        SendChatAction chatAction = SERVICE.getChatAction(chatId);
+        var chatAction = SERVICE.getChatAction(chatId);
         publisher.publishEvent(new SendMessageEvent(this, chatAction, CHAT_ACTION));
     }
 

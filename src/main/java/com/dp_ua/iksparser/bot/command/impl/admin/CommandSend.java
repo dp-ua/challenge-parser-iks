@@ -24,13 +24,13 @@ public class CommandSend extends AdminAccessCommand {
 
     @Override
     protected void perform(Message message) {
-        String textWithChatId = getCommandArgumentString(message.getMessageText());
-        String chatId = parseChatIdFromArgument(textWithChatId);
+        var textWithChatId = getCommandArgumentString(message.getMessageText());
+        var chatId = parseChatIdFromArgument(textWithChatId);
         if (Objects.isNull(chatId)) {
             log.warn("Empty chatId for send command");
             return;
         }
-        String text = getTextWithoutChatId(textWithChatId, chatId);
+        var text = getTextWithoutChatId(textWithChatId, chatId);
         if (!text.isEmpty()) {
             bot.sendMessageToUser(chatId, text);
         }
@@ -42,7 +42,7 @@ public class CommandSend extends AdminAccessCommand {
 
     private String parseChatIdFromArgument(String text) {
         log.debug("parse chatId from argument: {}", text);
-        String[] s = text.split(" ");
+        var s = text.split(" ");
         if (s.length > 1) {
             return s[0];
         }

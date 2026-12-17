@@ -29,7 +29,7 @@ public class CoachEntity extends DomainElement {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (Objects.isNull(o) || getClass() != o.getClass()) return false;
-        CoachEntity coach = (CoachEntity) o;
+        var coach = (CoachEntity) o;
         return Objects.equals(name, coach.name);
     }
 

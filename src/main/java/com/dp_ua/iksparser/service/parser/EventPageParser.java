@@ -43,26 +43,26 @@ public class EventPageParser {
     @Transactional
     public List<HeatEntity> getHeats(Document document) {
         List<HeatEntity> heats = new ArrayList<>();
-        AtomicInteger count = new AtomicInteger();
+        var count = new AtomicInteger();
 
-        Elements heatTables = document.select("div.table-responsive table.table");
+        var heatTables = document.select("div.table-responsive table.table");
         heatTables.forEach(heatTable -> {
-            String heatName = "Забіг " + count.getAndIncrement();
-            HeatEntity heat = new HeatEntity();
+            var heatName = "Забіг " + count.getAndIncrement();
+            var heat = new HeatEntity();
             heat.setName(heatName);
             heatService.save(heat);
 
-            Elements rows = heatTable.select("tr");
+            var rows = heatTable.select("tr");
             rows.stream().map(row -> row.select("td")).filter(cells -> cells.size() == 11).forEach(cells -> {
 
-                HeatLineEntity heatLine = getHeatLineFromRow(cells);
+                var heatLine = getHeatLineFromRow(cells);
                 setRelationsBetweenHeatAndHeatLine(heat, heatLine);
 
-                ParticipantEntity participant = getParticipantFromRow(cells);
+                var participant = getParticipantFromRow(cells);
 
                 saveRelationBetweenHeatLineAndParticipant(heatLine, participant);
 
-                List<String> coaches = getCoachesFromRow(cells);
+                var coaches = getCoachesFromRow(cells);
                 coaches.forEach(coachName -> {
                     var coach = coachService.findByName(coachName);
                     if (Objects.isNull(coach)) {
@@ -97,12 +97,12 @@ public class EventPageParser {
     }
 
     private ParticipantEntity getParticipantFromRow(Elements cells) {
-        String surname = normalizeText(parseSurname(cells));
-        String name = normalizeText(parseName(cells));
-        String team = cells.get(9).text();
-        String region = cells.get(8).text();
-        String born = cells.get(7).text();
-        String url = cells.get(4).select("a").attr("href");
+        var surname = normalizeText(parseSurname(cells));
+        var name = normalizeText(parseName(cells));
+        var team = cells.get(9).text();
+        var region = cells.get(8).text();
+        var born = cells.get(7).text();
+        var url = cells.get(4).select("a").attr("href");
 
         var participant = participantService.findParticipant(surname, name, born);
         if (Objects.isNull(participant)) {
@@ -131,7 +131,7 @@ public class EventPageParser {
     }
 
     private String normalizeText(String text) {
-        String result = serviceParser.cleanTextFromEmoji(text);
+        var result = serviceParser.cleanTextFromEmoji(text);
         if (!StringUtils.equals(result, text)) {
             log.info("Text normalized: [{}] -> [{}]", text, result);
         }
@@ -144,7 +144,7 @@ public class EventPageParser {
     }
 
     private HeatLineEntity getHeatLineFromRow(Elements cells) {
-        HeatLineEntity heatLine = new HeatLineEntity();
+        var heatLine = new HeatLineEntity();
         heatLine.setLane(cells.get(0).text());
         heatLine.setBib(cells.get(1).text());
         heatLineService.save(heatLine);

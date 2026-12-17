@@ -38,7 +38,7 @@ public class ParticipantSpecifications {
             parts.stream()
                     .filter(StringUtils::isNotBlank)
                     .forEach(part -> {
-                        String pattern = "%" + part.toLowerCase() + "%";
+                        var pattern = "%" + part.toLowerCase() + "%";
                         predicates.add(cb.like(lowerFullName, pattern, ESCAPE_CHAR));
                     });
 

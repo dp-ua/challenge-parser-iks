@@ -31,7 +31,7 @@ public class TextCommandDetectorImpl implements TextCommandDetectorService {
     public List<CommandInterface> getParsedCommands(String text) throws NotForMeException {
         log.debug("Try to parse command: {}", text);
         if (isCanBeCommand(text)) {
-            List<CommandInterface> simpleCommands = getParsedSimpleCommands(text);
+            var simpleCommands = getParsedSimpleCommands(text);
             if (Objects.nonNull(simpleCommands)) return simpleCommands;
             // parse full string commands TODO
             // parse part of string commands TODO
@@ -45,12 +45,12 @@ public class TextCommandDetectorImpl implements TextCommandDetectorService {
 
     private List<CommandInterface> getParsedSimpleCommands(String text) throws NotForMeException {
         if (text.startsWith(CLASSIC_COMMAND_FIRST_SYMBOL)) {
-            String[] splitText = text.split("\\s+");
+            var splitText = text.split("\\s+");
             boolean commandForBot = isCommandForBot(splitText[0]);
             if (!commandForBot) {
                 throw new NotForMeException("Command not for me");
             }
-            String txtForParse = cutCommand(splitText[0]);
+            var txtForParse = cutCommand(splitText[0]);
 
             return commandProvider.getCommands().stream()
                     .filter(command -> command.allSimpleCommands().contains(txtForParse))
@@ -65,7 +65,7 @@ public class TextCommandDetectorImpl implements TextCommandDetectorService {
     }
 
     private boolean isCommandForBot(String s) {
-        String text = s.substring(1);
+        var text = s.substring(1);
 
         if (text.endsWith(AT + getBotName())) {
             return true;

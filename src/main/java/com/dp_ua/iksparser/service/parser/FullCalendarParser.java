@@ -32,7 +32,7 @@ public class FullCalendarParser implements MainParserService {
     @Override
     public List<CompetitionEntity> parseCompetitions(int year) throws ParsingException {
         log.debug("Start parsing competitions for year: {}", year);
-        Document document = downloadDocument(year);
+        var document = downloadDocument(year);
         List<CompetitionEntity> result = new ArrayList<>();
         if (Objects.nonNull(document)) {
             result = getParsedCompetitions(document);
@@ -41,7 +41,7 @@ public class FullCalendarParser implements MainParserService {
     }
 
     private List<CompetitionEntity> getParsedCompetitions(Document document) {
-        Elements allRows = document
+        var allRows = document
                 .select("table")
                 .get(0)
                 .select("tbody tr");
@@ -53,8 +53,8 @@ public class FullCalendarParser implements MainParserService {
     }
 
     private static CompetitionEntity getCompetitionEntity(Element row) {
-        Elements cells = row.getElementsByTag("td");
-        CompetitionEntity competition = new CompetitionEntity();
+        var cells = row.getElementsByTag("td");
+        var competition = new CompetitionEntity();
         competition.setStatus(cells.get(0).text());
         competition.setBeginDate(cells.get(1).text());
         competition.setEndDate(cells.get(2).text());
@@ -66,10 +66,10 @@ public class FullCalendarParser implements MainParserService {
     }
 
     private Elements getFilteredCells(Elements rows) {
-        Elements result = new Elements();
+        var result = new Elements();
         boolean ignore = true;
         for (Element row : rows) {
-            Elements tds = row.getElementsByTag("td");
+            var tds = row.getElementsByTag("td");
             if (ignore) {
                 if ("Легка атлетика".contains(tds.get(0).text())) {
                     ignore = false;
@@ -85,7 +85,7 @@ public class FullCalendarParser implements MainParserService {
     }
 
     private Document downloadDocument(int year) throws ParsingException {
-        String url = getURL(year);
+        var url = getURL(year);
         log.debug("Start parsing competitions from url: {}", url);
         return downloader.getDocument(url);
     }

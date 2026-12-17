@@ -25,9 +25,9 @@ public class StatisticPerformer implements ApplicationListener<GetMessageEvent> 
 
     @Override
     public void onApplicationEvent(GetMessageEvent event) {
-        Message message = event.getMessage();
-        String chatId = message.getChatId();
-        String name = message.getUserName();
+        var message = event.getMessage();
+        var chatId = message.getChatId();
+        var name = message.getUserName();
         if (SELF_USER_NAME.equals(name)) {
             return;
         }
@@ -40,7 +40,7 @@ public class StatisticPerformer implements ApplicationListener<GetMessageEvent> 
         if (count == 0) {
             sendMessageToAdmin(chatId, name);
         }
-        String text = message.getMessageText();
+        var text = message.getMessageText();
         service.save(chatId, name, text);
     }
 

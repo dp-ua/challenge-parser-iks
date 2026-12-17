@@ -29,7 +29,7 @@ public class CommandSearchByCoach extends BaseCommand {
 
     @Override
     protected void perform(Message message) {
-        String chatId = message.getChatId();
+        var chatId = message.getChatId();
         long commandArgument = getCommandArgument(message.getMessageText());
         competitionFacade.startSearchByCoach(chatId, commandArgument, message.getEditMessageId());
     }

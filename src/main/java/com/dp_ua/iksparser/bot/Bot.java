@@ -25,11 +25,11 @@ public class Bot extends TelegramLongPollingBot {
 
     @Override
     public void onUpdateReceived(Update update) {
-        ReceivedMessage message = new ReceivedMessage(update);
+        var message = new ReceivedMessage(update);
         log.info("IN chat={} user={} text={}", message.getChatId(), message.getUserName(),
                 abbreviate(message.getMessageText()));
         log.debug("Update: {}", update.toString().replace("\n", " "));
-        GetMessageEvent messageEvent = new GetMessageEvent(this, message);
+        var messageEvent = new GetMessageEvent(this, message);
         publisher.publishEvent(messageEvent);
     }
 
@@ -37,7 +37,7 @@ public class Bot extends TelegramLongPollingBot {
         if (Objects.isNull(text)) {
             return null;
         }
-        String s = text.replace("\n", " ");
+        var s = text.replace("\n", " ");
         return s.length() > 80 ? s.substring(0, 80) + "..." : s;
     }
 

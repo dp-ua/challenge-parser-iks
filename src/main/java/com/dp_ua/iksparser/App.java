@@ -36,17 +36,17 @@ public class App implements ApplicationListener<ContextRefreshedEvent>, Ordered 
     }
 
     public void editBotMenu() {
-        List<BotCommand> commands = commandProvider.menuCommands();
+        var commands = commandProvider.menuCommands();
         log.info("Edit bot menu: " + commands);
-        SetMyCommands setCommandsMessage = SetMyCommands.builder()
+        var setCommandsMessage = SetMyCommands.builder()
                 .commands(commands)
                 .build();
-        SendMessageEvent event = new SendMessageEvent(this, setCommandsMessage, SendMessageEvent.MsgType.SET_MY_COMMANDS);
+        var event = new SendMessageEvent(this, setCommandsMessage, SendMessageEvent.MsgType.SET_MY_COMMANDS);
         publisher.publishEvent(event);
     }
 
     public void connectBot() {
-        BotSession botSession = botController.botConnect();
+        var botSession = botController.botConnect();
         stateService.saveBotSession(botSession);
         log.debug("BotSession: " + botSession);
     }

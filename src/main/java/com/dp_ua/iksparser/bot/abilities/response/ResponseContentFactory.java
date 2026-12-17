@@ -25,7 +25,7 @@ public class ResponseContentFactory {
             throw new IllegalArgumentException("ResponseContentFactory: No ResponseContent class found for type: %s".formatted(type));
         }
 
-        ResponseContentGenerator contentGenerator = context.getBean(responseContentClass);
+        var contentGenerator = context.getBean(responseContentClass);
         log.debug("ResponseContentFactory: type: {}, responseContent: {}", type, contentGenerator);
         return contentGenerator;
     }

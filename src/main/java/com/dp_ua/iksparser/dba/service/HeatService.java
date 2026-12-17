@@ -32,7 +32,7 @@ public class HeatService {
     }
 
     public HeatDto toDto(HeatEntity heat) {
-        HeatDto dto = new HeatDto();
+        var dto = new HeatDto();
         dto.setId(heat.getId());
         dto.setName(heat.getName());
         dto.setHeatLines(heat.getHeatLines()

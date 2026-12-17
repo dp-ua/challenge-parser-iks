@@ -28,7 +28,7 @@ public class BotController implements ControllerService {
 
     public BotSession botConnect() {
         try {
-            BotSession botSession = telegramBotsApi.registerBot(bot);
+            var botSession = telegramBotsApi.registerBot(bot);
             log.info("TelegramAPI started. Look for messages");
             sendMessageToAdmin("TelegramAPI started. Look for messages");
             return botSession;
@@ -46,8 +46,8 @@ public class BotController implements ControllerService {
     }
 
     public void sendMessageToAdmin(String text) {
-        SendMessage message = SERVICE.getSendMessage(botProperties.getAdminId(), text);
-        SendMessageEvent event = new SendMessageEvent(this, message, SendMessageEvent.MsgType.SEND_MESSAGE);
+        var message = SERVICE.getSendMessage(botProperties.getAdminId(), text);
+        var event = new SendMessageEvent(this, message, SendMessageEvent.MsgType.SEND_MESSAGE);
         publisher.publishEvent(event);
     }
 
@@ -57,8 +57,8 @@ public class BotController implements ControllerService {
 
     public void sendMessageToUser(String chatId, String text) {
         log.info("Send message to chatId: {} with text: {}", chatId, text);
-        SendMessage message = SERVICE.getSendMessage(chatId, text);
-        SendMessageEvent event = new SendMessageEvent(this, message, SendMessageEvent.MsgType.SEND_MESSAGE);
+        var message = SERVICE.getSendMessage(chatId, text);
+        var event = new SendMessageEvent(this, message, SendMessageEvent.MsgType.SEND_MESSAGE);
         publisher.publishEvent(event);
     }
 

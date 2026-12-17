@@ -44,7 +44,7 @@ public class DayController {
             @Schema(description = "Day id")
             @PathVariable Long id) {
 
-        DayEntity day = dayService.findById(id);
+        var day = dayService.findById(id);
         if (Objects.isNull(day)) {
             return ResponseEntity.notFound().build();
         }
@@ -59,8 +59,8 @@ public class DayController {
     public ResponseEntity<List<DayDto>> getDaysByIds(
             @RequestBody List<Long> ids) {
 
-        List<DayEntity> days = ids.stream().map(dayService::findById).toList();
-        List<DayDto> dayDtos = dayService.convertToDtoList(days);
+        var days = ids.stream().map(dayService::findById).toList();
+        var dayDtos = dayService.convertToDtoList(days);
         return ResponseEntity.ok(dayDtos);
     }
 

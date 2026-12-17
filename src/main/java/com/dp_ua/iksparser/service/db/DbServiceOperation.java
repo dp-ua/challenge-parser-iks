@@ -36,9 +36,9 @@ public class DbServiceOperation {
 
     @Transactional
     public void operateCompetitionsDuplicates() {
-        List<CompetitionEntity> competitions = competitionService.findAllOrderByBeginDateDesc();
+        var competitions = competitionService.findAllOrderByBeginDateDesc();
         bot.sendMessageToAdmin("1.[competitions] Found " + competitions.size() + " competitions");
-        List<CompetitionEntity> needToDelete = getDuplicatesOfCompetition(competitions);
+        var needToDelete = getDuplicatesOfCompetition(competitions);
         bot.sendMessageToAdmin("2.[competitions] Found " + needToDelete.size() + " competitions to delete");
         deleteDuplicatesCompetitions(needToDelete);
         bot.sendMessageToAdmin("3.[competitions] All duplicates processed");
@@ -55,9 +55,9 @@ public class DbServiceOperation {
     private List<CompetitionEntity> getDuplicatesOfCompetition(List<CompetitionEntity> competitions) {
         List<CompetitionEntity> needToDelete = new ArrayList<>();
         while (competitions.size() > 1) {
-            CompetitionEntity competition = competitions.get(0);
+            var competition = competitions.get(0);
             log.info("Check competition: " + competition);
-            List<CompetitionEntity> duplicates = competitions.stream()
+            var duplicates = competitions.stream()
                     .filter(c -> c.getName().equals(competition.getName())
                             && c.getBeginDate().equals(competition.getBeginDate())
                             && c.getEndDate().equals(competition.getEndDate()))
@@ -83,7 +83,7 @@ public class DbServiceOperation {
 
     @Transactional
     public void operateParticipantsDuplicates() {
-        List<ParticipantEntity> duplicates = participantService.findDuplicates();
+        var duplicates = participantService.findDuplicates();
         log.info("1.[participants] Found " + duplicates.size() + " duplicates");
         bot.sendMessageToAdmin("1.[participants] Found " + duplicates.size() + " duplicates");
         operateParticipantsDuplicates(duplicates);
@@ -100,9 +100,9 @@ public class DbServiceOperation {
                 log.error("Stop duplicates processing");
                 break;
             }
-            ParticipantEntity participant = duplicates.get(0);
+            var participant = duplicates.get(0);
             // create not immutable list
-            List<ParticipantEntity> onePerson = duplicates.stream()
+            var onePerson = duplicates.stream()
                     .filter(p -> p.getName().equals(participant.getName())
                             && p.getSurname().equals(participant.getSurname())
                             && p.getBorn().equals(participant.getBorn()))
@@ -124,7 +124,7 @@ public class DbServiceOperation {
                     });
 
             // collect all subscribers chats
-            Set<String> chats = onePerson.stream()
+            var chats = onePerson.stream()
                     .map(subscribeService::findAllByParticipant)
                     .flatMap(List::stream)
                     .map(SubscriberEntity::getChatId)
@@ -132,7 +132,7 @@ public class DbServiceOperation {
 
 
             // get url from one person
-            Optional<String> url = onePerson.stream()
+            var url = onePerson.stream()
                     .map(ParticipantEntity::getUrl)
                     .filter(Objects::nonNull) // get any url
                     .findFirst();

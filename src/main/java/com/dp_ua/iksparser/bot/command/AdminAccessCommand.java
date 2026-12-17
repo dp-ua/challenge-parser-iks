@@ -18,7 +18,7 @@ public abstract class AdminAccessCommand extends BaseCommand {
 
     @Override
     public void execute(Message message) {
-        String chatId = message.getChatId();
+        var chatId = message.getChatId();
         if (!isAdmin(chatId)) {
             log.info("Access denied for chatId: {}", chatId);
             sendCallbackForMessage(message, Icon.DENIED + " Access denied " + Icon.DENIED);

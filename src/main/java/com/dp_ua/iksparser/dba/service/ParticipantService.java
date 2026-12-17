@@ -46,7 +46,7 @@ public class ParticipantService {
             String name,
             String born
     ) {
-        List<ParticipantEntity> participants = repo.findAllBySurnameAndNameAndBorn(
+        var participants = repo.findAllBySurnameAndNameAndBorn(
                 surname,
                 name,
                 born
@@ -84,7 +84,7 @@ public class ParticipantService {
 
 
     private List<String> getMaskedLowerCaseParts(List<String> parts) {
-        List<String> result = List.copyOf(parts.stream()
+        var result = List.copyOf(parts.stream()
                 .map(part -> part.split(" "))
                 .flatMap(Arrays::stream)
                 .filter(part -> !part.isBlank())
@@ -119,7 +119,7 @@ public class ParticipantService {
     }
 
     public ParticipantDto toDTO(ParticipantEntity participant) {
-        ParticipantDto dto = new ParticipantDto();
+        var dto = new ParticipantDto();
         dto.setId(participant.getId());
         dto.setSurname(participant.getSurname());
         dto.setName(participant.getName());

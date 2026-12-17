@@ -39,7 +39,7 @@ public class SubscriberService {
             log.debug("chatId: {} already subscribed to participant: {}", chatId, participant.getId());
             return;
         }
-        SubscriberEntity subscriber = new SubscriberEntity();
+        var subscriber = new SubscriberEntity();
         subscriber.setChatId(chatId);
         subscriber.setParticipant(participant);
         repo.save(subscriber);
@@ -73,9 +73,9 @@ public class SubscriberService {
     }
 
     public Page<ParticipantEntity> getSubscriptions(String chatId, int page, int pageSize) {
-        Pageable pageRequest = pageableService.createPageRequest(page, pageSize);
+        var pageRequest = pageableService.createPageRequest(page, pageSize);
 
-        List<ParticipantEntity> participants = repo.findParticipantsByChatId(chatId)
+        var participants = repo.findParticipantsByChatId(chatId)
                 .stream()
                 .sorted(Comparator
                         .comparing(ParticipantEntity::getSurname, Collator.getInstance(new Locale("uk", "UA")))

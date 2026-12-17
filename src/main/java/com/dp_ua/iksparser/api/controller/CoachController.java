@@ -45,7 +45,7 @@ public class CoachController {
             @Schema(description = "Coach id")
             @PathVariable Long id) {
 
-        CoachDto coach = coachService.getCoachDto(id);
+        var coach = coachService.getCoachDto(id);
         if (Objects.isNull(coach)) {
             return ResponseEntity.notFound().build();
         }

@@ -45,7 +45,7 @@ public class HeatController {
             @Schema(description = "Heat id")
             @PathVariable Long id) {
 
-        Optional<HeatEntity> heat = heatService.findById(id);
+        var heat = heatService.findById(id);
         return heat.map(heatEntity ->
                         ResponseEntity.ok(heatService.toDto(heatEntity)))
                 .orElseGet(() ->
@@ -63,7 +63,7 @@ public class HeatController {
             return ResponseEntity.badRequest().build();
         }
 
-        List<HeatDto> heats = ids.stream()
+        var heats = ids.stream()
                 .map(heatService::findById)
                 .filter(Optional::isPresent)
                 .map(Optional::get)

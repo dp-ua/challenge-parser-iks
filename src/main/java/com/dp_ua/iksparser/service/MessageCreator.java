@@ -38,7 +38,7 @@ public enum MessageCreator {
 
     public List<InlineKeyboardButton> getBackButton(String callbackData) {
         List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var button = SERVICE.getKeyboardButton(
                 BACK + " Назад", callbackData
         );
         row.add(button);
@@ -54,10 +54,10 @@ public enum MessageCreator {
     }
 
     public InlineKeyboardMarkup getHideMessageKeyboard(String text) {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
+        var keyboard = new InlineKeyboardMarkup();
         List<List<InlineKeyboardButton>> rows = new ArrayList<>();
         List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = getKeyboardButton(
+        var button = getKeyboardButton(
                 text + ENOUGH,
                 "/" + CommandDeleteMessage.command
         );
@@ -69,7 +69,7 @@ public enum MessageCreator {
 
     public List<InlineKeyboardButton> getMainButton() {
         List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var button = SERVICE.getKeyboardButton(
                 MENU + " Меню", "/" + CommandMenu.command
         );
         row.add(button);
@@ -78,23 +78,23 @@ public enum MessageCreator {
 
 
     public SendChatAction getChatAction(String chatId) {
-        SendChatAction sendChatAction = new SendChatAction();
+        var sendChatAction = new SendChatAction();
         sendChatAction.setChatId(chatId);
         sendChatAction.setAction(ActionType.TYPING);
         return sendChatAction;
     }
 
     public DeleteMessage getDeleteMessage(String chatId, Integer messageId) {
-        DeleteMessage deleteMessage = new DeleteMessage();
+        var deleteMessage = new DeleteMessage();
         deleteMessage.setChatId(chatId);
         deleteMessage.setMessageId(messageId);
         return deleteMessage;
     }
 
     public EditMessageText getEditMessageText(String chatId, Integer messageId, String text, InlineKeyboardMarkup keyboard, boolean enableMarkdown) {
-        EditMessageText.EditMessageTextBuilder builder = EditMessageText.builder();
-        String cleanText = maskApostrof(text);
-        EditMessageText message = builder
+        var builder = EditMessageText.builder();
+        var cleanText = maskApostrof(text);
+        var message = builder
                 .chatId(chatId)
                 .messageId(messageId)
                 .text(cleanText)
@@ -107,10 +107,10 @@ public enum MessageCreator {
 
     public SendMessageEvent getSendMessageEvent(String chatId, String text, InlineKeyboardMarkup keyboard, Integer editMessageId) {
         if (Objects.nonNull(editMessageId)) {
-            EditMessageText editMessageText = getEditMessageText(chatId, editMessageId, text, keyboard, true);
+            var editMessageText = getEditMessageText(chatId, editMessageId, text, keyboard, true);
             return new SendMessageEvent(this, editMessageText, EDIT_MESSAGE);
         } else {
-            SendMessage sendMessage = getSendMessage(chatId, text, keyboard, true);
+            var sendMessage = getSendMessage(chatId, text, keyboard, true);
             return new SendMessageEvent(this, sendMessage, SEND_MESSAGE);
         }
     }
@@ -120,9 +120,9 @@ public enum MessageCreator {
     }
 
     public SendMessage getSendMessage(String chatId, String text, ReplyKeyboard replyMarkup, boolean enableMarkdown) {
-        SendMessage.SendMessageBuilder builder = SendMessage.builder();
-        String cleanText = maskApostrof(text);
-        SendMessage message = builder
+        var builder = SendMessage.builder();
+        var cleanText = maskApostrof(text);
+        var message = builder
                 .chatId(chatId)
                 .text(cleanText)
                 .replyMarkup(replyMarkup)
@@ -145,14 +145,14 @@ public enum MessageCreator {
     }
 
     public InlineKeyboardButton getKeyboardButton(String text, String callbackData) {
-        final InlineKeyboardButton button = new InlineKeyboardButton();
+        final var button = new InlineKeyboardButton();
         button.setText(text);
         button.setCallbackData(callbackData);
         return button;
     }
 
     public InlineKeyboardButton getURLButton(String text, String url) {
-        final InlineKeyboardButton button = new InlineKeyboardButton();
+        final var button = new InlineKeyboardButton();
         button.setText(text);
         button.setUrl(url);
         return button;
@@ -162,7 +162,7 @@ public enum MessageCreator {
     public SendMessageEvent getAnswerCallbackQuery(String callBackQueryId, String message) {
         if (Objects.isNull(message) || Objects.isNull(callBackQueryId)) return null;
         if (!message.isEmpty()) {
-            AnswerCallbackQuery answerCallbackQuery = new AnswerCallbackQuery();
+            var answerCallbackQuery = new AnswerCallbackQuery();
             answerCallbackQuery.setCallbackQueryId(callBackQueryId);
             answerCallbackQuery.setText(message);
             return

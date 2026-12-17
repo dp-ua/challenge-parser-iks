@@ -29,7 +29,7 @@ public class CoachService {
     }
 
     public CoachEntity findByName(String name) {
-        List<CoachEntity> coaches = repo.findAllByName(name);
+        var coaches = repo.findAllByName(name);
         if (coaches.isEmpty()) {
             return null;
         }
@@ -66,7 +66,7 @@ public class CoachService {
         if (Objects.isNull(coach)) {
             return null;
         }
-        CoachDto coachDto = new CoachDto();
+        var coachDto = new CoachDto();
         coachDto.setId(coach.getId());
         coachDto.setName(coach.getName());
         return coachDto;
@@ -74,7 +74,7 @@ public class CoachService {
 
     public Page<CoachDto> getByNamePartialMatch(String name, int page, int size) {
         // Spring Data escapes % and _ of a "containing" parameter itself
-        String namePart = Objects.requireNonNullElse(name, "");
+        var namePart = Objects.requireNonNullElse(name, "");
         return searchByNamePartialMatch(namePart, PageRequest.of(page, size)).map(this::toDto);
     }
 

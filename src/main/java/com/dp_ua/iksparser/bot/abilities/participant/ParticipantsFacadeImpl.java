@@ -58,12 +58,12 @@ public class ParticipantsFacadeImpl extends FacadeMethods implements Participant
     public void showParticipants(String chatId, long commandArgument, Integer editMessageId) {
         log.info("SHOW PARTICIPANTS chatId: {}, commandArgument: {}", chatId, commandArgument);
 
-        ResponseContentGenerator contentGenerator = contentFactory.getContentForResponse(PARTICIPANTS_VIEW_MAIN);
+        var contentGenerator = contentFactory.getContentForResponse(PARTICIPANTS_VIEW_MAIN);
         validate(contentGenerator, "ResponseContent for PARTICIPANTS_VIEW_MAIN not found");
-        ResponseContainer content = contentGenerator.getContainer();
+        var content = contentGenerator.getContainer();
 
         setStateShowFindAll(chatId);
-        SendMessageEvent event = SERVICE.getSendMessageEvent(chatId, editMessageId, content);
+        var event = SERVICE.getSendMessageEvent(chatId, editMessageId, content);
         publisher.publishEvent(event);
     }
 
@@ -71,24 +71,24 @@ public class ParticipantsFacadeImpl extends FacadeMethods implements Participant
     public void showFindAllParticipants(String chatId, String jsonArguments, Integer editMessageId) {
         log.info("SHOW FIND ALL PARTICIPANTS chatId: {}, commandArgument: {}", chatId, jsonArguments);
 
-        ResponseContentGenerator content = contentFactory.getContentForResponse(SHOW_ALL_PARTICIPANTS);
+        var content = contentFactory.getContentForResponse(SHOW_ALL_PARTICIPANTS);
         validate(content, "ResponseContent for SHOW_ALL_PARTICIPANTS not found");
 
-        String pageString = jSonReader.getVal(jsonArguments, PAGE.getValue());
+        var pageString = jSonReader.getVal(jsonArguments, PAGE.getValue());
         validate(pageString, "Page not found");
         int page = normalizeArgument(Integer.parseInt(pageString));
 
-        String search = jSonReader.getVal(jsonArguments, SEARCH.getValue());
+        var search = jSonReader.getVal(jsonArguments, SEARCH.getValue());
         validate(search, "Search not found");
 
-        Page<ParticipantEntity> participants = participantService.findAllBySurnameAndNameParts(List.of(search), page, viewProperties.getParticipants().getPageSize());
-        ResponseContainer container = content.getContainer(participants, search);
+        var participants = participantService.findAllBySurnameAndNameParts(List.of(search), page, viewProperties.getParticipants().getPageSize());
+        var container = content.getContainer(participants, search);
 
-        List<InlineKeyboardButton> backButton = SERVICE.getBackButton(CommandParticipants.getCallbackCommand());
+        var backButton = SERVICE.getBackButton(CommandParticipants.getCallbackCommand());
         container.getKeyboard().getKeyboard().add(backButton);
 
         setStateShowFindAll(chatId);
-        SendMessageEvent event = SERVICE.getSendMessageEvent(chatId, editMessageId, container);
+        var event = SERVICE.getSendMessageEvent(chatId, editMessageId, container);
 
         publisher.publishEvent(event);
     }
@@ -102,14 +102,14 @@ public class ParticipantsFacadeImpl extends FacadeMethods implements Participant
 
         participantService.findById(id).ifPresent(participant -> {
             boolean subscribed = subscribeFacade.isSubscribed(chatId, participant);
-            Page<CompetitionEntity> competitions = competitionService.findCompetitionsByParticipant(participant, page, viewProperties.getCompetitions().getDetailed().getPageSize());
+            var competitions = competitionService.findCompetitionsByParticipant(participant, page, viewProperties.getCompetitions().getDetailed().getPageSize());
 
-            ResponseContentGenerator content = contentFactory.getContentForResponse(PARTICIPANT_DETAILS);
+            var content = contentFactory.getContentForResponse(PARTICIPANT_DETAILS);
             validate(content, "ResponseContent for PARTICIPANTS_VIEW_MAIN not found");
-            ResponseContainer container = content.getContainer(participant, competitions, subscribed);
+            var container = content.getContainer(participant, competitions, subscribed);
 
             setStateShowFindAll(chatId);
-            SendMessageEvent event = SERVICE.getSendMessageEvent(chatId, editMessageId, container);
+            var event = SERVICE.getSendMessageEvent(chatId, editMessageId, container);
             publisher.publishEvent(event);
         });
     }

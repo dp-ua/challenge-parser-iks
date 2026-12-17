@@ -18,16 +18,16 @@ public class RequestLoggingAspect {
 
     @Around("@annotation(logRequestDetails)")
     public Object logRequest(ProceedingJoinPoint joinPoint, LogRequestDetails logRequestDetails) throws Throwable {
-        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        var request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
 
-        StringBuilder logMessage = new StringBuilder();
+        var logMessage = new StringBuilder();
         logMessage.append("URI: ").append(request.getRequestURI());
         logMessage.append(", Request from IP: ").append(request.getRemoteAddr());
         logMessage.append(", User-Agent: ").append(request.getHeader("User-Agent"));
 
-        String[] parametersToLog = logRequestDetails.parameters();
+        var parametersToLog = logRequestDetails.parameters();
         for (String param : parametersToLog) {
-            String paramValue = request.getParameter(param);
+            var paramValue = request.getParameter(param);
             if (Objects.nonNull(paramValue)) {
                 logMessage.append(", ").append(param).append(": ").append(paramValue);
             }

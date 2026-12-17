@@ -61,19 +61,19 @@ public class SubscribeFacadeImpl implements SubscribeFacade {
 
     @Override
     public void showSubscriptions(String chatId, long commandArgument, Integer editMessageId) {
-        List<SubscriberEntity> subscriptions = getSubscriptions(chatId);
-        SendMessageEvent sendMessageEvent = prepareSendSubscribersEvent(chatId, subscriptions, editMessageId);
+        var subscriptions = getSubscriptions(chatId);
+        var sendMessageEvent = prepareSendSubscribersEvent(chatId, subscriptions, editMessageId);
         publisher.publishEvent(sendMessageEvent);
     }
 
     @Override
     public void showSubscriptionsList(String chatId, int page, Integer editMessageId) {
-        Page<ParticipantEntity> subscriptions = getSubscriptions(chatId, page);
+        var subscriptions = getSubscriptions(chatId, page);
 
-        ResponseContentGenerator generator = responseContentFactory.getContentForResponse(SUBSCRIPTIONS_LIST);
-        ResponseContainer content = generator.getContainer(subscriptions);
+        var generator = responseContentFactory.getContentForResponse(SUBSCRIPTIONS_LIST);
+        var content = generator.getContainer(subscriptions);
 
-        SendMessageEvent sendMessageEvent = SERVICE.getSendMessageEvent(chatId, editMessageId, content);
+        var sendMessageEvent = SERVICE.getSendMessageEvent(chatId, editMessageId, content);
         publisher.publishEvent(sendMessageEvent);
     }
 
@@ -92,8 +92,8 @@ public class SubscribeFacadeImpl implements SubscribeFacade {
     }
 
     private SendMessageEvent prepareSendSubscribersEvent(String chatId, List<SubscriberEntity> subscribers, Integer editMessageId) {
-        String text = view.subscriptions(subscribers);
-        InlineKeyboardMarkup keyboard = view.getSubscriptionsKeyboard();
+        var text = view.subscriptions(subscribers);
+        var keyboard = view.getSubscriptionsKeyboard();
         return SERVICE.getSendMessageEvent(chatId, text, keyboard, editMessageId);
     }
 

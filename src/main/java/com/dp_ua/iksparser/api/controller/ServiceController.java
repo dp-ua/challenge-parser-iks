@@ -54,7 +54,7 @@ public class ServiceController {
     public ResponseEntity<String> removeEvent(
             @Parameter(description = "ID of the event to be deleted") @PathVariable long eventId) {
         log.info("Trying to delete event: {}", eventId);
-        EventEntity event = eventService.findById(eventId);
+        var event = eventService.findById(eventId);
         if (Objects.isNull(event)) {
             return ResponseEntity.notFound().build();
         }
@@ -82,7 +82,7 @@ public class ServiceController {
     @GetMapping("/competition/update/{id}")
     @LogRequestDetails(parameters = {"id"})
     public ResponseEntity<String> updateCompetitionById(@PathVariable Long id) {
-        CompetitionEntity competition = competitionService.findById(id);
+        var competition = competitionService.findById(id);
         if (Objects.isNull(competition)) {
             return ResponseEntity.notFound().build();
         }
@@ -118,7 +118,7 @@ public class ServiceController {
                 request.getRemoteAddr(),
                 request.getHeader("User-Agent"));
 
-        CompetitionEntity competition = competitionService.findById(id);
+        var competition = competitionService.findById(id);
         if (Objects.isNull(competition)) {
             return ResponseEntity.notFound().build();
         }

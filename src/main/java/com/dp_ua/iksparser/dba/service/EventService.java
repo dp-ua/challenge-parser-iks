@@ -32,7 +32,7 @@ public class EventService {
     }
 
     public EventDto toDTO(EventEntity eventEntity) {
-        EventDto eventDto = new EventDto();
+        var eventDto = new EventDto();
         eventDto.setId(eventEntity.getId());
         eventDto.setTime(eventEntity.getTime());
         eventDto.setEventName(eventEntity.getEventName());

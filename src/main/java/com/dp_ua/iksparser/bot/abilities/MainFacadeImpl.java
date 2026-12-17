@@ -35,23 +35,23 @@ public class MainFacadeImpl implements MainFacade {
     public void menu(String chatId, String argument, Integer editMessageId) {
         log.info("Show menu for chatId: {}, argument:{}", chatId, argument);
 
-        String competitionsInfo = competitionFacade.getInfoAboutCompetitions();
-        String participantsInfo = participantFacade.getInfoAboutParticipants();
-        String subscribeInfo = subscribeFacade.getInfoAboutSubscribes(chatId);
+        var competitionsInfo = competitionFacade.getInfoAboutCompetitions();
+        var participantsInfo = participantFacade.getInfoAboutParticipants();
+        var subscribeInfo = subscribeFacade.getInfoAboutSubscribes(chatId);
 
-        ResponseContentGenerator generator = responseContentFactory.getContentForResponse(MENU);
-        ResponseContainer content = generator.getContainer(competitionsInfo, participantsInfo, subscribeInfo);
+        var generator = responseContentFactory.getContentForResponse(MENU);
+        var content = generator.getContainer(competitionsInfo, participantsInfo, subscribeInfo);
 
-        SendMessageEvent sendMessageEvent = SERVICE.getSendMessageEvent(chatId, editMessageId, content);
+        var sendMessageEvent = SERVICE.getSendMessageEvent(chatId, editMessageId, content);
         publisher.publishEvent(sendMessageEvent);
     }
 
     @Override
     public void start(String chatId) {
-        ResponseContentGenerator generator = responseContentFactory.getContentForResponse(START);
-        ResponseContainer content = generator.getContainer();
+        var generator = responseContentFactory.getContentForResponse(START);
+        var content = generator.getContainer();
 
-        SendMessageEvent sendMessageEvent = SERVICE.getSendMessageEvent(chatId, null, content);
+        var sendMessageEvent = SERVICE.getSendMessageEvent(chatId, null, content);
         publisher.publishEvent(sendMessageEvent);
     }
 
