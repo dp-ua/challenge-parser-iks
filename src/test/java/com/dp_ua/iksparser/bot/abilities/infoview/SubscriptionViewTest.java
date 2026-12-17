@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.bot.abilities.infoview;
 
+import com.dp_ua.iksparser.bot.command.impl.subscribe.CommandSubscriptionsList;
 import com.dp_ua.iksparser.dba.entity.EventEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,8 @@ import static com.dp_ua.iksparser.testdata.EventTestUtils.eventWithStartListAndR
 import static com.dp_ua.iksparser.testdata.HeatTestUtils.heat;
 import static com.dp_ua.iksparser.testdata.HeatTestUtils.heatLine;
 import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
+import static com.dp_ua.iksparser.testdata.SubscriberTestUtils.subscriber;
+import static com.dp_ua.iksparser.service.MessageCreator.END_LINE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
@@ -73,5 +76,54 @@ class SubscriptionViewTest {
         var text = view.info(participant(), List.of(enrolledLine()), competition());
 
         assertThat(text).contains(NEW_ENROLL_TITLE).doesNotContain(HAS_RESULT_TITLE);
+    }
+
+    @Test
+    void headerShowsParticipantAndCompetitionInfo() {
+        when(participantView.info(participant())).thenReturn("PARTICIPANT");
+        when(competitionView.info(competition())).thenReturn("COMPETITION");
+
+        var text = view.info(participant(), List.of(), competition());
+
+        assertThat(text).contains("Ви підписані на учасника").contains("PARTICIPANT")
+                .contains("Приймає участь у змаганнях: COMPETITION");
+    }
+
+    @Test
+    void subscribeAndUnsubscribeButtonsKeepTheCallback() {
+        var subscribe = view.buttonSubscribe("/sub");
+        var unsubscribe = view.buttonUnsubscribe("/unsub");
+
+        assertThat(subscribe.getCallbackData()).isEqualTo("/sub");
+        assertThat(subscribe.getText()).endsWith("Підписатись");
+        assertThat(unsubscribe.getCallbackData()).isEqualTo("/unsub");
+        assertThat(unsubscribe.getText()).endsWith("Відписатись");
+    }
+
+    @Test
+    void oneSubscriptionIsCountedInSingular() {
+        assertThat(view.subscriptionsDetails(1)).contains("*1*").contains("_атлета_");
+    }
+
+    @Test
+    void severalSubscriptionsAreCountedInPlural() {
+        assertThat(view.subscriptionsDetails(3)).contains("*3*").contains("_атлетів_");
+    }
+
+    @Test
+    void subscriptionsTextExplainsAndCountsSubscriptions() {
+        var subscriptions = List.of(subscriber("1", participant()), subscriber("1", participant("Petro", "Ivanenko")));
+
+        var text = view.subscriptions(subscriptions);
+
+        assertThat(text).isEqualTo(view.whatIsSubscriptions() + END_LINE + view.subscriptionsDetails(2));
+    }
+
+    @Test
+    void keyboardOpensTheFirstPageOfSubscriptions() {
+        var keyboard = view.getSubscriptionsKeyboard().getKeyboard();
+
+        assertThat(keyboard).hasSize(1);
+        assertThat(keyboard.get(0).get(0).getCallbackData()).isEqualTo(CommandSubscriptionsList.getCallBackCommand(0));
     }
 }
