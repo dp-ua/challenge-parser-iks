@@ -14,7 +14,7 @@
 
 | Шаг | Что | Статус | Размер | Следующее действие |
 |-----|-----|--------|--------|--------------------|
-| [9](#step-9) | Тестовое покрытие и приведение кода и тестов к правилам | 9.1-9.5 готово | L | 9.6 перевод старых тестов под правила (`EventPageParserTest`, `SubscriptionViewTest` и др.) |
+| [9](#step-9) | Тестовое покрытие и приведение кода и тестов к правилам | 9.1-9.5 готово, 9.6 начат | L | 9.6 остаток: сеттеры и `new Entity()` в тестах (список в шаге) |
 | [3](#step-3) | Баги из ReadMe: состояние поиска, детектор команд, битые дни | - | M | 3.1 воспроизвести баг со страницами |
 | [7](#step-7) | Текст ответа для незаполненного события | - | S | 7.1 найти, где сейчас строится ответ |
 | [10](#step-10) | Меню списка соревнований: фильтры, навигация, скрытие незаполненных | - | M | 10.1 изучить текущую логику (лучше после 9.5) |
@@ -78,8 +78,12 @@
   - [ ] 9.4a.4 расписание рассылки зашито в `NotificationProcessor` (`0 0/30 10-23 * * *`), а настройка
     `notification.processor.cron-pattern` в yaml нигде не читается: либо подключить её, либо удалить
     (от неё зависит пауза между повторами отправки).
-- [ ] 9.6 Перевести старые тесты под правила (список выше; фабрики Event/Heat/HeatLine/Coach созданы, `EventPageParserTest`, `SubscriptionViewTest` не тронуты): фабрики, `var`, сравнение целиком, AssertJ для null.
-  Делать вместе с 9.1-9.5, когда класс трогается, остаток добить отдельным коммитом `[refactor]`.
+- [~] 9.6 Перевести старые тесты под правила: `ComplexDBATest`, `EventPageParserTest`, `SubscriptionViewTest` готово. Остаток (замер grep):
+  `new ...Entity()` и цепочки сеттеров в `NotificationMessageBuilderTest`, `CompetitionServiceUrlChangeTest`,
+  `NotificationProcessorFacadeFlowTest`, `NotificationQueueRepositoryTest`, `ParticipantServiceTest`, `EventServiceTest`,
+  `ParticipantsFacadeImplTest`, `HeatLineServiceTest`, `CoachService*Test`, `SubscriberRepoTest`, `HeatLineRepoTest`,
+  `CompetitionRepoNotFilledEventsTest`; `NotificationTestUtils` перенести в `testdata`. Фабрики Event/Heat/HeatLine/Coach есть.
+  Делать вместе с правкой класса, остаток добить отдельным коммитом `[refactor]`.
 - [ ] 9.7 Рефакторинг `src/main` под правила: `== null` на утилиты, `var`, магические строки/числа в
   `CompetitionFacadeImpl`, `*View`; `ParsingException extends Throwable` (из-за этого `catch (Exception)` не ловит его и
   везде `throws Throwable`) заменить на проверяемое `Exception`; `@Transactional` на приватном `updateCompetition` не
