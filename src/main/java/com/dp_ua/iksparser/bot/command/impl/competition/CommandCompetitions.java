@@ -14,7 +14,7 @@ import static com.dp_ua.iksparser.bot.command.CommandArgumentName.PAGE;
 @Component
 @ToString
 public class CommandCompetitions extends BaseCommand {
-    private static final String command = "competitions";
+    public static final String command = "competitions";
     private static final String description = Icon.COMPETITION + " Список змагань";
     private final boolean isInTextCommand = false;
     @Autowired
