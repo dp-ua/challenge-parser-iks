@@ -77,16 +77,16 @@ public class DataUpdateService {
             log.warn("[{}] Competition page is not available: HTTP {}, url: {} (consecutive failures: {})",
                     competitionId, e.getStatusCode(), e.getUrl(), backoff.failures(competitionId) + 1);
             registerUpdateFailure(competitionId);
-        } catch (Exception e) {
-            Throwable root = ExceptionUtils.getRootCause(e);
-            log.error("[{}] Error updating competition: {}: {}; root cause: {}", competitionId,
-                    e.getClass().getSimpleName(), e.getMessage(), root == null ? "-" : root.toString(), e);
-            registerUpdateFailure(competitionId);
         } catch (ParsingException e) {
             log.warn("[{}] Error parsing competition, reason: {}, url: {}",
                     competitionId, e.getMessage(), competition.getUrl());
             // an empty page before the start is normal, so it must not delay the poll when the schedule appears
             registerUpdateFailure(competitionId, !isAwaitingSchedule(competition));
+        } catch (Exception e) {
+            Throwable root = ExceptionUtils.getRootCause(e);
+            log.error("[{}] Error updating competition: {}: {}; root cause: {}", competitionId,
+                    e.getClass().getSimpleName(), e.getMessage(), root == null ? "-" : root.toString(), e);
+            registerUpdateFailure(competitionId);
         } finally {
             log.debug("[{}]Finished updating competition", competitionId);
         }
