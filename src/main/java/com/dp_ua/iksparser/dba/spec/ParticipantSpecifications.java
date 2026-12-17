@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.util.CollectionUtils;
 
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 
@@ -21,7 +22,7 @@ public class ParticipantSpecifications {
 
     public static Specification<ParticipantEntity> hasNameAndSurnameParts(List<String> parts) {
         return (root, query, cb) -> {
-            if (parts == null || parts.isEmpty()) {
+            if (CollectionUtils.isEmpty(parts)) {
                 return cb.conjunction();
             }
 

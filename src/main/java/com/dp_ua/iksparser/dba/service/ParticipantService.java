@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -61,7 +62,7 @@ public class ParticipantService {
 
     public Page<ParticipantEntity> findAllBySurnameAndNameParts(List<String> parts, int page, int size) {
         var pageable = PageRequest.of(page, size);
-        List<String> maskedLowerCaseParts = parts != null ? getMaskedLowerCaseParts(parts) : Collections.emptyList();
+        List<String> maskedLowerCaseParts = Objects.nonNull(parts) ? getMaskedLowerCaseParts(parts) : Collections.emptyList();
 
         if (maskedLowerCaseParts.isEmpty()) {
             return repo.findAll(pageable);

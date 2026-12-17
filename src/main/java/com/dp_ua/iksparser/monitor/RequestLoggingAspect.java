@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.monitor;
 
+import java.util.Objects;
+
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -26,7 +28,7 @@ public class RequestLoggingAspect {
         String[] parametersToLog = logRequestDetails.parameters();
         for (String param : parametersToLog) {
             String paramValue = request.getParameter(param);
-            if (paramValue != null) {
+            if (Objects.nonNull(paramValue)) {
                 logMessage.append(", ").append(param).append(": ").append(paramValue);
             }
         }

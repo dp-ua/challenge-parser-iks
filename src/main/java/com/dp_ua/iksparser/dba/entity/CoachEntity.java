@@ -28,7 +28,7 @@ public class CoachEntity extends DomainElement {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (Objects.isNull(o) || getClass() != o.getClass()) return false;
         CoachEntity coach = (CoachEntity) o;
         return Objects.equals(name, coach.name);
     }

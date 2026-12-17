@@ -44,7 +44,7 @@ public class CompetitionEntity extends DomainElement {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (Objects.isNull(o) || getClass() != o.getClass()) return false;
         CompetitionEntity that = (CompetitionEntity) o;
         return Objects.equals(getName(), that.getName()) && Objects.equals(getStatus(), that.getStatus()) && Objects.equals(getBeginDate(),
                 that.getBeginDate()) && Objects.equals(getEndDate(), that.getEndDate()) && Objects.equals(getCountry(),
@@ -77,7 +77,7 @@ public class CompetitionEntity extends DomainElement {
     }
 
     public int getFailedUpdateDays() {
-        return failedUpdateDays == null ? 0 : failedUpdateDays;
+        return Objects.isNull(failedUpdateDays) ? 0 : failedUpdateDays;
     }
 
     public void registerUpdateFailure(LocalDate today) {
@@ -101,7 +101,7 @@ public class CompetitionEntity extends DomainElement {
     }
 
     public boolean isURLEmpty() {
-        return getUrl() == null || getUrl().isEmpty();
+        return StringUtils.isEmpty(getUrl());
     }
 
     public boolean isCanBeUpdated() {

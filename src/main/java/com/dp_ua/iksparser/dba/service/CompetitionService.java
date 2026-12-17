@@ -15,12 +15,14 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
@@ -117,8 +119,7 @@ public class CompetitionService {
                     var oldUrl = competitionEntity.getUrl();
                     var newUrl = competition.getUrl();
 
-                    var urlChanged = (oldUrl == null && newUrl != null) ||
-                            (oldUrl != null && !oldUrl.equals(newUrl));
+                    var urlChanged = !Objects.equals(oldUrl, newUrl);
 
                     if (urlChanged) {
                         clearCompetitionDays(competitionEntity);
@@ -167,10 +168,10 @@ public class CompetitionService {
     @Transactional
     public Page<CompetitionDto> getCompetitions(String text, String status, int page, int size) {
         List<CompetitionEntity> content = findAllOrderByBeginDateDesc();
-        if (status != null && !status.isEmpty()) {
+        if (StringUtils.isNotEmpty(status)) {
             content = getCompetitionFilteredByStatus(status, content);
         }
-        if (text != null) {
+        if (Objects.nonNull(text)) {
             content = getCompetitionsFilteredByText(text, content);
         }
         return getCompetitionDtos(content, page, size);
@@ -219,7 +220,7 @@ public class CompetitionService {
      * @param competition The competition entity whose days should be cleared
      */
     private void clearCompetitionDays(CompetitionEntity competition) {
-        if (competition.getDays() != null && !competition.getDays().isEmpty()) {
+        if (!CollectionUtils.isEmpty(competition.getDays())) {
             var daysToRemove = new ArrayList<>(competition.getDays());
 
             for (DayEntity day : daysToRemove) {

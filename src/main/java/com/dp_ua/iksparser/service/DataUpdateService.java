@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -60,7 +61,7 @@ public class DataUpdateService {
     @Transactional
     public void update(long competitionId) {
         CompetitionEntity competition = competitionService.findById(competitionId);
-        if (competition == null) {
+        if (Objects.isNull(competition)) {
             log.error("Competition with id {} not found", competitionId);
             return;
         }
@@ -85,7 +86,7 @@ public class DataUpdateService {
         } catch (Exception e) {
             Throwable root = ExceptionUtils.getRootCause(e);
             log.error("[{}] Error updating competition: {}: {}; root cause: {}", competitionId,
-                    e.getClass().getSimpleName(), e.getMessage(), root == null ? "-" : root.toString(), e);
+                    e.getClass().getSimpleName(), e.getMessage(), Objects.isNull(root) ? "-" : root.toString(), e);
             registerUpdateFailure(competitionId);
         } finally {
             log.debug("[{}]Finished updating competition", competitionId);
@@ -114,7 +115,7 @@ public class DataUpdateService {
         }
         try {
             CompetitionEntity competition = competitionService.findById(competitionId);
-            if (competition != null) {
+            if (Objects.nonNull(competition)) {
                 competition.registerUpdateFailure(LocalDate.now());
                 competitionService.save(competition);
             }

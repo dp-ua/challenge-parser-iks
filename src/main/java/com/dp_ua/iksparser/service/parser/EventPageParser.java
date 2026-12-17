@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
@@ -63,8 +64,8 @@ public class EventPageParser {
 
                 List<String> coaches = getCoachesFromRow(cells);
                 coaches.forEach(coachName -> {
-                    CoachEntity coach = coachService.findByName(coachName);
-                    if (coach == null) {
+                    var coach = coachService.findByName(coachName);
+                    if (Objects.isNull(coach)) {
                         coach = createNewCoach(coachName);
                     }
                     saveRelationsBetweenCoachAndHeatLine(heatLine, coach);
@@ -103,8 +104,8 @@ public class EventPageParser {
         String born = cells.get(7).text();
         String url = cells.get(4).select("a").attr("href");
 
-        ParticipantEntity participant = participantService.findParticipant(surname, name, born);
-        if (participant == null) {
+        var participant = participantService.findParticipant(surname, name, born);
+        if (Objects.isNull(participant)) {
             participant = createNewParticipant(url, surname, name, born, region, team);
         }
         updateParticipantUrl(participant, url);
@@ -164,8 +165,7 @@ public class EventPageParser {
     }
 
     private void updateParticipantUrl(ParticipantEntity participant, String url) {
-        if ((participant.getUrl() == null || participant.getUrl().isEmpty())
-                && url != null && !url.isEmpty()) {
+        if (StringUtils.isEmpty(participant.getUrl()) && StringUtils.isNotEmpty(url)) {
             log.debug("Participant {} has no url. Set url: {}", participant, url);
             participant.setUrl(url);
             participantService.save(participant);

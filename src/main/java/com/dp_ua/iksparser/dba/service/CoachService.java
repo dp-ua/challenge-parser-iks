@@ -63,7 +63,7 @@ public class CoachService {
     }
 
     public CoachDto toDto(CoachEntity coach) {
-        if (coach == null) {
+        if (Objects.isNull(coach)) {
             return null;
         }
         CoachDto coachDto = new CoachDto();

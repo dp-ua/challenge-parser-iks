@@ -17,6 +17,7 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static com.dp_ua.iksparser.bot.Icon.*;
@@ -105,7 +106,7 @@ public enum MessageCreator {
     }
 
     public SendMessageEvent getSendMessageEvent(String chatId, String text, InlineKeyboardMarkup keyboard, Integer editMessageId) {
-        if (editMessageId != null) {
+        if (Objects.nonNull(editMessageId)) {
             EditMessageText editMessageText = getEditMessageText(chatId, editMessageId, text, keyboard, true);
             return new SendMessageEvent(this, editMessageText, EDIT_MESSAGE);
         } else {
@@ -159,8 +160,7 @@ public enum MessageCreator {
 
 
     public SendMessageEvent getAnswerCallbackQuery(String callBackQueryId, String message) {
-        if (message == null) return null;
-        if (callBackQueryId == null) return null;
+        if (Objects.isNull(message) || Objects.isNull(callBackQueryId)) return null;
         if (!message.isEmpty()) {
             AnswerCallbackQuery answerCallbackQuery = new AnswerCallbackQuery();
             answerCallbackQuery.setCallbackQueryId(callBackQueryId);

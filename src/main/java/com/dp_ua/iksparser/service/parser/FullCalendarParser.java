@@ -2,6 +2,7 @@ package com.dp_ua.iksparser.service.parser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.jsoup.nodes.Document;
@@ -33,7 +34,7 @@ public class FullCalendarParser implements MainParserService {
         log.debug("Start parsing competitions for year: {}", year);
         Document document = downloadDocument(year);
         List<CompetitionEntity> result = new ArrayList<>();
-        if (document != null) {
+        if (Objects.nonNull(document)) {
             result = getParsedCompetitions(document);
         }
         return result;
