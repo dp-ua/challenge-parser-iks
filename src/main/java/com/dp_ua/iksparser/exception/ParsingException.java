@@ -1,8 +1,8 @@
-package com.dp_ua.iksparser.exeption;
+package com.dp_ua.iksparser.exception;
 
 import lombok.Getter;
 
-public class ParsingException extends Throwable {
+public class ParsingException extends Exception {
     @Getter
     private final ExceptionType type;
 

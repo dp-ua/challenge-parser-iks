@@ -4,6 +4,7 @@ import static com.dp_ua.iksparser.api.v1.Variables.API_V1_URI;
 import static com.dp_ua.iksparser.api.v1.Variables.DAY_URI;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,8 +44,8 @@ public class DayController {
             @Schema(description = "Day id")
             @PathVariable Long id) {
 
-        DayEntity day = dayService.findById(id);
-        if (day == null) {
+        var day = dayService.findById(id);
+        if (Objects.isNull(day)) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(dayService.toDTO(day));
@@ -58,8 +59,8 @@ public class DayController {
     public ResponseEntity<List<DayDto>> getDaysByIds(
             @RequestBody List<Long> ids) {
 
-        List<DayEntity> days = ids.stream().map(dayService::findById).toList();
-        List<DayDto> dayDtos = dayService.convertToDtoList(days);
+        var days = ids.stream().map(dayService::findById).toList();
+        var dayDtos = dayService.convertToDtoList(days);
         return ResponseEntity.ok(dayDtos);
     }
 

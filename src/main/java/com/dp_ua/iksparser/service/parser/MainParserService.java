@@ -1,7 +1,7 @@
 package com.dp_ua.iksparser.service.parser;
 
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 
 import java.util.List;
 

@@ -9,12 +9,12 @@ import org.springframework.stereotype.Component;
 public class ServiceParser {
     public DayEntity parseDay(String input) {
         log.debug("Parsing day: " + input);
-        String[] parts = input.split(" ");
+        var parts = input.split(" ");
         checkParts(parts);
-        String date = parts[0];
-        String dateId = parts[6].substring(1, parts[6].length() - 1);
-        String dayName = parts[1].substring(1) + " " + parts[2];
-        String dayNameEn = parts[4] + " " + parts[5].substring(0, parts[5].length() - 1);
+        var date = parts[0];
+        var dateId = parts[6].substring(1, parts[6].length() - 1);
+        var dayName = parts[1].substring(1) + " " + parts[2];
+        var dayNameEn = parts[4] + " " + parts[5].substring(0, parts[5].length() - 1);
 
         return new DayEntity(date, dateId, dayName, dayNameEn);
     }

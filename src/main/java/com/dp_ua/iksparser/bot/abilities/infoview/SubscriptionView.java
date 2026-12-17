@@ -39,7 +39,7 @@ public class SubscriptionView {
     private final ParticipantView participantView;
 
     public String info(ParticipantEntity participant, List<HeatLineEntity> heatLines, CompetitionEntity competition) {
-        StringBuilder sb = new StringBuilder()
+        var sb = new StringBuilder()
                 .append(SUBSCRIBE)
                 .append("Ви підписані на учасника: ")
                 .append(END_LINE)
@@ -69,7 +69,7 @@ public class SubscriptionView {
             result.put(status, new ArrayList<>());
         }
         for (HeatLineEntity heatLine : heatLines) {
-            EventEntity event = heatLine.getHeat().getEvent();
+            var event = heatLine.getHeat().getEvent();
             result.get(event.hasResultUrl() ? HeatLineStatus.HAS_RESULT : HeatLineStatus.NEW_ENROLL).add(heatLine);
         }
         return result;
@@ -107,7 +107,7 @@ public class SubscriptionView {
     }
 
     public String whatIsSubscriptions() {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append(SUBSCRIBE)
                 .append(SPACE)
@@ -130,7 +130,7 @@ public class SubscriptionView {
     }
 
     public String subscriptionsDetails(int subscriptionsCount) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append(SUBSCRIBE)
                 .append(" Ви підписані на ")
@@ -147,10 +147,10 @@ public class SubscriptionView {
     }
 
     public InlineKeyboardMarkup getSubscriptionsKeyboard() {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
-        List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var keyboard = new InlineKeyboardMarkup();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
+        var row = new ArrayList<InlineKeyboardButton>();
+        var button = SERVICE.getKeyboardButton(
                 SUBSCRIBE + " Переглянути підписки",
                 CommandSubscriptionsList.getCallBackCommand(0)
         );

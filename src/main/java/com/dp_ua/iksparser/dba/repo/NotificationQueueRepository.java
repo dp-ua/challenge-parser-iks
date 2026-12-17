@@ -91,6 +91,42 @@ public interface NotificationQueueRepository extends JpaRepository<NotificationQ
     );
 
     /**
+     * Неудачная отправка, повторы ещё остались: обратно в NEW, счётчик растёт, в очередь на следующий проход.
+     * Вызывать после {@link #failExhausted}: иначе строка с исчерпанными повторами попадёт сюда.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE NotificationQueueEntity n " +
+            "SET n.status = com.dp_ua.iksparser.dba.entity.NotificationStatus.NEW, " +
+            "    n.errorMessage = :errorMessage, " +
+            "    n.retryCount = n.retryCount + 1, " +
+            "    n.updated = :updatedAt " +
+            "WHERE n.id IN :ids AND n.retryCount < :maxRetries")
+    int requeueForRetry(
+            @Param("ids") List<Long> ids,
+            @Param("maxRetries") int maxRetries,
+            @Param("errorMessage") String errorMessage,
+            @Param("updatedAt") LocalDateTime updatedAt
+    );
+
+    /**
+     * Неудачная отправка, повторы исчерпаны: статус ERROR, больше не отправляется.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE NotificationQueueEntity n " +
+            "SET n.status = com.dp_ua.iksparser.dba.entity.NotificationStatus.ERROR, " +
+            "    n.processedAt = :updatedAt, " +
+            "    n.errorMessage = :errorMessage, " +
+            "    n.retryCount = n.retryCount + 1, " +
+            "    n.updated = :updatedAt " +
+            "WHERE n.id IN :ids AND n.retryCount >= :maxRetries")
+    int failExhausted(
+            @Param("ids") List<Long> ids,
+            @Param("maxRetries") int maxRetries,
+            @Param("errorMessage") String errorMessage,
+            @Param("updatedAt") LocalDateTime updatedAt
+    );
+
+    /**
      * Обновление статуса с увеличением retry счетчика
      */
     @Modifying(clearAutomatically = true, flushAutomatically = true)

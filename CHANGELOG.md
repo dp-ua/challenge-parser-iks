@@ -15,8 +15,28 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 - Project documentation for working with an assistant: `AGENTS.md`, `docs/` (context, plan, journal, decisions, ideas, test
   rules, design, ops).
 
+### Fixed
+
+- Notification sending no longer holds a database transaction while waiting for Telegram; the schedule is read from
+  `notification.processor.cron-pattern` (the default is the schedule that was hard-coded before).
+- A chat that blocked the bot is now unsubscribed also when Telegram refuses an edit, delete or chat action request,
+  not only a new message; blocking is logged without an ERROR line.
+- Searching coaches, participants and competitions by text with `%` or `_` found nothing (double escaping) or matched
+  everything (no LIKE escape for participants); now these characters match literally.
+- The competition list no longer fails on an empty database, the status filter no longer fails on a competition without
+  status, and the surname search inside a competition treats `%` and `_` literally.
+
 ### Changed
 
+- Notifications that Telegram did not accept are sent again on the next processor run, up to
+  `notification.aggregated.maxRetries` (3) times, then marked as errors; a user who blocked the bot is not retried.
+  The processor waits for Telegram's confirmation (`notification.aggregated.deliveryTimeout`) before it marks a
+  notification as sent.
+- The old notification mode (`notification.mode` `LEGACY`/`BOTH`) is removed; only the aggregated notifications remain.
+- Notification queue: subscribers of all participants of an update are loaded with one request and the queue records
+  are saved in one batch; a failure of the queue is logged as an error and does not fail the competition update.
+- Notification queue logging: one `Notification queue: participants N, with subscribers M, notifications queued K` line
+  per update instead of an INFO line per participant.
 - An empty competition page before the start date no longer counts for the update backoff, so the schedule is picked
   up within 20 minutes after it is published; the cron summary shows how many competitions have no usable URL.
 - A competition page answering HTTP 404/5xx is logged as one WARN line with the status and URL instead of an ERROR with

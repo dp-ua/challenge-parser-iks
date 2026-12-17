@@ -31,7 +31,7 @@ class MessageCreatorTest {
         expectedList.add("banana");
         expectedList.add("orange");
 
-        List<String> actualList = service.removeDuplicates(inputList);
+        var actualList = service.removeDuplicates(inputList);
         assertEquals(expectedList, actualList);
     }
 

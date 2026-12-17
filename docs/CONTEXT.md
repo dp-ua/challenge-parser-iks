@@ -74,18 +74,20 @@ there. Anything worth keeping goes to the files above.
 ## Code rules
 
 - Packages under `com.dp_ua.iksparser`: `api` (REST), `bot` (commands, views, facades), `dba` (entities, repos, services,
-  dto), `service` (parsing, updates, cron), `configuration`, `exeption`, `monitor`, `notification`. New code goes to the
+  dto), `service` (parsing, updates, cron), `configuration`, `exception`, `monitor`, `notification`. New code goes to the
   package of its layer; do not add a new top-level package without a note in the design.
 - Components use constructor injection through Lombok `@RequiredArgsConstructor`; no field `@Autowired` in new code.
 - Settings only through `@ConfigurationProperties` classes in `configuration` (see `CompetitionProperties`), with a value
   and a comment in `application-common.yml`. Secrets only as environment variables (`IKS_*`).
 - No magic strings and numbers: constants (`Constants`, `Icon`, enums). Texts of exceptions used once stay in place.
 - Null and emptiness checks through `Objects`, `StringUtils`, `CollectionUtils` where a utility fits.
+- Local variables are declared with `var`. No raw `== null` / `!= null`: use `Objects.isNull/nonNull`, `StringUtils`, `CollectionUtils`.
 - Comments: only "why" (a site or Telegram limit, a workaround, an invariant, the contract of a public method). No step
   numbers, dates or links to `docs/` in comments.
 - Parsing the source site is fragile: parse into typed results, never swallow an exception silently, and make an
   unexpected page shape visible in the log (see "Logging").
 - When I edit a file for any reason I check it against these rules and refactor a little if that is not hard.
+  The same applies to its test: a touched test class is converted to `docs/test-rules.md` (factories, `var`, whole-object checks).
 
 ## Logging
 
@@ -115,7 +117,7 @@ mvn verify                                # tests + JaCoCo check (CI runs this)
 - Inside an iteration run only the affected tests (changed class `X` -> `XTest`; a changed entity, repo or shared utility ->
   the package). **One full `mvn test` before committing code**, commit only on green. Docs only -> no tests.
 - Tests use JUnit 5, Mockito, H2 (`src/test/resources/application.yml`). Rules: `docs/test-rules.md`.
-- JaCoCo has a minimum coverage threshold in `pom.xml` (now 0.35); do not lower it, raise it when coverage grows.
+- JaCoCo has a minimum coverage threshold in `pom.xml` (now 0.70); do not lower it, raise it when coverage grows.
 - CI: `.github/workflows/github-actions.yml` runs `mvn verify` on every pull request and on pushes to `master`.
 - The output of `mvn test` is long; filter it: `mvn -o test 2>&1 | grep -E "Tests run:|BUILD|ERROR\]"`.
 

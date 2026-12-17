@@ -15,11 +15,14 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
@@ -29,7 +32,6 @@ import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.dba.repo.CompetitionRepo;
 import com.dp_ua.iksparser.service.PageableService;
-import com.dp_ua.iksparser.service.SqlPreprocessorService;
 import com.dp_ua.iksparser.service.YearRange;
 
 import jakarta.transaction.Transactional;
@@ -41,7 +43,6 @@ import lombok.RequiredArgsConstructor;
 public class CompetitionService {
 
     private final CompetitionRepo repo;
-    private final SqlPreprocessorService sqlPreprocessorService;
     private final PageableService pageableService;
     private final DayService dayService;
 
@@ -50,7 +51,7 @@ public class CompetitionService {
     }
 
     public List<CompetitionEntity> findAllOrderByBeginDateDesc() {
-        List<CompetitionEntity> all = repo.findAll();
+        var all = repo.findAll();
         all.sort((o1, o2) -> dateComparator.compare(o1.getBeginDate(), o2.getBeginDate()));
         Collections.reverse(all);
         return all;
@@ -75,9 +76,9 @@ public class CompetitionService {
     }
 
     public YearRange getMinAndMaxYear() {
-        List<String> beginDates = repo.findAllBeginDates();
+        var beginDates = repo.findAllBeginDates();
 
-        List<Integer> years = beginDates.stream()
+        var years = beginDates.stream()
                 .map(date -> {
                     try {
                         return LocalDate.parse(date, FORMATTER).getYear();
@@ -95,8 +96,8 @@ public class CompetitionService {
     }
 
     private final Comparator<String> dateComparator = (o1, o2) -> {
-        LocalDate date1 = getParsedDate(o1);
-        LocalDate date2 = getParsedDate(o2);
+        var date1 = getParsedDate(o1);
+        var date2 = getParsedDate(o2);
         return date1.compareTo(date2);
     };
 
@@ -112,14 +113,13 @@ public class CompetitionService {
      * @return The saved or updated competition entity
      */
     public CompetitionEntity saveOrUpdate(CompetitionEntity competition) {
-        Optional<CompetitionEntity> competitionFromDb = getCompetitionFromDb(competition);
+        var competitionFromDb = getCompetitionFromDb(competition);
         return competitionFromDb
                 .map(competitionEntity -> {
                     var oldUrl = competitionEntity.getUrl();
                     var newUrl = competition.getUrl();
 
-                    var urlChanged = (oldUrl == null && newUrl != null) ||
-                            (oldUrl != null && !oldUrl.equals(newUrl));
+                    var urlChanged = !Objects.equals(oldUrl, newUrl);
 
                     if (urlChanged) {
                         clearCompetitionDays(competitionEntity);
@@ -132,7 +132,7 @@ public class CompetitionService {
     }
 
     private Optional<CompetitionEntity> getCompetitionFromDb(CompetitionEntity competition) {
-        List<CompetitionEntity> competitions = repo.findByNameAndBeginDateAndEndDate(
+        var competitions = repo.findByNameAndBeginDateAndEndDate(
                 competition.getName(),
                 competition.getBeginDate(),
                 competition.getEndDate()
@@ -167,24 +167,24 @@ public class CompetitionService {
 
     @Transactional
     public Page<CompetitionDto> getCompetitions(String text, String status, int page, int size) {
-        List<CompetitionEntity> content = findAllOrderByBeginDateDesc();
-        if (status != null && !status.isEmpty()) {
+        var content = findAllOrderByBeginDateDesc();
+        if (StringUtils.isNotEmpty(status)) {
             content = getCompetitionFilteredByStatus(status, content);
         }
-        if (text != null) {
+        if (Objects.nonNull(text)) {
             content = getCompetitionsFilteredByText(text, content);
         }
         return getCompetitionDtos(content, page, size);
     }
 
     private List<CompetitionEntity> getCompetitionFilteredByStatus(String status, List<CompetitionEntity> content) {
-        List<String> filter = getParts(sqlPreprocessorService.escapeSpecialCharacters(status).toLowerCase());
+        var filter = getParts(status.toLowerCase());
 
         content = content.stream().filter(
                         competition ->
                                 filter.stream().anyMatch(
                                         part ->
-                                                competition.getStatus().toLowerCase().contains(part)
+                                                StringUtils.containsIgnoreCase(competition.getStatus(), part)
                                 )
                 )
                 .toList();
@@ -192,7 +192,7 @@ public class CompetitionService {
     }
 
     private List<CompetitionEntity> getCompetitionsFilteredByText(String text, List<CompetitionEntity> content) {
-        List<String> parts = getParts(sqlPreprocessorService.escapeSpecialCharacters(text).toLowerCase());
+        var parts = getParts(text.toLowerCase());
         content = content.stream().filter(
                         competition ->
                                 parts.stream().allMatch(
@@ -209,7 +209,7 @@ public class CompetitionService {
     }
 
     private Page<CompetitionDto> getCompetitionDtos(List<CompetitionEntity> content, int page, int size) {
-        Page<CompetitionEntity> result = pageableService.getPage(content, page, size);
+        var result = pageableService.getPage(content, page, size);
         return result.map(this::toDTO);
     }
 
@@ -220,7 +220,7 @@ public class CompetitionService {
      * @param competition The competition entity whose days should be cleared
      */
     private void clearCompetitionDays(CompetitionEntity competition) {
-        if (competition.getDays() != null && !competition.getDays().isEmpty()) {
+        if (!CollectionUtils.isEmpty(competition.getDays())) {
             var daysToRemove = new ArrayList<>(competition.getDays());
 
             for (DayEntity day : daysToRemove) {
@@ -232,7 +232,7 @@ public class CompetitionService {
     }
 
     public CompetitionDto toDTO(CompetitionEntity competition) {
-        CompetitionDto dto = new CompetitionDto();
+        var dto = new CompetitionDto();
         dto.setId(competition.getId());
         dto.setDays(competition.getDays()
                 .stream()
@@ -250,23 +250,26 @@ public class CompetitionService {
     }
 
     public Page<CompetitionEntity> getPagedCompetitionsClosetToDate(LocalDateTime date, int pageSize) {
-        List<CompetitionEntity> content = findAllOrderByBeginDateDesc();
+        var content = findAllOrderByBeginDateDesc();
         int page = getPage(date, pageSize, content);
         return pageableService.getPage(content, page, pageSize);
     }
 
     public Page<CompetitionEntity> getPagedCompetitions(int page, int pageSize) {
-        List<CompetitionEntity> content = findAllOrderByBeginDateDesc();
+        var content = findAllOrderByBeginDateDesc();
         return pageableService.getPage(content, page, pageSize);
     }
 
     private int getPage(LocalDateTime date, int pageSize, List<CompetitionEntity> content) {
         int page;
+        if (content.isEmpty()) {
+            return 0;
+        }
 
         Map<Long, Integer> compareMap = new HashMap<>();
         for (int i = 0; i < content.size(); i++) {
-            CompetitionEntity competition = content.get(i);
-            LocalDateTime competitionDate = LocalDateTime.parse(
+            var competition = content.get(i);
+            var competitionDate = LocalDateTime.parse(
                     String.format("%s %s",
                             competition.getBeginDate(), date.format(DateTimeFormatter.ofPattern("HH:mm:ss"))),
                     DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"));

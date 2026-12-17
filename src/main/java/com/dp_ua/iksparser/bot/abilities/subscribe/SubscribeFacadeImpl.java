@@ -1,6 +1,5 @@
 package com.dp_ua.iksparser.bot.abilities.subscribe;
 
-import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.NEW_EVENT_INFORM;
 import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.SUBSCRIPTIONS_LIST;
 import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
@@ -17,10 +16,8 @@ import com.dp_ua.iksparser.bot.abilities.response.ResponseContentFactory;
 import com.dp_ua.iksparser.bot.abilities.response.ResponseContentGenerator;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.configuration.ViewProperties;
-import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.dba.entity.SubscriberEntity;
-import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.SubscriberService;
 
 import lombok.RequiredArgsConstructor;
@@ -36,7 +33,6 @@ public class SubscribeFacadeImpl implements SubscribeFacade {
     private final ApplicationEventPublisher publisher;
     private final ResponseContentFactory responseContentFactory;
     private final SubscriptionView view;
-    private final CompetitionService competitionService;
 
     @Override
     public boolean isSubscribed(String chatId, ParticipantEntity participant) {
@@ -64,34 +60,20 @@ public class SubscribeFacadeImpl implements SubscribeFacade {
     }
 
     @Override
-    public void operateParticipantWithHeatlines(ParticipantEntity participant, List<HeatLineEntity> heatLines) {
-        ResponseContentGenerator generator = responseContentFactory.getContentForResponse(NEW_EVENT_INFORM);
-
-        subscriberService.findAllByParticipant(participant).forEach(subscriber ->
-                competitionService.getCompetitionByHeatLine(heatLines.get(0)).ifPresent(competition -> {
-                    log.info("Informing subscriber: {} about participant: {} with heatlines: {}", subscriber, participant, heatLines.size());
-                    ResponseContainer content = generator.getContainer(participant, competition, heatLines);
-
-                    SendMessageEvent sendMessageEvent = SERVICE.getSendMessageEvent(subscriber.getChatId(), null, content);
-                    publisher.publishEvent(sendMessageEvent);
-                }));
-    }
-
-    @Override
     public void showSubscriptions(String chatId, long commandArgument, Integer editMessageId) {
-        List<SubscriberEntity> subscriptions = getSubscriptions(chatId);
-        SendMessageEvent sendMessageEvent = prepareSendSubscribersEvent(chatId, subscriptions, editMessageId);
+        var subscriptions = getSubscriptions(chatId);
+        var sendMessageEvent = prepareSendSubscribersEvent(chatId, subscriptions, editMessageId);
         publisher.publishEvent(sendMessageEvent);
     }
 
     @Override
     public void showSubscriptionsList(String chatId, int page, Integer editMessageId) {
-        Page<ParticipantEntity> subscriptions = getSubscriptions(chatId, page);
+        var subscriptions = getSubscriptions(chatId, page);
 
-        ResponseContentGenerator generator = responseContentFactory.getContentForResponse(SUBSCRIPTIONS_LIST);
-        ResponseContainer content = generator.getContainer(subscriptions);
+        var generator = responseContentFactory.getContentForResponse(SUBSCRIPTIONS_LIST);
+        var content = generator.getContainer(subscriptions);
 
-        SendMessageEvent sendMessageEvent = SERVICE.getSendMessageEvent(chatId, editMessageId, content);
+        var sendMessageEvent = SERVICE.getSendMessageEvent(chatId, editMessageId, content);
         publisher.publishEvent(sendMessageEvent);
     }
 
@@ -110,8 +92,8 @@ public class SubscribeFacadeImpl implements SubscribeFacade {
     }
 
     private SendMessageEvent prepareSendSubscribersEvent(String chatId, List<SubscriberEntity> subscribers, Integer editMessageId) {
-        String text = view.subscriptions(subscribers);
-        InlineKeyboardMarkup keyboard = view.getSubscriptionsKeyboard();
+        var text = view.subscriptions(subscribers);
+        var keyboard = view.getSubscriptionsKeyboard();
         return SERVICE.getSendMessageEvent(chatId, text, keyboard, editMessageId);
     }
 

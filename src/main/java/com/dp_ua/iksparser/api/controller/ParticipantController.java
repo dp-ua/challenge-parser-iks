@@ -7,6 +7,7 @@ import static com.dp_ua.iksparser.api.v1.Variables.PARTICIPANT_URI;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -55,14 +56,14 @@ public class ParticipantController {
             @Schema(description = "Text for surname and name search(case-insensitive)", example = "Віктор Павлік")
             @RequestParam(required = false) String text) {
 
-        List<String> safeNameParts = convertTextToList(text);
+        var safeNameParts = convertTextToList(text);
 
         return participantService.findAllBySurnameAndNameParts(safeNameParts, page, size)
                 .map(participantService::toDTO);
     }
 
     private List<String> convertTextToList(String text) {
-        return text != null ? List.of(text.split(" ")) : Collections.emptyList();
+        return Objects.nonNull(text) ? List.of(text.split(" ")) : Collections.emptyList();
     }
 
     @Operation(summary = "Get participant by ID",
@@ -73,7 +74,7 @@ public class ParticipantController {
             @Schema(description = "Participant ID")
             @PathVariable Long id) {
 
-        Optional<ParticipantEntity> participant = participantService.findById(id);
+        var participant = participantService.findById(id);
         return participant
                 .map(participantService::toDTO)
                 .map(ResponseEntity::ok)
@@ -87,7 +88,7 @@ public class ParticipantController {
     public ResponseEntity<List<ParticipantDto>> getParticipantsByIds(
             @RequestBody List<Long> ids) {
 
-        List<ParticipantDto> participants = ids.stream()
+        var participants = ids.stream()
                 .map(participantService::findById)
                 .filter(Optional::isPresent)
                 .map(p -> participantService.toDTO(p.get()))
@@ -104,9 +105,9 @@ public class ParticipantController {
             @Schema(description = "Participant ID")
             @PathVariable Long id) {
 
-        Optional<ParticipantEntity> participant = participantService.findById(id);
+        var participant = participantService.findById(id);
         if (participant.isPresent()) {
-            List<CompetitionDto> competitions = competitionFacade.getCompetitionsForParticipant(participant.get());
+            var competitions = competitionFacade.getCompetitionsForParticipant(participant.get());
             return competitions.isEmpty() ?
                     ResponseEntity.noContent().build()
                     :

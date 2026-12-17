@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 class CommandCompetitionTest {
     @Test
     void shouldReturnCorrectCallbackCommand() {
-        String expected = "/competition {\"ci\":\"1\"}";
-        String actual = CommandCompetition.getCallbackCommand(1);
+        var expected = "/competition {\"ci\":\"1\"}";
+        var actual = CommandCompetition.getCallbackCommand(1);
         assertEquals(expected, actual);
     }
 }

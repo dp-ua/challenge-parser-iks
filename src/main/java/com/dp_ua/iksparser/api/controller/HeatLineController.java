@@ -44,7 +44,7 @@ public class HeatLineController {
             @Schema(description = "HeatLine id")
             @PathVariable Long id) {
 
-        Optional<HeatLineEntity> heatLine = heatLineService.findById(id);
+        var heatLine = heatLineService.findById(id);
 
         return heatLine.map(heatLineEntity ->
                         ResponseEntity.ok(heatLineService.toDTO(heatLineEntity)))
@@ -63,7 +63,7 @@ public class HeatLineController {
         if (Objects.isNull(ids) || ids.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-        List<HeatLineDto> heatLines = ids.stream()
+        var heatLines = ids.stream()
                 .map(heatLineService::findById)
                 .filter(Optional::isPresent)
                 .map(Optional::get)

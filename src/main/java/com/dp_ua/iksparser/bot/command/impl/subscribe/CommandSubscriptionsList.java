@@ -31,8 +31,8 @@ public class CommandSubscriptionsList extends BaseCommand {
 
     @Override
     protected void perform(Message message) {
-        String chatId = message.getChatId();
-        Integer editMessageId = message.getEditMessageId();
+        var chatId = message.getChatId();
+        var editMessageId = message.getEditMessageId();
         int page = getPage(message);
 
         subscribeFacade.showSubscriptionsList(chatId, page, editMessageId);

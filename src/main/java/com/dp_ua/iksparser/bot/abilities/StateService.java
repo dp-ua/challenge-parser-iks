@@ -14,7 +14,7 @@ public class StateService {
     private BotSession botSession;
 
     public String getState(String chatId) {
-        String entry = stateMap.get(chatId);
+        var entry = stateMap.get(chatId);
         stateMap.remove(chatId);
         return entry;
     }
@@ -31,7 +31,7 @@ public class StateService {
      * @return A string obtained after replacing placeholders with the provided arguments.
      */
     public static String formatArgs(String template, String... args) {
-        String result = template;
+        var result = template;
         for (String arg : args) {
             result = result.replaceFirst("\\{}", arg);
         }

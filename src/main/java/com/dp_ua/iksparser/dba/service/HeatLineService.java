@@ -9,6 +9,7 @@ import com.dp_ua.iksparser.dba.dto.HeatLineDto;
 import com.dp_ua.iksparser.dba.entity.DomainElement;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.repo.HeatLineRepo;
+import com.dp_ua.iksparser.service.SqlPreprocessorService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class HeatLineService {
 
     private final HeatLineRepo repo;
     private final ParticipantService participantService;
+    private final SqlPreprocessorService sqlPreprocessorService;
 
     @Transactional
     public HeatLineEntity save(HeatLineEntity heatLineEntity) {
@@ -36,7 +38,7 @@ public class HeatLineService {
     }
 
     public HeatLineDto toDTO(HeatLineEntity heatLineEntity) {
-        HeatLineDto dto = new HeatLineDto();
+        var dto = new HeatLineDto();
         dto.setId(heatLineEntity.getId());
         dto.setLane(heatLineEntity.getLane());
         dto.setBib(heatLineEntity.getBib());
@@ -58,7 +60,8 @@ public class HeatLineService {
     }
 
     public List<HeatLineEntity> getHeatLinesInCompetitionByParticipantSurname(Long competitionId, String name) {
-        return repo.getHeatLinesInCompetitionByParticipantSurname(competitionId, name);
+        return repo.getHeatLinesInCompetitionByParticipantSurname(competitionId,
+                sqlPreprocessorService.escapeSpecialCharacters(name));
     }
 
     public List<HeatLineEntity> getHeatLinesInCompetitionByParticipantId(Long competitionId, Long participantId) {

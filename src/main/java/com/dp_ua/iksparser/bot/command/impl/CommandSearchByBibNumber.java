@@ -30,8 +30,8 @@ public class CommandSearchByBibNumber extends BaseCommand {
 
     @Override
     protected void perform(Message message) {
-        String chatId = message.getChatId();
-        String text = message.getMessageText();
+        var chatId = message.getChatId();
+        var text = message.getMessageText();
         long competitionId = Long.parseLong(parseArgumentFromFullText(text, COMPETITION_ID));
         competitionFacade.startSearchByBibNumber(chatId, competitionId, message.getEditMessageId());
     }

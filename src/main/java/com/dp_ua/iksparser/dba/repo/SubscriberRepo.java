@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +16,8 @@ public interface SubscriberRepo extends JpaRepository<SubscriberEntity, Long> {
     List<SubscriberEntity> findByChatId(String chatId);
 
     List<SubscriberEntity> findByParticipant(ParticipantEntity participant);
+
+    List<SubscriberEntity> findByParticipantIn(Collection<ParticipantEntity> participants);
 
     Optional<SubscriberEntity> findByChatIdAndParticipant(String chatId, ParticipantEntity participant);
 

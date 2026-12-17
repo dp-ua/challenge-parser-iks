@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.bot.command;
 
+import java.util.Objects;
+
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.dp_ua.iksparser.bot.Icon;
@@ -16,7 +18,7 @@ public abstract class AdminAccessCommand extends BaseCommand {
 
     @Override
     public void execute(Message message) {
-        String chatId = message.getChatId();
+        var chatId = message.getChatId();
         if (!isAdmin(chatId)) {
             log.info("Access denied for chatId: {}", chatId);
             sendCallbackForMessage(message, Icon.DENIED + " Access denied " + Icon.DENIED);
@@ -27,7 +29,7 @@ public abstract class AdminAccessCommand extends BaseCommand {
 
     private boolean isAdmin(String chatId) {
         log.debug("Checking admin access for chatId: {}", chatId);
-        return chatId != null && botProperties.isAdmin(chatId);
+        return Objects.nonNull(chatId) && botProperties.isAdmin(chatId);
     }
 
 }

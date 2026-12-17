@@ -31,7 +31,7 @@ public class ResponseSearchByBibNumber implements ResponseContentGenerator {
     @Override
     public String messageText(Object... args) {
         validateArgs(args);
-        CompetitionEntity competition = getCompetition(args);
+        var competition = getCompetition(args);
 
         return searchView.findByBibNumber(competition);
     }
@@ -39,7 +39,7 @@ public class ResponseSearchByBibNumber implements ResponseContentGenerator {
     @Override
     public InlineKeyboardMarkup keyboard(Object... args) {
         validateArgs(args);
-        CompetitionEntity competition = getCompetition(args);
+        var competition = getCompetition(args);
 
         return competitionView.getBackToCompetitionKeyboard(competition);
     }
@@ -52,7 +52,7 @@ public class ResponseSearchByBibNumber implements ResponseContentGenerator {
         if (args.length != ARGS_SIZE) {
             throw new IllegalArgumentException("Invalid args size: " + args.length + ", expected: " + ARGS_SIZE);
         }
-        Optional<?> argumentObject = getArgumentObject(ARGS_COMPETITION_INDEX, args);
+        var argumentObject = getArgumentObject(ARGS_COMPETITION_INDEX, args);
         if (argumentObject.isEmpty() || !(argumentObject.get() instanceof CompetitionEntity)) {
             throw new IllegalArgumentException("Invalid argument type: " + argumentObject.get().getClass().getName() +
                     ", expected: " + CompetitionEntity.class.getName());

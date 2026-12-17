@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.configuration;
 
+import java.util.Objects;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.validation.annotation.Validated;
@@ -51,14 +53,14 @@ public class TelegramBotProperties {
      * Check if user is admin
      */
     public boolean isAdmin(String userId) {
-        return adminId != null && adminId.equals(userId);
+        return Objects.nonNull(adminId) && adminId.equals(userId);
     }
 
     /**
      * Check if user is admin
      */
     public boolean isAdmin(Long userId) {
-        return userId != null && isAdmin(String.valueOf(userId));
+        return Objects.nonNull(userId) && isAdmin(String.valueOf(userId));
     }
 
 }

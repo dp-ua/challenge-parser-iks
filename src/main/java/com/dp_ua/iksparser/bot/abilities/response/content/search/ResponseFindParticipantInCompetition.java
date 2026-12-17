@@ -40,9 +40,9 @@ public class ResponseFindParticipantInCompetition implements ResponseContentGene
     public String messageText(Object... args) {
         validateArgs(args);
 
-        ParticipantEntity participant = getParticipant(args);
-        CompetitionEntity competition = getCompetition(args);
-        List<HeatLineEntity> heatLines = getHeatLines(args);
+        var participant = getParticipant(args);
+        var competition = getCompetition(args);
+        var heatLines = getHeatLines(args);
 
         return searchView.foundParticipantInCompetitionMessage(participant, competition, heatLines);
     }
@@ -51,12 +51,12 @@ public class ResponseFindParticipantInCompetition implements ResponseContentGene
     public InlineKeyboardMarkup keyboard(Object... args) {
         validateArgs(args);
 
-        ParticipantEntity participant = getParticipant(args);
-        CompetitionEntity competition = getCompetition(args);
+        var participant = getParticipant(args);
+        var competition = getCompetition(args);
         boolean subscribed = getSubscribed(args);
 
-        InlineKeyboardMarkup result = new InlineKeyboardMarkup();
-        InlineKeyboardButton inlineKeyboardButton = getSubscribeButton(subscribed, competition, participant);
+        var result = new InlineKeyboardMarkup();
+        var inlineKeyboardButton = getSubscribeButton(subscribed, competition, participant);
         result.setKeyboard(List.of(List.of(inlineKeyboardButton)));
 
         return result;

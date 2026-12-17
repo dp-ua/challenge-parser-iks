@@ -33,10 +33,10 @@ public class CommandDeleteMessage implements CommandInterface {
 
     @Override
     public void execute(Message message) {
-        Integer editMessageId = message.getEditMessageId();
+        var editMessageId = message.getEditMessageId();
         log.info("Delete message with id: {}", editMessageId);
-        DeleteMessage deleteMessage = MessageCreator.SERVICE.getDeleteMessage(message.getChatId(), editMessageId);
-        SendMessageEvent sendMessageEvent = new SendMessageEvent(this, deleteMessage, SendMessageEvent.MsgType.DELETE_MESSAGE);
+        var deleteMessage = MessageCreator.SERVICE.getDeleteMessage(message.getChatId(), editMessageId);
+        var sendMessageEvent = new SendMessageEvent(this, deleteMessage, SendMessageEvent.MsgType.DELETE_MESSAGE);
         publisher.publishEvent(sendMessageEvent);
         stateService.resetState(message.getChatId());
     }

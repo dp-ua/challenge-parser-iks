@@ -4,7 +4,7 @@ import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
 import com.dp_ua.iksparser.bot.command.AdminAccessCommand;
 import com.dp_ua.iksparser.bot.controller.BotController;
 import com.dp_ua.iksparser.bot.message.Message;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -25,7 +25,7 @@ public class CommandUpdate extends AdminAccessCommand {
 
     @Override
     protected void perform(Message message) {
-        String argument = getCommandArgumentString(message.getMessageText());
+        var argument = getCommandArgumentString(message.getMessageText());
         if (argument.isEmpty()) {
             log.warn("Empty argument for update command");
             return;

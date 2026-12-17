@@ -9,14 +9,18 @@ view:
 
 # Notification settings
 notification:
-  mode: AGGREGATED  # LEGACY, AGGREGATED, or BOTH
   onlyForAdmin: false
   processor:
-    cron-pattern: "0 15,45 6,10,14,18,22 * * *"
+    # when the queue is sent; the pause between retries of a failed send equals the interval
+    cron-pattern: "0 0/30 10-23 * * *"
   aggregated:
     enabled: true
     cleanupAfterDays: 7
     minutesThreshold: 60
+    # retries of a notification that Telegram did not accept, one retry per processor run (every 30 minutes, 10:00-23:30)
+    maxRetries: 3
+    # how long to wait for Telegram to confirm one message
+    deliveryTimeout: 60s
 
 logging:
   level:

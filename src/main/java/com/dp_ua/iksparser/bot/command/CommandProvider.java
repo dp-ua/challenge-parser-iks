@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.commands.BotCommand;
 
-import com.dp_ua.iksparser.exeption.DuplicateCommandException;
+import com.dp_ua.iksparser.exception.DuplicateCommandException;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;

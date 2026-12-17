@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.bot.message;
 
+import java.util.Objects;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,7 +27,7 @@ public class SelfMessage implements Message {
 
     @Override
     public boolean hasCallbackQuery() {
-        return editMessageId != null;
+        return Objects.nonNull(editMessageId);
     }
 
     @Override

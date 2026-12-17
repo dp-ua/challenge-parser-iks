@@ -27,8 +27,8 @@ import static com.dp_ua.iksparser.service.MessageCreator.*;
 public class CompetitionView {
 
     public String getTextForCompetitionsPage(Page<CompetitionEntity> page) {
-        List<CompetitionEntity> competitions = page.getContent();
-        StringBuilder result = new StringBuilder();
+        var competitions = page.getContent();
+        var result = new StringBuilder();
         result
                 .append(CHAMPIONSHIP)
                 .append(BOLD)
@@ -41,12 +41,12 @@ public class CompetitionView {
                 IntStream.range(0, competitions.size())
                         .mapToObj(i -> {
                             int count = i + 1;
-                            StringBuilder sb = new StringBuilder();
+                            var sb = new StringBuilder();
                             sb.append(BOLD)
                                     .append(Icon.getIconForNumber(count))
                                     .append(" ")
                                     .append(BOLD); // number
-                            CompetitionEntity competition = competitions.get(i);
+                            var competition = competitions.get(i);
                             sb
                                     .append(info(competition))
                                     .append(END_LINE);
@@ -82,9 +82,9 @@ public class CompetitionView {
     }
 
     public String listWithNumbers(List<CompetitionEntity> competitions) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         for (int i = 0; i < competitions.size(); i++) {
-            CompetitionEntity competition = competitions.get(i);
+            var competition = competitions.get(i);
             sb
                     .append(Icon.getIconicNumber(i + 1))
                     .append(SPACE)
@@ -97,17 +97,17 @@ public class CompetitionView {
     }
 
     public InlineKeyboardMarkup getKeyboardForCompetitionsPage(Page<CompetitionEntity> page) {
-        List<CompetitionEntity> competitions = page.getContent();
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
+        var competitions = page.getContent();
+        var keyboard = new InlineKeyboardMarkup();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
 
         rows.add(getRowWithPages(page));
 
-        List<InlineKeyboardButton> row = new ArrayList<>();
+        var row = new ArrayList<InlineKeyboardButton>();
         IntStream.range(0, competitions.size()).forEach(i -> {
-            CompetitionEntity competition = competitions.get(i);
+            var competition = competitions.get(i);
             int count = i + 1;
-            InlineKeyboardButton button = SERVICE.getKeyboardButton(
+            var button = SERVICE.getKeyboardButton(
                     Icon.getIconForNumber(count).toString(),
                     CommandCompetition.getCallbackCommand(competition.getId())
             );
@@ -120,19 +120,19 @@ public class CompetitionView {
     }
 
     private List<InlineKeyboardButton> getRowWithPages(Page<CompetitionEntity> page) {
-        List<InlineKeyboardButton> row = new ArrayList<>();
+        var row = new ArrayList<InlineKeyboardButton>();
 
         int number = page.getNumber();
         int totalPages = page.getTotalPages();
         if (number > 0) {
-            InlineKeyboardButton leftPage = SERVICE.getKeyboardButton(
+            var leftPage = SERVICE.getKeyboardButton(
                     PREVIOUS + " Свіжіші",
                     CommandCompetitions.getCallbackCommand(number - 1)
             );
             row.add(leftPage);
         }
         if (number < totalPages - 1) {
-            InlineKeyboardButton rightPage = SERVICE.getKeyboardButton(
+            var rightPage = SERVICE.getKeyboardButton(
                     "Старіші " + NEXT,
                     CommandCompetitions.getCallbackCommand(number + 1)
             );
@@ -173,7 +173,7 @@ public class CompetitionView {
     }
 
     public String date(CompetitionEntity competition) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append(SPACE)
                 .append(SPACE)
@@ -215,7 +215,7 @@ public class CompetitionView {
     }
 
     public String link(CompetitionEntity competition) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         if (competition.getUrl().isEmpty()) return sb.toString();
         sb
                 .append(SPACE)
@@ -241,7 +241,7 @@ public class CompetitionView {
     }
 
     public String details(CompetitionEntity competition) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append(DURATION)
                 .append(" Тривалість днів: ")
@@ -290,16 +290,16 @@ public class CompetitionView {
     }
 
     public InlineKeyboardMarkup getCompetitionsKeyboard() {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
+        var keyboard = new InlineKeyboardMarkup();
         keyboard.setKeyboard(getCompetitionsButtons());
         return keyboard;
     }
 
     private List<List<InlineKeyboardButton>> getCompetitionsButtons() {
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
-        List<InlineKeyboardButton> row = new ArrayList<>();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
+        var row = new ArrayList<InlineKeyboardButton>();
 
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var button = SERVICE.getKeyboardButton(
                 COMPETITION + " Переглянути змагання",
                 CommandCompetitions.getCallbackCommand());
         row.add(button);
@@ -308,7 +308,7 @@ public class CompetitionView {
     }
 
     public String getCompetitionsInfo(long allCompetitions, long filledCompetitions, YearRange years) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append(COMPETITION)
                 .append("Всього змагань в базі: ")
@@ -337,10 +337,10 @@ public class CompetitionView {
     }
 
     public InlineKeyboardMarkup getBackToCompetitionKeyboard(CompetitionEntity competition) {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
+        var keyboard = new InlineKeyboardMarkup();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
 
-        List<InlineKeyboardButton> row = SERVICE.getBackButton(
+        var row = SERVICE.getBackButton(
                 CommandCompetition.getCallbackCommand(competition.getId())
         );
         rows.add(row);

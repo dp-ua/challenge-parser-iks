@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ObjectUtils;
@@ -175,9 +176,9 @@ public class NotificationMessageBuilder {
      * Сравнение дней (День 1, День 2, ...)
      */
     private int compareDays(String day1, String day2) {
-        if (day1 == null && day2 == null) return 0;
-        if (day1 == null) return 1;
-        if (day2 == null) return -1;
+        if (Objects.isNull(day1) && Objects.isNull(day2)) return 0;
+        if (Objects.isNull(day1)) return 1;
+        if (Objects.isNull(day2)) return -1;
 
         try {
             // Извлекаем номер дня из строки типа "День 1"
@@ -199,7 +200,7 @@ public class NotificationMessageBuilder {
         }
 
         // Ищем число в строке
-        String[] parts = dayName.split("\\s+");
+        var parts = dayName.split("\\s+");
         for (String part : parts) {
             try {
                 return Integer.parseInt(part.trim());
@@ -214,9 +215,9 @@ public class NotificationMessageBuilder {
      * Сравнение времени (11:00, 12:30, ...)
      */
     private int compareTime(String time1, String time2) {
-        if (time1 == null && time2 == null) return 0;
-        if (time1 == null) return 1;
-        if (time2 == null) return -1;
+        if (Objects.isNull(time1) && Objects.isNull(time2)) return 0;
+        if (Objects.isNull(time1)) return 1;
+        if (Objects.isNull(time2)) return -1;
 
         try {
             // Преобразуем время в минуты для сравнения
@@ -237,7 +238,7 @@ public class NotificationMessageBuilder {
             return 0;
         }
 
-        String[] parts = time.split(":");
+        var parts = time.split(":");
         if (parts.length >= 2) {
             int hours = Integer.parseInt(parts[0].trim());
             int minutes = Integer.parseInt(parts[1].trim());

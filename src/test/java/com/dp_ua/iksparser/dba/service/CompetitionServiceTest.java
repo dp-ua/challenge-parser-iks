@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.domain.Page;
 
+import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.repo.CompetitionRepo;
@@ -38,7 +39,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_All() {
         // Act
-        Iterable<CompetitionEntity> all = service.findAllOrderByBeginDateDesc();
+        var all = service.findAllOrderByBeginDateDesc();
 
         // Assert
         assertEquals(4, all.spliterator().getExactSizeIfKnown());
@@ -47,7 +48,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_FirstPage_Limit2() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions(null, null, 0, 2);
+        var allCompetitions = service.getCompetitions(null, null, 0, 2);
 
         // Assert
         assertEquals(2, allCompetitions.getContent().size());
@@ -56,7 +57,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_SecondPage_Limit3() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions(null, null, 1, 3);
+        var allCompetitions = service.getCompetitions(null, null, 1, 3);
 
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
@@ -66,7 +67,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_OnlyOne_TextInput() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions("alfa", null, 0, 4);
+        var allCompetitions = service.getCompetitions("alfa", null, 0, 4);
 
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
@@ -76,8 +77,8 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetitions_Matched_All() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions("Test", null, 0, 4);
-        List<CompetitionDto> content = allCompetitions.getContent();
+        var allCompetitions = service.getCompetitions("Test", null, 0, 4);
+        var content = allCompetitions.getContent();
 
         // Assert
         assertEquals(4, content.size());
@@ -90,7 +91,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_OnlyOne_TextInput_IgnoreCase() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions("Alfa", null, 0, 4);
+        var allCompetitions = service.getCompetitions("Alfa", null, 0, 4);
 
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
@@ -100,7 +101,7 @@ class CompetitionServiceTest {
     @Test
     void shouldLoadCompetition_OnlyOne_TextInputTwoWords_IgnoreCase() {
         // Act
-        Page<CompetitionDto> allCompetitions = service.getCompetitions("Alfa test", null, 0, 4);
+        var allCompetitions = service.getCompetitions("Alfa test", null, 0, 4);
 
         // Assert
         assertEquals(1, allCompetitions.getContent().size());
@@ -108,29 +109,10 @@ class CompetitionServiceTest {
     }
 
     private void prepareCompetitionRepo() {
-        CompetitionEntity competitionEntity = new CompetitionEntity();
-        competitionEntity.setName("Test competition alfa");
-        competitionEntity.setBeginDate("01.01.2021");
-        competitionEntity.setUrl("http://test.com");
-        repo.save(competitionEntity);
-
-        competitionEntity = new CompetitionEntity();
-        competitionEntity.setName("Test competition beta");
-        competitionEntity.setBeginDate("01.01.2022");
-        competitionEntity.setUrl("http://test.com");
-        repo.save(competitionEntity);
-
-        competitionEntity = new CompetitionEntity();
-        competitionEntity.setName("Test competition gamma");
-        competitionEntity.setBeginDate("01.01.2023");
-        competitionEntity.setUrl("http://test.com");
-        repo.save(competitionEntity);
-
-        competitionEntity = new CompetitionEntity();
-        competitionEntity.setName("Test competition delta");
-        competitionEntity.setBeginDate("01.01.2024");
-        competitionEntity.setUrl("http://test.com");
-        repo.save(competitionEntity);
+        repo.save(competition("Test competition alfa", "01.01.2021"));
+        repo.save(competition("Test competition beta", "01.01.2022"));
+        repo.save(competition("Test competition gamma", "01.01.2023"));
+        repo.save(competition("Test competition delta", "01.01.2024"));
     }
 
     @TestConfiguration
@@ -139,7 +121,7 @@ class CompetitionServiceTest {
         @Bean
         public DayService dayService() {
             // ✅ Создаем мок напрямую через Mockito
-            DayRepo dayRepo = mock(DayRepo.class);
+            var dayRepo = mock(DayRepo.class);
             return new DayService(dayRepo);
         }
 
@@ -150,10 +132,9 @@ class CompetitionServiceTest {
 
         @Bean
         public CompetitionService competitionService(CompetitionRepo repo,
-                                                     SqlPreprocessorService sqlPreprocessorService,
                                                      PageableService pageableService,
                                                      DayService dayService) {
-            return new CompetitionService(repo, sqlPreprocessorService, pageableService, dayService);
+            return new CompetitionService(repo, pageableService, dayService);
         }
 
         @Bean

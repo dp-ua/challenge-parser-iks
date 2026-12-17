@@ -21,8 +21,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
-import com.dp_ua.iksparser.exeption.ExceptionType;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ExceptionType;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.service.Downloader;
 
 import lombok.SneakyThrows;
@@ -41,7 +41,7 @@ class FullCalendarParserTest {
     @BeforeEach
     void setUp() {
         // Создаем образец HTML документа для тестирования
-        String html = "<html><body>" +
+        var html = "<html><body>" +
                 "<table><tbody>" +
                 "<tr><td>Спортивні заходи</td><td>Дата початку</td><td>Дата закінчення</td><td>Назва " +
                 "заходу</td><td>Країна</td><td>Місто</td><td>Організатор</td><td>Представник Федерації</td><td>Результати</td></tr>" +
@@ -68,14 +68,14 @@ class FullCalendarParserTest {
         when(downloader.getDocument(anyString())).thenReturn(sampleDocument);
 
         // Act
-        List<CompetitionEntity> competitions = fullCalendarParser.parseCompetitions(2023);
+        var competitions = fullCalendarParser.parseCompetitions(2023);
 
         // Assert
         assertNotNull(competitions);
         assertEquals(3, competitions.size());
 
         // Проверяем первое соревнование
-        CompetitionEntity firstCompetition = competitions.get(0);
+        var firstCompetition = competitions.get(0);
         assertEquals("Змагання внесено до календаря", firstCompetition.getStatus());
         assertEquals("15.01.2023", firstCompetition.getBeginDate());
         assertEquals("16.01.2023", firstCompetition.getEndDate());
@@ -85,7 +85,7 @@ class FullCalendarParserTest {
         assertEquals("https://example.com/event1", firstCompetition.getUrl());
 
         // Проверяем второе соревнование
-        CompetitionEntity secondCompetition = competitions.get(1);
+        var secondCompetition = competitions.get(1);
         assertEquals("Змагання завершено", secondCompetition.getStatus());
         assertEquals("20.02.2023", secondCompetition.getBeginDate());
         assertEquals("21.02.2023", secondCompetition.getEndDate());
@@ -116,7 +116,7 @@ class FullCalendarParserTest {
         when(downloader.getDocument(anyString())).thenReturn(null);
 
         // Act
-        List<CompetitionEntity> competitions = fullCalendarParser.parseCompetitions(2023);
+        var competitions = fullCalendarParser.parseCompetitions(2023);
 
         // Assert
         assertNotNull(competitions);
@@ -130,7 +130,7 @@ class FullCalendarParserTest {
         method.setAccessible(true);
 
         // Act
-        String url = (String) method.invoke(fullCalendarParser, 2023);
+        var url = (String) method.invoke(fullCalendarParser, 2023);
 
         // Assert
         assertTrue(url.contains("search_year=2023"));

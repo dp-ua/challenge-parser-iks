@@ -33,7 +33,7 @@ public class CommandMenu extends BaseCommand {
     @Override
     protected void perform(Message message) {
         log.info("Show menu for chatId: {}", message.getChatId());
-        String argument = getCommandArgumentString(message.getMessageText());
+        var argument = getCommandArgumentString(message.getMessageText());
         mainFacade.menu(message.getChatId(), argument, message.getEditMessageId());
     }
 

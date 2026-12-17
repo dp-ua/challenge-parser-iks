@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.configuration;
 
+import java.time.Duration;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
@@ -12,8 +14,6 @@ import lombok.Data;
 @ConfigurationProperties(prefix = "notification")
 @Data
 public class NotificationConfigProperties {
-
-    private NotificationMode mode = NotificationMode.BOTH;
 
     private Boolean onlyForAdmin = true;
 
@@ -30,22 +30,23 @@ public class NotificationConfigProperties {
 
         private int minutesThreshold = 30;
 
+        /** How many times a notification that could not be sent is tried again; one retry per processor run. */
+        private int maxRetries = 3;
+
+        /** How long the processor waits for Telegram to confirm one message before it counts as failed. */
+        private Duration deliveryTimeout = Duration.ofSeconds(60);
+
     }
 
     @Data
     public static class ProcessorConfig {
 
-        private String cronPattern = "0 15,45 6,10,14,18,22 * * *";
+        private String cronPattern = "0 0/30 10-23 * * *";
 
-    }
-
-    public boolean isLegacyEnabled() {
-        return mode == NotificationMode.LEGACY || mode == NotificationMode.BOTH;
     }
 
     public boolean isAggregatedEnabled() {
-        return (mode == NotificationMode.AGGREGATED || mode == NotificationMode.BOTH)
-                && aggregated.isEnabled();
+        return aggregated.isEnabled();
     }
 
 }

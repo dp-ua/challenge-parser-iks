@@ -55,11 +55,11 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
     public String messageText(Object... args) {
         validateArgs(args);
 
-        ParticipantEntity participant = getParticipant(args);
+        var participant = getParticipant(args);
         boolean subscribed = getSubscribed(args);
-        Page<CompetitionEntity> competitionsPage = getCompetitions(args);
+        var competitionsPage = getCompetitions(args);
 
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append(subscribedNoticeLine(subscribed))
                 .append(END_LINE)
@@ -76,13 +76,13 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
     public InlineKeyboardMarkup keyboard(Object... args) {
         validateArgs(args);
 
-        ParticipantEntity participant = getParticipant(args);
+        var participant = getParticipant(args);
         boolean subscribed = getSubscribed(args);
-        Page<CompetitionEntity> competitionsPage = getCompetitions(args);
+        var competitionsPage = getCompetitions(args);
         int page = competitionsPage.getNumber();
-        List<CompetitionEntity> competitions = competitionsPage.getContent();
+        var competitions = competitionsPage.getContent();
 
-        InlineKeyboardMarkup markup = new InlineKeyboardMarkup();
+        var markup = new InlineKeyboardMarkup();
         List<List<InlineKeyboardButton>> rows = new ArrayList<>();
         markup.setKeyboard(rows);
 
@@ -105,8 +105,8 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
     }
 
     private String competitionsInfo(Page<CompetitionEntity> competitionsPage) {
-        StringBuilder sb = new StringBuilder();
-        List<CompetitionEntity> competitions = competitionsPage.getContent();
+        var sb = new StringBuilder();
+        var competitions = competitionsPage.getContent();
         if (!competitions.isEmpty()) {
             sb
                     .append(TEXT_TOOK_PART_IN_COMPETITIONS)
@@ -139,8 +139,8 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
         List<InlineKeyboardButton> row = new ArrayList<>();
 
         for (int i = 0; i < competitions.size(); i++) {
-            CompetitionEntity competition = competitions.get(i);
-            String buttonText = Icon.getIconicNumber(i + 1) + " " + competitionView.icon(competition).orElse(Icon.LOOK) + " " + competition.getName();
+            var competition = competitions.get(i);
+            var buttonText = Icon.getIconicNumber(i + 1) + " " + competitionView.icon(competition).orElse(Icon.LOOK) + " " + competition.getName();
             row.add(getCompetitionDetailsButton(buttonText, competition, participant));
         }
         return row;
@@ -157,7 +157,7 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
     private List<InlineKeyboardButton> getSubscribeActionButton(boolean subscribed, int page, ParticipantEntity participant) {
         List<InlineKeyboardButton> row2 = new ArrayList<>();
 
-        InlineKeyboardButton subscribeAction = subscribed ?
+        var subscribeAction = subscribed ?
                 unsubscribeButton(page, participant) : subscribeButton(page, participant);
         row2.add(subscribeAction);
         return row2;
@@ -168,7 +168,7 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
 
         if (competitionsPage.getTotalPages() > 1) {
 
-            Long participantsId = participant.getId();
+            var participantsId = participant.getId();
             if (competitionsPage.hasPrevious()) {
                 row1.add(SERVICE.getNavPreviousPageButton(
                         CommandParticipantDetails.getCallbackCommand(page - 1, participantsId))
@@ -220,7 +220,7 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
         if (argument.isEmpty()) {
             throw new IllegalArgumentException("Argument is missing: " + errorMessage);
         }
-        T value = argument.get();
+        var value = argument.get();
         if (!predicate.test(value)) {
             throw new IllegalArgumentException("Invalid argument: " + errorMessage + ", got: " + value.getClass().getName());
         }

@@ -3,6 +3,7 @@ package com.dp_ua.iksparser.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.stereotype.Component;
@@ -33,8 +34,8 @@ public class UpdateBackoff {
     }
 
     public int failures(long competitionId) {
-        State state = states.get(competitionId);
-        return state == null ? 0 : state.failures();
+        var state = states.get(competitionId);
+        return Objects.isNull(state) ? 0 : state.failures();
     }
 
     /**
@@ -45,12 +46,12 @@ public class UpdateBackoff {
     }
 
     boolean isInBackoff(long competitionId, Instant now) {
-        State state = states.get(competitionId);
-        if (state == null || state.failures() < 2) {
+        var state = states.get(competitionId);
+        if (Objects.isNull(state) || state.failures() < 2) {
             return false; // first failure is retried on the regular schedule
         }
-        long multiplier = 1L << Math.min(state.failures() - 1, 10);
-        Duration delay = BASE_DELAY.multipliedBy(multiplier);
+        var multiplier = 1L << Math.min(state.failures() - 1, 10);
+        var delay = BASE_DELAY.multipliedBy(multiplier);
         if (delay.compareTo(MAX_DELAY) > 0) {
             delay = MAX_DELAY;
         }

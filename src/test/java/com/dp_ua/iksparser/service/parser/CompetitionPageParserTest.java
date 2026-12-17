@@ -20,7 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.dp_ua.iksparser.dba.entity.DayEntity;
 import com.dp_ua.iksparser.dba.entity.EventEntity;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 
 @ExtendWith(MockitoExtension.class)
 class CompetitionPageParserTest {
@@ -36,7 +36,7 @@ class CompetitionPageParserTest {
     @BeforeEach
     void setUp() {
         // Создаем образец HTML документа для тестирования
-        String html = "<html><body>" +
+        var html = "<html><body>" +
                 "<ul id='timetable'>" +
                 "<li><a href='#timetable-151223'>15.12.23 (День 1 | Day 1)</a></li>" +
                 "<li><a href='#timetable-161223'>16.12.23 (День 2 | Day 2)</a></li>" +
@@ -97,17 +97,17 @@ class CompetitionPageParserTest {
     @Test
     void testGetUnsavedEvents_Success() {
         // Arrange
-        DayEntity day = new DayEntity("15.12.23", "151223", "День 1", "Day 1");
+        var day = new DayEntity("15.12.23", "151223", "День 1", "Day 1");
 
         // Act
-        List<EventEntity> events = competitionPageParser.getUnsavedEvents(sampleDocument, day);
+        var events = competitionPageParser.getUnsavedEvents(sampleDocument, day);
 
         // Assert
         assertNotNull(events);
         assertEquals(2, events.size()); // Должно быть 2, так как один event - эстафетный и фильтруется
 
         // Проверяем первое событие
-        EventEntity firstEvent = events.get(0);
+        var firstEvent = events.get(0);
         assertEquals("10:00", firstEvent.getTime());
         assertEquals("100 м. (Чоловіки)", firstEvent.getEventName());
         assertEquals("Дорослі", firstEvent.getCategory());
@@ -116,7 +116,7 @@ class CompetitionPageParserTest {
         assertEquals("https://example.com/result", firstEvent.getResultUrl());
 
         // Проверяем второе событие
-        EventEntity secondEvent = events.get(1);
+        var secondEvent = events.get(1);
         assertEquals("12:00", secondEvent.getTime());
         assertEquals("Стрибки у довжину", secondEvent.getEventName());
         assertEquals("Юніори", secondEvent.getCategory());
@@ -126,21 +126,21 @@ class CompetitionPageParserTest {
     @Test
     void testGetUnsavedUnfilledDays_Success() throws ParsingException {
         // Act
-        List<DayEntity> days = competitionPageParser.getUnsavedUnfilledDays(sampleDocument);
+        var days = competitionPageParser.getUnsavedUnfilledDays(sampleDocument);
 
         // Assert
         assertNotNull(days);
         assertEquals(2, days.size());
 
         // Проверяем первый день
-        DayEntity firstDay = days.get(0);
+        var firstDay = days.get(0);
         assertEquals("15.12.23", firstDay.getDate());
         assertEquals("151223", firstDay.getDateId());
         assertEquals("День 1", firstDay.getDayName());
         assertEquals("Day 1", firstDay.getDayNameEn());
 
         // Проверяем второй день
-        DayEntity secondDay = days.get(1);
+        var secondDay = days.get(1);
         assertEquals("16.12.23", secondDay.getDate());
         assertEquals("161223", secondDay.getDateId());
         assertEquals("День 2", secondDay.getDayName());
@@ -150,7 +150,7 @@ class CompetitionPageParserTest {
     @Test
     void testGetUnsavedUnfilledDays_EmptyDays() {
         // Arrange
-        Document emptyDocument = Jsoup.parse("<html><body></body></html>");
+        var emptyDocument = Jsoup.parse("<html><body></body></html>");
 
         // Act & Assert (ожидаем исключение)
         assertThrows(ParsingException.class, () -> competitionPageParser.getUnsavedUnfilledDays(emptyDocument));
@@ -159,8 +159,8 @@ class CompetitionPageParserTest {
     @Test
     void testGetUnsavedEvents_EmptyEvents() {
         // Arrange
-        Document emptyDocument = Jsoup.parse("<html><body><div id='timetable-151223'><table><tbody></tbody></table></div></body></html>");
-        DayEntity day = new DayEntity("15.12.23", "151223", "День 1", "Day 1");
+        var emptyDocument = Jsoup.parse("<html><body><div id='timetable-151223'><table><tbody></tbody></table></div></body></html>");
+        var day = new DayEntity("15.12.23", "151223", "День 1", "Day 1");
 
         // Act & Assert (ожидаем исключение)
         assertThrows(IllegalStateException.class, () -> competitionPageParser.getUnsavedEvents(emptyDocument, day));
@@ -169,10 +169,10 @@ class CompetitionPageParserTest {
     @Test
     void testParseEvent_CompleteData() {
         // Arrange
-        Element row = sampleDocument.select("div#timetable-151223 table tbody tr").first();
+        var row = sampleDocument.select("div#timetable-151223 table tbody tr").first();
 
         // Act
-        EventEntity event = competitionPageParser.parseEvent(row);
+        var event = competitionPageParser.parseEvent(row);
 
         // Assert
         assertEquals("10:00", event.getTime());
@@ -186,10 +186,10 @@ class CompetitionPageParserTest {
     @Test
     void testParseEvent_MissingResultUrl() {
         // Arrange - используем второй ряд, где нет кнопки результатов
-        Element row = sampleDocument.select("div#timetable-151223 table tbody tr").get(1);
+        var row = sampleDocument.select("div#timetable-151223 table tbody tr").get(1);
 
         // Act
-        EventEntity event = competitionPageParser.parseEvent(row);
+        var event = competitionPageParser.parseEvent(row);
 
         // Assert
         assertEquals("11:00", event.getTime());
@@ -203,11 +203,11 @@ class CompetitionPageParserTest {
     @Test
     void testParseEvent_MalformedHTML() {
         // Arrange - создаем элемент с неполными данными
-        Document malformedDoc = Jsoup.parse("<html><body><table><tbody><tr><td>09:00</td></tr></tbody></table></body></html>");
-        Element malformedRow = malformedDoc.select("tr").first();
+        var malformedDoc = Jsoup.parse("<html><body><table><tbody><tr><td>09:00</td></tr></tbody></table></body></html>");
+        var malformedRow = malformedDoc.select("tr").first();
 
         // Act
-        EventEntity event = competitionPageParser.parseEvent(malformedRow);
+        var event = competitionPageParser.parseEvent(malformedRow);
 
         // Assert - проверяем что парсер не упадет при некорректных данных
         assertEquals("09:00", event.getTime());

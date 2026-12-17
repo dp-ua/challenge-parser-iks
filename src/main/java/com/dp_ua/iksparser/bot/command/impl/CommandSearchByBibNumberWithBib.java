@@ -28,8 +28,8 @@ public class CommandSearchByBibNumberWithBib extends BaseCommand {
 
     @Override
     protected void perform(Message message) {
-        String chatId = message.getChatId();
-        String commandArgument = getCommandArgumentString(message.getMessageText());
+        var chatId = message.getChatId();
+        var commandArgument = getCommandArgumentString(message.getMessageText());
         competitionFacade.searchingByBibNumber(chatId, commandArgument, message.getEditMessageId());
     }
 

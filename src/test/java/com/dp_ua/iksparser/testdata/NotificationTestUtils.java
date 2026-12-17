@@ -1,4 +1,4 @@
-package com.dp_ua.iksparser.dba.repository;
+package com.dp_ua.iksparser.testdata;
 
 import java.time.LocalDateTime;
 
@@ -61,7 +61,7 @@ public class NotificationTestUtils {
      * Creates a test ParticipantEntity with default values
      */
     public static ParticipantEntity createTestParticipant() {
-        ParticipantEntity participant = new ParticipantEntity();
+        var participant = new ParticipantEntity();
         participant.setName(TEST_PARTICIPANT_NAME_1);
         participant.setSurname(TEST_PARTICIPANT_SURNAME_1);
         participant.setTeam(TEST_PARTICIPANT_TEAM);
@@ -75,7 +75,7 @@ public class NotificationTestUtils {
      * Creates a test ParticipantEntity with custom name and surname
      */
     public static ParticipantEntity createTestParticipant(String name, String surname) {
-        ParticipantEntity participant = new ParticipantEntity();
+        var participant = new ParticipantEntity();
         participant.setName(name);
         participant.setSurname(surname);
         participant.setTeam(TEST_PARTICIPANT_TEAM);
@@ -89,7 +89,7 @@ public class NotificationTestUtils {
      * Creates a test CompetitionEntity with default values
      */
     public static CompetitionEntity createTestCompetition() {
-        CompetitionEntity competition = new CompetitionEntity();
+        var competition = new CompetitionEntity();
         competition.setId(COMPETITION_ID);
         competition.setName(TEST_COMPETITION_NAME_1);
         competition.setCity(TEST_COMPETITION_LOCATION);
@@ -98,11 +98,17 @@ public class NotificationTestUtils {
         return competition;
     }
 
+    public static CompetitionEntity createTestCompetition(long id, String name) {
+        var competition = createTestCompetition(name);
+        competition.setId(id);
+        return competition;
+    }
+
     /**
      * Creates a test CompetitionEntity with custom name
      */
     public static CompetitionEntity createTestCompetition(String name) {
-        CompetitionEntity competition = new CompetitionEntity();
+        var competition = new CompetitionEntity();
         competition.setName(name);
         competition.setCity(TEST_COMPETITION_LOCATION);
         competition.setUrl(TEST_COMPETITION_URL);
@@ -114,7 +120,7 @@ public class NotificationTestUtils {
      * Creates a test HeatEntity with default values
      */
     public static HeatEntity createTestHeat() {
-        HeatEntity heat = new HeatEntity();
+        var heat = new HeatEntity();
         heat.setName(TEST_HEAT_NAME);
         return heat;
     }
@@ -123,6 +129,19 @@ public class NotificationTestUtils {
         var day = new DayEntity();
         day.setDayName("День 1");
         return day;
+    }
+
+    public static DayEntity createDay(String dayName) {
+        var day = createDay();
+        day.setDayName(dayName);
+        return day;
+    }
+
+    /**
+     * Creates a test EventEntity with the given name, time and result url (null or empty: no result yet)
+     */
+    public static EventEntity createTestEvent(String eventName, String time, String resultUrl) {
+        return new EventEntity(time, eventName, "Men", "Final", TEST_COMPETITION_URL, resultUrl);
     }
 
     /**
@@ -143,7 +162,7 @@ public class NotificationTestUtils {
      * Creates a test HeatLineEntity with default values
      */
     public static HeatLineEntity createTestHeatLine(ParticipantEntity participant, HeatEntity heat) {
-        HeatLineEntity heatLine = new HeatLineEntity();
+        var heatLine = new HeatLineEntity();
         heatLine.setParticipant(participant);
         heatLine.setHeat(heat);
         heatLine.setLane(TEST_HEAT_LINE_LANE_1);
@@ -160,7 +179,7 @@ public class NotificationTestUtils {
             String lane,
             String bib
     ) {
-        HeatLineEntity heatLine = new HeatLineEntity();
+        var heatLine = new HeatLineEntity();
         heatLine.setParticipant(participant);
         heatLine.setHeat(heat);
         heatLine.setLane(lane);
@@ -183,6 +202,26 @@ public class NotificationTestUtils {
                 .status(NotificationStatus.NEW)
                 .retryCount(DEFAULT_RETRY_COUNT)
                 .build();
+    }
+
+    /** A NEW notification with an id whose heat line sits in a full chain up to the competition. */
+    public static NotificationQueueEntity createLinkedNotification(
+            String chatId,
+            long id,
+            CompetitionEntity competition
+    ) {
+        var day = DayTestUtils.day(1, competition);
+        var event = createTestEvent();
+        event.setDay(day);
+        day.addEvent(event);
+        var heat = createTestHeat();
+        heat.setEvent(event);
+        var participant = createTestParticipant();
+        var heatLine = createTestHeatLine(participant, heat);
+        heatLine.setHeat(heat);
+        var notification = createTestNotification(chatId, participant, heatLine);
+        notification.setId(id);
+        return notification;
     }
 
     /**

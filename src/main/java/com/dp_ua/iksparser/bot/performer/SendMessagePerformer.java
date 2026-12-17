@@ -1,9 +1,13 @@
 package com.dp_ua.iksparser.bot.performer;
 
+import java.io.Serializable;
+import java.util.Objects;
+
 import org.springframework.context.ApplicationListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
+import org.telegram.telegrambots.meta.api.methods.BotApiMethod;
 import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
 import org.telegram.telegrambots.meta.api.methods.send.SendChatAction;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -15,6 +19,8 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import com.dp_ua.iksparser.bot.Bot;
 import com.dp_ua.iksparser.bot.abilities.subscribe.SubscribeFacade;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
+import com.dp_ua.iksparser.bot.event.SendMessageEvent.MsgType;
+import com.dp_ua.iksparser.exception.UserBlockedBotException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,9 +30,16 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class SendMessagePerformer implements ApplicationListener<SendMessageEvent> {
 
+    private static final String BOT_BLOCKED = "[403] Forbidden: bot was blocked by the user";
+
     private final Bot bot;
     private final SubscribeFacade subscriptions;
 
+    /**
+     * Sends the request to Telegram. The outcome is reported through {@link SendMessageEvent#getDelivery()}: the
+     * notification queue waits for it to decide between "sent" and "try again". A user who blocked the bot is not an
+     * error to rethrow: the chat is unsubscribed and the delivery fails with {@link UserBlockedBotException}.
+     */
     @Override
     @Async
     public void onApplicationEvent(SendMessageEvent event) {
@@ -34,48 +47,92 @@ public class SendMessagePerformer implements ApplicationListener<SendMessageEven
         log.debug("SendMessageEvent. Type: {}, Message:{}",
                 event.getMsgType(),
                 event.getMessage().toString().replace("\n", " "));
-        Message result = null;
-        String chatId = null;
         try {
-            switch (event.getMsgType()) {
-                case SEND_MESSAGE:
-                    chatId = ((SendMessage) event.getMessage()).getChatId();
-                    result = bot.execute((SendMessage) event.getMessage());
-                    break;
-                case EDIT_MESSAGE:
-                    bot.execute((EditMessageText) event.getMessage());
-                    break;
-                case CHAT_ACTION:
-                    bot.execute((SendChatAction) event.getMessage());
-                    break;
-                case ANSWER_CALLBACK_QUERY:
-                    bot.execute((AnswerCallbackQuery) event.getMessage());
-                    break;
-                case DELETE_MESSAGE:
-                    bot.execute((DeleteMessage) event.getMessage());
-                    break;
-                case SET_MY_COMMANDS:
-                    bot.execute((SetMyCommands) event.getMessage());
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unknown msgType: " + event.getMsgType());
-            }
+            send(event);
+        } catch (UserBlockedBotException e) {
+            reportFailure(event, e);
+            return;
+        } catch (RuntimeException e) {
+            reportFailure(event, e);
+            throw e;
+        }
+        if (Objects.nonNull(event.getDelivery())) {
+            event.getDelivery().complete(null);
+        }
+    }
+
+    private void send(SendMessageEvent event) {
+        var call = toCall(event);
+        Serializable result;
+        try {
+            result = call.request().send();
         } catch (TelegramApiException e) {
-            log.error("TelegramApiException: {}", e.getMessage());
-            if ("[403] Forbidden: bot was blocked by the user".equals(e.getMessage())) {
-                log.info("User blocked bot. ChatId: {}", chatId);
+            throw refusal(call.chatId(), e);
+        }
+        if (event.getMsgType() == MsgType.SEND_MESSAGE && result instanceof Message sent) {
+            log.info("Message sent. id:{},chatId:{}", sent.getMessageId(), call.chatId());
+            log.debug("Sent text: {}", Objects.toString(sent.getText(), "").replace("\n", " "));
+        }
+    }
+
+    /** Telegram refused the request: a blocked bot is an expected outcome, everything else is an error. */
+    private RuntimeException refusal(String chatId, TelegramApiException e) {
+        if (BOT_BLOCKED.equals(e.getMessage())) {
+            log.info("User blocked bot. ChatId: {}", chatId);
+            if (Objects.nonNull(chatId)) {
                 subscriptions.unsubscribe(chatId);
-                return;
             }
-            throw new RuntimeException(e);
+            return new UserBlockedBotException(e.getMessage());
         }
-        if (result != null) {
-            log.info("Message sent. id:{},chatId:{}", result.getMessageId(), chatId);
-            log.debug("Sent text: {}", result.getText().replace("\n", " "));
-            // todo тут можно фиксировать результаты отправки сообщений
-            /*   возможно необходимо будет сохранять айди сообщений для последующего удаления/редактирования
-             */
+        log.error("TelegramApiException: {}", e.getMessage());
+        return new RuntimeException(e);
+    }
+
+    private static void reportFailure(SendMessageEvent event, RuntimeException failure) {
+        if (Objects.nonNull(event.getDelivery())) {
+            // the caller sees the Telegram error itself, not the wrapper
+            event.getDelivery().completeExceptionally(
+                    failure.getCause() instanceof TelegramApiException ? failure.getCause() : failure);
         }
+    }
+
+    /** Turns the event into the Telegram call and the chat it goes to, with one look at the type of the event. */
+    private TelegramCall toCall(SendMessageEvent event) {
+        var request = event.getMessage();
+        return switch (event.getMsgType()) {
+            case SEND_MESSAGE -> {
+                var message = (SendMessage) request;
+                yield call(message.getChatId(), message);
+            }
+            case EDIT_MESSAGE -> {
+                var message = (EditMessageText) request;
+                yield call(message.getChatId(), message);
+            }
+            case DELETE_MESSAGE -> {
+                var message = (DeleteMessage) request;
+                yield call(message.getChatId(), message);
+            }
+            case CHAT_ACTION -> {
+                var message = (SendChatAction) request;
+                yield call(message.getChatId(), message);
+            }
+            // these requests carry no chat
+            case ANSWER_CALLBACK_QUERY -> call(null, (AnswerCallbackQuery) request);
+            case SET_MY_COMMANDS -> call(null, (SetMyCommands) request);
+        };
+    }
+
+    private <T extends Serializable> TelegramCall call(String chatId, BotApiMethod<T> method) {
+        return new TelegramCall(chatId, () -> bot.execute(method));
+    }
+
+    @FunctionalInterface
+    private interface TelegramRequest {
+        Serializable send() throws TelegramApiException;
+    }
+
+    /** What to send and to which chat; the chat is null for requests that do not belong to one. */
+    private record TelegramCall(String chatId, TelegramRequest request) {
     }
 
 }

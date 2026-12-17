@@ -1,6 +1,7 @@
 package com.dp_ua.iksparser.dba.entity;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -83,10 +84,10 @@ public class NotificationQueueEntity extends DomainElement {
     @Override
     protected void onCreate() {
         super.onCreate();
-        if (status == null) {
+        if (Objects.isNull(status)) {
             status = NotificationStatus.NEW;
         }
-        if (retryCount == null) {
+        if (Objects.isNull(retryCount)) {
             retryCount = 0;
         }
     }

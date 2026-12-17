@@ -17,10 +17,10 @@ class CommandShowFindAllParticipantsTest {
     void shouldGenerateCallBackCommand() {
         // given
         int page = 1;
-        String search = "search";
-        String expected = "/salps {\"pg\":\"1\",\"sh\":\"search\"}";
+        var search = "search";
+        var expected = "/salps {\"pg\":\"1\",\"sh\":\"search\"}";
         // when
-        String actual = CommandShowFindAllParticipants.getCallbackCommand(page, search);
+        var actual = CommandShowFindAllParticipants.getCallbackCommand(page, search);
         // then
         assertEquals(expected, actual);
     }
@@ -29,9 +29,9 @@ class CommandShowFindAllParticipantsTest {
     void shouldGenerateStateText() {
         // given
         int page = 1;
-        String expected = "/salps {\"pg\":\"1\",\"sh\":\"{}\"}";
+        var expected = "/salps {\"pg\":\"1\",\"sh\":\"{}\"}";
         // when
-        String actual = CommandShowFindAllParticipants.getStateText(page);
+        var actual = CommandShowFindAllParticipants.getStateText(page);
         // then
         assertEquals(expected, actual);
     }

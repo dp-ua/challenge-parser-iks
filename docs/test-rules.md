@@ -20,6 +20,20 @@ shapes, search, notification building, URL change handling.
 - No network: the site is never called from a test. Parser tests read saved HTML from `src/test/resources` (keep fixtures
   small, anonymize personal data).
 
+## Style of test code
+
+- Local variables are declared with `var` (the type is visible from the right side or from the factory name).
+- Entities, DTOs and other fixtures are created only through test utility classes (`<Family>TestUtils`, for example
+  `CompetitionTestUtils.competition()`, `...withUrl(url)`): no `new XEntity()` plus a chain of setters in a test body. A test
+  sets only the field that matters for it, through a factory variant or a small `with...` helper.
+- Compare whole objects, not field by field: `assertThat(actual).isEqualTo(expected)` when the class has a meaningful
+  `equals`, otherwise `usingRecursiveComparison().ignoringFields("id", "created", "updated")`. Field assertions stay only when
+  a single field is the point of the test (a status, a counter).
+- Null and emptiness checks in assertions go through AssertJ (`isNull()`, `isNotNull()`, `isEmpty()`), in test helpers
+  through `Objects`, `StringUtils`, `CollectionUtils`; no `== null` / `!= null`.
+- Mocks: `@ExtendWith(MockitoExtension.class)`, `@Mock`/`@InjectMocks`; verify the interaction that is the behaviour
+  (`verify(queue).enqueue(id)`), not every call.
+
 ## Test data
 
 - Do not repeat long entity set-ups in test bodies: use small helper factories (`NotificationTestUtils` is the example),

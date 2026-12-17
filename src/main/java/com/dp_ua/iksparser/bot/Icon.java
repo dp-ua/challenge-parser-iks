@@ -94,8 +94,8 @@ public enum Icon {
     }
 
     public static String getIconicNumber(int number) {
-        String stringNumber = String.valueOf(number);
-        StringBuilder sb = new StringBuilder();
+        var stringNumber = String.valueOf(number);
+        var sb = new StringBuilder();
         if (number == 10) {
             return TEN.toString();
         }

@@ -21,7 +21,7 @@ class ResponseSearchByBibNumberTest {
 
     @Test
     public void shouldNotThrowException() {
-        CompetitionEntity competition = new CompetitionEntity();
+        var competition = new CompetitionEntity();
 
         assertDoesNotThrow(() -> generator.getContainer(competition));
     }

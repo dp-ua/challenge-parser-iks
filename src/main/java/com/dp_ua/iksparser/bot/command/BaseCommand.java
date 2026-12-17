@@ -7,6 +7,8 @@ import static com.dp_ua.iksparser.bot.command.CommandArgumentName.PAGE;
 import static com.dp_ua.iksparser.bot.command.CommandArgumentName.PARTICIPANT_ID;
 import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
+import java.util.Objects;
+
 import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -59,17 +61,17 @@ public abstract class BaseCommand implements CommandInterface {
     }
 
     private void informUserAboutNotImplemented(Message message) {
-        String chatId = message.getChatId();
-        ResponseContentGenerator generator = responseContentFactory.getContentForResponse(NOT_IMPLEMENTED);
-        ResponseContainer container = generator.getContainer();
+        var chatId = message.getChatId();
+        var generator = responseContentFactory.getContentForResponse(NOT_IMPLEMENTED);
+        var container = generator.getContainer();
 
-        SendMessageEvent sendMessageEvent = SERVICE.getSendMessageEvent(chatId, null, container);
+        var sendMessageEvent = SERVICE.getSendMessageEvent(chatId, null, container);
         publisher.publishEvent(sendMessageEvent);
     }
 
     private void performAction(Message message) {
         try {
-            String arguments = getCommandArgumentString(message.getMessageText());
+            var arguments = getCommandArgumentString(message.getMessageText());
             actionController.getActionType(arguments).ifPresent(actionType ->
                     actionController.performAction(actionType, message.getChatId(), arguments)
             );
@@ -80,9 +82,9 @@ public abstract class BaseCommand implements CommandInterface {
 
     protected void sendCallbackForMessage(Message message, String text) {
         if (message.hasCallbackQuery()) {
-            String callBackQueryId = message.getCallBackQueryId();
-            SendMessageEvent answerCallbackQuery = SERVICE.getAnswerCallbackQuery(callBackQueryId, text);
-            if (answerCallbackQuery != null) {
+            var callBackQueryId = message.getCallBackQueryId();
+            var answerCallbackQuery = SERVICE.getAnswerCallbackQuery(callBackQueryId, text);
+            if (Objects.nonNull(answerCallbackQuery)) {
                 log.debug("answerCallbackQuery: {}", answerCallbackQuery);
                 publisher.publishEvent(answerCallbackQuery);
             }
@@ -90,12 +92,12 @@ public abstract class BaseCommand implements CommandInterface {
     }
 
     protected int getCommandArgument(String text) {
-        String argument = getCommandArgumentString(text);
+        var argument = getCommandArgumentString(text);
         return argument.isEmpty() ? DEFAULT_NO_PAGE_ARGUMENT : Integer.parseInt(argument);
     }
 
     protected String parseArgumentFromFullText(String text, CommandArgumentName argumentName) {
-        String arguments = getCommandArgumentString(text);
+        var arguments = getCommandArgumentString(text);
         if (arguments.startsWith("{")) {
             return jSonReader.getVal(arguments, argumentName.getValue());  // pass the arguments, not text
         }
@@ -103,9 +105,9 @@ public abstract class BaseCommand implements CommandInterface {
     }
 
     protected String getCommandArgumentString(String text) {
-        String commandPattern = "/" + command() + "(?:@[\\w_]+)?"; // Команда может заканчиваться суффиксом @Bot_name
+        var commandPattern = "/" + command() + "(?:@[\\w_]+)?"; // Команда может заканчиваться суффиксом @Bot_name
         if (text.matches(commandPattern + "(\\s|\\n).*")) { // Учитываем пробел или символ новой строки как разделитель
-            String argument = text.replaceFirst(commandPattern, "").trim(); // Убираем команду и ее суффикс, если есть
+            var argument = text.replaceFirst(commandPattern, "").trim(); // Убираем команду и ее суффикс, если есть
             return argument.isEmpty() ? "" : argument;
         }
         return "";

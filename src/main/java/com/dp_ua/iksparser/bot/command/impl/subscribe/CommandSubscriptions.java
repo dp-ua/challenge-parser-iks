@@ -39,7 +39,7 @@ public class CommandSubscriptions extends BaseCommand {
 
     @Override
     protected void perform(Message message) {
-        String chatId = message.getChatId();
+        var chatId = message.getChatId();
         long commandArgument = getCommandArgument(message.getMessageText());
         subscribeFacade.showSubscriptions(chatId, commandArgument, message.getEditMessageId());
     }

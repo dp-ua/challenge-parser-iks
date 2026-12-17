@@ -15,8 +15,8 @@ class CommandCompetitionsTest {
 
     @Test
     void shouldReturnCorrectCallbackCommand() {
-        String expected = "/competitions {\"pg\":\"1\"}";
-        String actual = CommandCompetitions.getCallbackCommand(1);
+        var expected = "/competitions {\"pg\":\"1\"}";
+        var actual = CommandCompetitions.getCallbackCommand(1);
         assertEquals(expected, actual);
     }
 }

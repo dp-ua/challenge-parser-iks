@@ -33,7 +33,7 @@ public class ResponseFindParticipantInCompetitionTest {
     @Test
     public void shouldAcceptArgs_AndNotThrowException() {
         prepareMocks();
-        List<HeatLineEntity> heatLines = List.of(new HeatLineEntity());
+        var heatLines = List.of(new HeatLineEntity());
         boolean subscribed = true;
         assertDoesNotThrow(() -> response.getContainer(participant, competition, heatLines, subscribed));
     }

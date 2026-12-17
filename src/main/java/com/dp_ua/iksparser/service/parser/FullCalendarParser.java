@@ -2,6 +2,7 @@ package com.dp_ua.iksparser.service.parser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.jsoup.nodes.Document;
@@ -10,7 +11,7 @@ import org.jsoup.select.Elements;
 import org.springframework.stereotype.Component;
 
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.service.Downloader;
 
 import lombok.RequiredArgsConstructor;
@@ -31,16 +32,16 @@ public class FullCalendarParser implements MainParserService {
     @Override
     public List<CompetitionEntity> parseCompetitions(int year) throws ParsingException {
         log.debug("Start parsing competitions for year: {}", year);
-        Document document = downloadDocument(year);
+        var document = downloadDocument(year);
         List<CompetitionEntity> result = new ArrayList<>();
-        if (document != null) {
+        if (Objects.nonNull(document)) {
             result = getParsedCompetitions(document);
         }
         return result;
     }
 
     private List<CompetitionEntity> getParsedCompetitions(Document document) {
-        Elements allRows = document
+        var allRows = document
                 .select("table")
                 .get(0)
                 .select("tbody tr");
@@ -52,8 +53,8 @@ public class FullCalendarParser implements MainParserService {
     }
 
     private static CompetitionEntity getCompetitionEntity(Element row) {
-        Elements cells = row.getElementsByTag("td");
-        CompetitionEntity competition = new CompetitionEntity();
+        var cells = row.getElementsByTag("td");
+        var competition = new CompetitionEntity();
         competition.setStatus(cells.get(0).text());
         competition.setBeginDate(cells.get(1).text());
         competition.setEndDate(cells.get(2).text());
@@ -65,10 +66,10 @@ public class FullCalendarParser implements MainParserService {
     }
 
     private Elements getFilteredCells(Elements rows) {
-        Elements result = new Elements();
+        var result = new Elements();
         boolean ignore = true;
         for (Element row : rows) {
-            Elements tds = row.getElementsByTag("td");
+            var tds = row.getElementsByTag("td");
             if (ignore) {
                 if ("Легка атлетика".contains(tds.get(0).text())) {
                     ignore = false;
@@ -84,7 +85,7 @@ public class FullCalendarParser implements MainParserService {
     }
 
     private Document downloadDocument(int year) throws ParsingException {
-        String url = getURL(year);
+        var url = getURL(year);
         log.debug("Start parsing competitions from url: {}", url);
         return downloader.getDocument(url);
     }

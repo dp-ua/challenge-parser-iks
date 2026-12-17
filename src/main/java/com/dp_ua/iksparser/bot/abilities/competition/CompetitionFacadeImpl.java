@@ -7,13 +7,18 @@ import static com.dp_ua.iksparser.bot.Icon.NUMBER;
 import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.FIND_PARTICIPANT_IN_COMPETITION;
 import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.SEARCH_BY_BIB_NUMBER;
 import static com.dp_ua.iksparser.configuration.Constants.BIB;
+import static com.dp_ua.iksparser.configuration.Constants.BIB_REGEX;
 import static com.dp_ua.iksparser.configuration.Constants.COACH_NAME;
 import static com.dp_ua.iksparser.configuration.Constants.COMPETITIONS_PAGE_SIZE;
+import static com.dp_ua.iksparser.configuration.Constants.ID;
 import static com.dp_ua.iksparser.configuration.Constants.INPUT_BIB;
 import static com.dp_ua.iksparser.configuration.Constants.INPUT_SURNAME;
 import static com.dp_ua.iksparser.configuration.Constants.MAX_CHUNK_SIZE;
 import static com.dp_ua.iksparser.configuration.Constants.MAX_PARTICIPANTS_SIZE_TO_FIND;
+import static com.dp_ua.iksparser.configuration.Constants.MIN_SURNAME_LENGTH;
 import static com.dp_ua.iksparser.configuration.Constants.NAME;
+import static com.dp_ua.iksparser.configuration.Constants.PAUSE_BEFORE_PROMPT_MS;
+import static com.dp_ua.iksparser.configuration.Constants.SURNAME_REGEX;
 import static com.dp_ua.iksparser.service.MessageCreator.END_LINE;
 import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
@@ -22,7 +27,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import org.springframework.data.domain.Page;
@@ -56,8 +61,7 @@ import com.dp_ua.iksparser.dba.service.CoachService;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.HeatLineService;
 import com.dp_ua.iksparser.dba.service.ParticipantService;
-import com.dp_ua.iksparser.exeption.ParsingException;
-import com.dp_ua.iksparser.service.YearRange;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.service.parser.MainParserService;
 
 import lombok.RequiredArgsConstructor;
@@ -83,7 +87,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     public void showCompetitions(String chatId, int pageNumber, Integer editMessageId) {
         log.info("showCompetitions. Page {}, chatId:{} ", pageNumber, chatId);
         sendTypingAction(chatId);
-        Page<CompetitionEntity> content = getCompetitionsPage(pageNumber);
+        var content = getCompetitionsPage(pageNumber);
         publishEvent(getMessageForCompetitions(content, chatId, editMessageId));
     }
 
@@ -101,8 +105,8 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
         sendTypingAction(chatId);
 
         handleCompetition(chatId, competitionId, editMessageId, competition -> {
-            StringBuilder sb = new StringBuilder();
-            boolean competitionFilled = competition.isFilled();
+            var sb = new StringBuilder();
+            var competitionFilled = competition.isFilled();
             sb.append(competitionView.info(competition));
             if (competitionFilled) {
                 sb
@@ -112,7 +116,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
                 sb
                         .append(competitionView.notFilledInfo());
             }
-            InlineKeyboardMarkup keyboard = getCompetitionDetailsKeyboard(competition, competitionFilled);
+            var keyboard = getCompetitionDetailsKeyboard(competition, competitionFilled);
 
             publishEvent(prepareSendMessageEvent(
                     chatId,
@@ -128,11 +132,11 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
         log.info("startSearchByBibNumber. CommandArgument {}, chatId:{} ", bibNumber, chatId);
         sendTypingAction(chatId);
 
-        ResponseContentGenerator contentGenerator = contentFactory.getContentForResponse(SEARCH_BY_BIB_NUMBER);
+        var contentGenerator = contentFactory.getContentForResponse(SEARCH_BY_BIB_NUMBER);
 
         handleCompetition(chatId, bibNumber, editMessageId, competition -> {
-            ResponseContainer content = contentGenerator.getContainer(competition);
-            long competitionId = competition.getId();
+            var content = contentGenerator.getContainer(competition);
+            var competitionId = competition.getId();
             setStateForSearchingByBibNumber(chatId, competitionId);
             publishTextMessage(chatId, content.getMessageText(), content.getKeyboard());
         });
@@ -144,7 +148,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
         sendTypingAction(chatId);
 
         handleCompetition(chatId, commandArgument, editMessageId, competition -> {
-            long competitionId = competition.getId();
+            var competitionId = competition.getId();
             setStateForSearchingByName(chatId, competitionId);
             publishTextMessage(chatId, searchView.findByName(competition), competitionView.getBackToCompetitionKeyboard(competition));
         });
@@ -163,24 +167,24 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     public void searchingByBibNumber(String chatId, String commandArgument, Integer editMessageId) {
         sendTypingAction(chatId);
 
-        long competitionId = parseID(commandArgument);
-        String bib = parseBib(commandArgument);
+        var competitionId = parseID(commandArgument);
+        var bib = parseBib(commandArgument);
 
         log.info("searchingByBibNumber. CompetitionId: {}, bib: {}, chatId: {}", competitionId, bib, chatId);
 
-        CompetitionEntity competition = competitionService.findById(competitionId);
+        var competition = competitionService.findById(competitionId);
 
         setStateForSearchingByBibNumber(chatId, competitionId);
 
         if (isNotValidInputBibConditions(chatId, competition, competitionId, bib)) return;
 
-        List<HeatLineEntity> heatLines = heatLineService.getHeatLinesInCompetitionByBib(competition.getId(), bib);
+        var heatLines = heatLineService.getHeatLinesInCompetitionByBib(competition.getId(), bib);
 
         if (heatLines.isEmpty()) {
             publishTextMessage(chatId, "Учасників з номером " + bib + " не знайдено", null);
         }
 
-        Map<ParticipantEntity, List<HeatLineEntity>> separatedParticipantsAndHeatLines = getSeparatedParticipantsAndHeatLines(heatLines);
+        var separatedParticipantsAndHeatLines = getSeparatedParticipantsAndHeatLines(heatLines);
 
         if (separatedParticipantsAndHeatLines.size() > MAX_PARTICIPANTS_SIZE_TO_FIND) {
             publishEvent(prepareSendMessageEvent(
@@ -201,12 +205,12 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
                                                             ParticipantEntity participant,
                                                             List<HeatLineEntity> participantHeatLines,
                                                             CompetitionEntity competition) {
-        boolean subscribed = subscribeFacade.isSubscribed(chatId, participant);
+        var subscribed = subscribeFacade.isSubscribed(chatId, participant);
 
-        ResponseContainer container = contentFactory.getContentForResponse(FIND_PARTICIPANT_IN_COMPETITION)
+        var container = contentFactory.getContentForResponse(FIND_PARTICIPANT_IN_COMPETITION)
                 .getContainer(participant, competition, participantHeatLines, subscribed);
 
-        SendMessageEvent sendMessageEvent = prepareSendMessageEvent(chatId, editMessageId, container);
+        var sendMessageEvent = prepareSendMessageEvent(chatId, editMessageId, container);
 
         publishEvent(sendMessageEvent);
     }
@@ -217,13 +221,13 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
         log.info("showAthleteCompetitionParticipationDetails. ParticipantId: {}, competitionId: {}, chatId: {}", participantId, competitionId,
                 chatId);
 
-        Optional<ParticipantEntity> participant = participantService.findById(participantId);
-        CompetitionEntity competition = competitionService.findById(competitionId);
-        if (participant.isEmpty() || competition == null) {
+        var participant = participantService.findById(participantId);
+        var competition = competitionService.findById(competitionId);
+        if (participant.isEmpty() || Objects.isNull(competition)) {
             throw new IllegalArgumentException("Participant:%s or competition:%s not found"
                     .formatted(participantId, competitionId));
         }
-        List<HeatLineEntity> heatlines = heatLineService.getHeatLinesInCompetitionByParticipantId(competitionId, participantId);
+        var heatlines = heatLineService.getHeatLinesInCompetitionByParticipantId(competitionId, participantId);
 
         showAthleteCompetitionParticipationDetails(chatId, editMessageId, participant.get(), heatlines, competition);
     }
@@ -231,7 +235,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     // todo move to utils
     // todo add normalisation and validation
     private long parseID(String commandArgument) {
-        return Long.parseLong(jSonReader.getVal(commandArgument, "id"));
+        return Long.parseLong(jSonReader.getVal(commandArgument, ID));
     }
 
     private String parseName(String commandArgument) {
@@ -252,16 +256,16 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     public void searchingByName(String chatId, String commandArgument, Integer editMessageId) {
         sendTypingAction(chatId);
 
-        long competitionId = parseID(commandArgument);
-        String name = parseName(commandArgument);
+        var competitionId = parseID(commandArgument);
+        var name = parseName(commandArgument);
         log.info("searchingByName. CompetitionId: {}, name: {}, chatId: {}", competitionId, name, chatId);
 
-        CompetitionEntity competition = competitionService.findById(competitionId);
+        var competition = competitionService.findById(competitionId);
         setStateForSearchingByName(chatId, competitionId);
 
         if (isNotValidInputNameConditions(chatId, competition, competitionId, name)) return;
 
-        List<HeatLineEntity> allHeatLines = heatLineService.getHeatLinesInCompetitionByParticipantSurname(
+        var allHeatLines = heatLineService.getHeatLinesInCompetitionByParticipantSurname(
                 competition.getId(),
                 name
         );
@@ -271,7 +275,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
             return;
         }
 
-        Map<ParticipantEntity, List<HeatLineEntity>> participantHeatLinesMap = getSeparatedParticipantsAndHeatLines(allHeatLines);
+        var participantHeatLinesMap = getSeparatedParticipantsAndHeatLines(allHeatLines);
 
         if (participantHeatLinesMap.size() > MAX_PARTICIPANTS_SIZE_TO_FIND) {
             publishEvent(prepareSendMessageEvent(
@@ -289,10 +293,10 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private static Map<ParticipantEntity, List<HeatLineEntity>> getSeparatedParticipantsAndHeatLines(List<HeatLineEntity> heatLines) {
-        Map<ParticipantEntity, List<HeatLineEntity>> participantHeatLinesMap = new HashMap<>();
+        var participantHeatLinesMap = new HashMap<ParticipantEntity, List<HeatLineEntity>>();
         heatLines.forEach(heatLine -> {
-            ParticipantEntity participant = heatLine.getParticipant();
-            List<HeatLineEntity> participantHeatLines =
+            var participant = heatLine.getParticipant();
+            var participantHeatLines =
                     participantHeatLinesMap.computeIfAbsent(participant, k -> new ArrayList<>());
             participantHeatLines.add(heatLine);
         });
@@ -302,12 +306,12 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
 
     private void publishFindMore(String chatId, CompetitionEntity competition, String text) {
         try {
-            Thread.sleep(100);
+            Thread.sleep(PAUSE_BEFORE_PROMPT_MS);
         } catch (InterruptedException e) {
             log.error("Thread interrupted", e);
             Thread.currentThread().interrupt();
         }
-        InlineKeyboardMarkup keyboard = competitionView.getBackToCompetitionKeyboard(competition);
+        var keyboard = competitionView.getBackToCompetitionKeyboard(competition);
         publishEvent(prepareSendMessageEvent(
                 chatId,
                 null,
@@ -324,7 +328,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
         sendTypingAction(chatId);
 
         handleCompetition(chatId, commandArgument, editMessageId, competition -> {
-            long competitionId = competition.getId();
+            var competitionId = competition.getId();
             setStateSearchingByCoach(chatId, competitionId);
             publishTextMessage(
                     chatId,
@@ -344,17 +348,17 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     public void searchingByCoachWithName(String chatId, String commandArgument, Integer editMessageId) {
         sendTypingAction(chatId);
 
-        long competitionId = parseID(commandArgument);
-        String coachName = parseCoachName(commandArgument);
+        var competitionId = parseID(commandArgument);
+        var coachName = parseCoachName(commandArgument);
         log.info("searchingByCoachWithName. CompetitionId: {}, coachName: {}, chatId: {}", competitionId, coachName, chatId);
 
-        CompetitionEntity competition = competitionService.findById(competitionId);
+        var competition = competitionService.findById(competitionId);
 
         setStateSearchingByCoach(chatId, competitionId);
 
         if (isNotValidInputNameConditions(chatId, competition, competitionId, coachName)) return;
 
-        List<CoachEntity> foundCoaches = coachService.searchByNamePartialMatch(coachName);
+        var foundCoaches = coachService.searchByNamePartialMatch(coachName);
         if (isNotFoundCoaches(foundCoaches, coachName)) {
             publishEvent(prepareSendMessageEvent(
                     chatId, editMessageId,
@@ -363,9 +367,9 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
             return;
         }
 
-        Map<CoachEntity, List<HeatLineEntity>> coachHeatLinesMap = new HashMap<>();
+        var coachHeatLinesMap = new HashMap<CoachEntity, List<HeatLineEntity>>();
         foundCoaches.forEach(coach -> {
-            List<HeatLineEntity> coachHeatLines = heatLineService.getHeatLinesInCompetitionWhereCoachIs(
+            var coachHeatLines = heatLineService.getHeatLinesInCompetitionWhereCoachIs(
                     competition.getId(),
                     coach.getId()
             );
@@ -378,10 +382,10 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
             return;
         }
         coachHeatLinesMap.forEach((coach, coachHeatLines) -> {
-            Map<ParticipantEntity, List<HeatLineEntity>> participantHeatLinesMap = getSeparatedParticipantsAndHeatLines(coachHeatLines);
+            var participantHeatLinesMap = getSeparatedParticipantsAndHeatLines(coachHeatLines);
 
-            String header = searchView.foundParticipantHeader(coach, coachHeatLines, competition);
-            List<StringBuilder> participantsInfo = getParticipantsInfo(participantHeatLinesMap);
+            var header = searchView.foundParticipantHeader(coach, coachHeatLines, competition);
+            var participantsInfo = getParticipantsInfo(participantHeatLinesMap);
 
             sendChunkedMessages(chatId, header, participantsInfo);
         });
@@ -390,7 +394,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
 
 
     private void sendChunkedMessages(String chatId, String header, List<StringBuilder> participantsInfo) {
-        StringBuilder message = new StringBuilder();
+        var message = new StringBuilder();
         message.append(header);
         participantsInfo.forEach(participantInfo -> {
             if (message.toString().length() + participantInfo.toString().length() >= MAX_CHUNK_SIZE) {
@@ -414,9 +418,9 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private List<StringBuilder> getParticipantsInfo(Map<ParticipantEntity, List<HeatLineEntity>> participantHeatLinesMap) {
-        List<StringBuilder> result = new ArrayList<>();
+        var result = new ArrayList<StringBuilder>();
         participantHeatLinesMap.forEach((participant, participantHeatLines) -> {
-            StringBuilder participantInfo = new StringBuilder();
+            var participantInfo = new StringBuilder();
             participantInfo
                     .append(participantView.info(participant))
                     .append(END_LINE);
@@ -444,7 +448,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
             publishFindMore(chatId, competition, INPUT_BIB);
             return true;
         }
-        if (!bib.matches("\\d+")) {
+        if (!bib.matches(BIB_REGEX)) {
             log.warn("Bib contains invalid symbols: {}", bib);
             publishTextMessage(chatId, "Ви вказали некоректний біб-номер", null);
             publishFindMore(chatId, competition, INPUT_BIB);
@@ -454,7 +458,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private boolean isNotValidCompetition(String chatId, CompetitionEntity competition, long id) {
-        if (competition == null) {
+        if (Objects.isNull(competition)) {
             log.warn("Competition[{}] not found", id);
             publishTextMessage(chatId, "Змагання не знайдено", getBackToCompetitionsKeyboard());
             return true;
@@ -470,13 +474,13 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
             publishFindMore(chatId, competition, INPUT_SURNAME);
             return true;
         }
-        if (name.length() < 3) {
+        if (name.length() < MIN_SURNAME_LENGTH) {
             log.warn("Name is too short");
             publishTextMessage(chatId, "Ви вказали занадто коротке прізвище", null);
             publishFindMore(chatId, competition, INPUT_SURNAME);
             return true;
         }
-        if (!name.matches("[а-яА-Яa-zA-Z-ґҐєЄіІїЇ']+")) {
+        if (!name.matches(SURNAME_REGEX)) {
             log.warn("Name contains invalid symbols: {}", name);
             publishTextMessage(chatId, "Ви вказали некоректне прізвище", null);
             publishFindMore(chatId, competition, INPUT_SURNAME);
@@ -486,10 +490,10 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private InlineKeyboardMarkup getBackToCompetitionsKeyboard() {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
+        var keyboard = new InlineKeyboardMarkup();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
 
-        List<InlineKeyboardButton> row = SERVICE.getBackButton(CommandCompetitions.getCallbackCommand());
+        var row = SERVICE.getBackButton(CommandCompetitions.getCallbackCommand());
         rows.add(row);
 
         keyboard.setKeyboard(rows);
@@ -510,9 +514,9 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private InlineKeyboardMarkup getCompetitionDetailsKeyboard(CompetitionEntity competition, boolean competitionFilled) {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
-        rows.add(SERVICE.getBackButton("/competitions"));
+        var keyboard = new InlineKeyboardMarkup();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
+        rows.add(SERVICE.getBackButton("/" + CommandCompetitions.command));
         if (competitionFilled) {
             rows.add(lookAtBibNumber(competition));
             rows.add(lookAtCompetitionByNameButton(competition));
@@ -523,8 +527,8 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private List<InlineKeyboardButton> lookAtBibNumber(CompetitionEntity competition) {
-        List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var row = new ArrayList<InlineKeyboardButton>();
+        var button = SERVICE.getKeyboardButton(
                 FIND + " Пошук спортсмена по номеру " + NUMBER,
                 CommandSearchByBibNumber.getCallbackCommand(competition.getId())
         );
@@ -533,8 +537,8 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private List<InlineKeyboardButton> lookAtCompetitionByNameButton(CompetitionEntity competition) {
-        List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var row = new ArrayList<InlineKeyboardButton>();
+        var button = SERVICE.getKeyboardButton(
                 FIND + " Пошук за прізвищем спортсмена " + ATHLETE,
                 "/" + CommandSearchByName.command + " " + competition.getId()
         );
@@ -543,8 +547,8 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private List<InlineKeyboardButton> lookAtCompetitionByCoachButton(CompetitionEntity competition) {
-        List<InlineKeyboardButton> row = new ArrayList<>();
-        InlineKeyboardButton button = SERVICE.getKeyboardButton(
+        var row = new ArrayList<InlineKeyboardButton>();
+        var button = SERVICE.getKeyboardButton(
                 FIND + " Пошук за прізвищем тренера " + COACH,
                 "/" + CommandSearchByCoach.command + " " + competition.getId()
         );
@@ -555,8 +559,8 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     private SendMessageEvent getMessageForCompetitions(
             Page<CompetitionEntity> content, String chatId, Integer messageId) {
 
-        String text = competitionView.getTextForCompetitionsPage(content);
-        InlineKeyboardMarkup keyboard = competitionView.getKeyboardForCompetitionsPage(content);
+        var text = competitionView.getTextForCompetitionsPage(content);
+        var keyboard = competitionView.getKeyboardForCompetitionsPage(content);
 
         return prepareSendMessageEvent(chatId, messageId, text, keyboard);
     }
@@ -564,7 +568,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     @Override
     public synchronized void updateCompetitionsList(int year) throws ParsingException {
         log.info("Update competitions list. Year: {}", year);
-        List<CompetitionEntity> competitions = mainPageParser.parseCompetitions(year);
+        var competitions = mainPageParser.parseCompetitions(year);
         competitions
                 .forEach(competitionService::saveOrUpdate);
         competitionService.flush();
@@ -574,9 +578,9 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
 
     @Override
     public String getInfoAboutCompetitions() {
-        long allCount = competitionService.count();
-        int filledCount = competitionService.getFilledCompetitions().size();
-        YearRange yearRange = competitionService.getMinAndMaxYear();
+        var allCount = competitionService.count();
+        var filledCount = competitionService.getFilledCompetitions().size();
+        var yearRange = competitionService.getMinAndMaxYear();
 
         return competitionView.getCompetitionsInfo(allCount, filledCount, yearRange);
     }
@@ -592,8 +596,8 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
 
     private void handleCompetition(String chatId, long competitionId,
                                    Integer editMessageId, Consumer<CompetitionEntity> callback) {
-        CompetitionEntity competition = competitionService.findById(competitionId);
-        if (competition == null) {
+        var competition = competitionService.findById(competitionId);
+        if (Objects.isNull(competition)) {
             log.info("Competition[{}] not found", competitionId);
             publishEvent(
                     prepareSendMessageEvent(chatId, editMessageId, "Змагання не знайдено", getBackToCompetitionsKeyboard())

@@ -18,7 +18,7 @@ import com.dp_ua.iksparser.SpringApp;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.service.CompetitionUpdatePolicy;
 import com.dp_ua.iksparser.service.CompetitionUpdateQueue;
 import com.dp_ua.iksparser.service.UpdateBackoff;
@@ -52,7 +52,11 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
 
     @Scheduled(cron = "0 0 0/1 * * *") // update competitions list every 1 hour
     public void updateCompetitionsList() {
-        LocalDate now = LocalDate.now();
+        updateCompetitionsList(LocalDate.now());
+    }
+
+    // the site publishes the calendar of the next year in the second half of December
+    void updateCompetitionsList(LocalDate now) {
         update(now.getYear());
         if (now.getMonthValue() == 12 && now.getDayOfMonth() >= 20) {
             update(now.getYear() + 1);
@@ -68,10 +72,10 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
     }
 
     private void updateCompetitions(String job, List<CompetitionEntity> competitions) {
-        List<CompetitionEntity> canBeUpdated = competitions.stream()
+        var canBeUpdated = competitions.stream()
                 .filter(CompetitionEntity::isCanBeUpdated)
                 .toList();
-        List<CompetitionEntity> toUpdate = canBeUpdated.stream()
+        var toUpdate = canBeUpdated.stream()
                 .filter(competition -> !updatePolicy.isStale(competition))
                 .toList();
         // an empty run says nothing and repeats every few minutes, so it stays out of the INFO log
@@ -84,8 +88,8 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
 
     @Scheduled(cron = "0 0/9 10-23 * * *") // every 9 minutes check not filled events from 10 to 23
     public void checkNotFilledEvents() {
-        LocalDate today = LocalDate.now();
-        List<CompetitionEntity> competitions = competitionService.findCompetitionsWithNotFilledEvents().stream()
+        var today = LocalDate.now();
+        var competitions = competitionService.findCompetitionsWithNotFilledEvents().stream()
                 .filter(competition -> updatePolicy.isInFrequentWindow(competition, today))
                 .toList();
         updateCompetitions("not filled events", competitions);
@@ -94,10 +98,10 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
     @Scheduled(cron = "0 15 6 * * *") // every day at 6:15 update all competition
     @Transactional
     public void updateAllCompetitionsDetails() {
-        LocalDate today = LocalDate.now();
-        Set<Long> filledIds = competitionService.findFilledCompetitionIds();
-        List<CompetitionEntity> all = competitionService.findAllOrderByUpdated();
-        List<CompetitionEntity> competitions = all.stream()
+        var today = LocalDate.now();
+        var filledIds = competitionService.findFilledCompetitionIds();
+        var all = competitionService.findAllOrderByUpdated();
+        var competitions = all.stream()
                 .filter(competition -> !updatePolicy.isFrozen(competition, today, filledIds.contains(competition.getId())))
                 .toList();
         log.info("[all] Frozen competitions (old and already loaded, manual update only): {}", all.size() - competitions.size());
@@ -106,8 +110,8 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
 
     @Scheduled(cron = "0 0/20 10-23 * * *") // every 20 minutes check closest competitions
     public void updateClosestCompetitionDetails() {
-        LocalDate date = LocalDate.now();
-        List<CompetitionEntity> competitions = competitionService.findAllOrderByBeginDateDesc()
+        var date = LocalDate.now();
+        var competitions = competitionService.findAllOrderByBeginDateDesc()
                 .stream()
                 .filter(competition ->
                         !finishedOrCanceledStatuses.contains(competition.getStatus()) && isWithinOneWeekFromBeginDate(competition, date))
@@ -117,8 +121,8 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
     }
 
     private boolean isWithinOneWeekFromBeginDate(CompetitionEntity competition, LocalDate date) {
-        LocalDate beginDate = competitionService.getParsedDate(competition.getBeginDate());
-        LocalDate oneWeekFromNow = date.plusWeeks(1);
+        var beginDate = competitionService.getParsedDate(competition.getBeginDate());
+        var oneWeekFromNow = date.plusWeeks(1);
 
         return !beginDate.isAfter(oneWeekFromNow);
     }

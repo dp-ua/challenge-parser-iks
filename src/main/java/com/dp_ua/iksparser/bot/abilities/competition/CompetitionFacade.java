@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 
 public interface CompetitionFacade {
     void showCompetitions(String chatId, int page, Integer editMessageId);

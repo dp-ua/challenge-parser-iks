@@ -5,6 +5,7 @@ import static com.dp_ua.iksparser.api.v1.Variables.COACH_URI;
 import static com.dp_ua.iksparser.api.v1.Variables.DEFAULT_PAGE_SIZE;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -44,8 +45,8 @@ public class CoachController {
             @Schema(description = "Coach id")
             @PathVariable Long id) {
 
-        CoachDto coach = coachService.getCoachDto(id);
-        if (coach == null) {
+        var coach = coachService.getCoachDto(id);
+        if (Objects.isNull(coach)) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(coach);

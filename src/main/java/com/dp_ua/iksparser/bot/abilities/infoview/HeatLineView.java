@@ -21,8 +21,8 @@ public class HeatLineView {
     private final EventView eventView;
 
     public String info(HeatLineEntity heatLine) {
-        StringBuilder sb = new StringBuilder();
-        HeatEntity heat = heatLine.getHeat();
+        var sb = new StringBuilder();
+        var heat = heatLine.getHeat();
 
         sb
                 .append(MARK)
@@ -41,7 +41,7 @@ public class HeatLineView {
     }
 
     public List<String> heatLinesListInfo(ParticipantEntity participant, List<HeatLineEntity> heatLines) {
-        List<String> heatLinesInfo = heatLines.stream()
+        var heatLinesInfo = heatLines.stream()
                 .filter(heatLine -> heatLine.getParticipant().equals(participant))
                 .map(this::info)
                 .toList();

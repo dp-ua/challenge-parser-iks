@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.dba.repo;
 
+import com.dp_ua.iksparser.testdata.CompetitionTestUtils;
+import com.dp_ua.iksparser.testdata.EventTestUtils;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
@@ -19,43 +21,39 @@ class CompetitionRepoNotFilledEventsTest {
     private CompetitionRepo repo;
 
     private EventEntity event(String startList, String result) {
-        EventEntity event = new EventEntity();
-        event.setEventName("100m");
-        event.setStartListUrl(startList);
-        event.setResultUrl(result);
-        return event;
+        return EventTestUtils.event("100m", startList, result);
     }
 
     private CompetitionEntity saveCompetition(String name, EventEntity... events) {
-        CompetitionEntity competition = new CompetitionEntity();
+        var competition = CompetitionTestUtils.competition();
         competition.setName(name);
         competition.setUrl("http://test.com/" + name);
-        DayEntity day = new DayEntity("10.11.2026", "101126", "Tue", "Tue");
+        var day = new DayEntity("10.11.2026", "101126", "Tue", "Tue");
         day.setCompetition(competition);
         competition.addDay(day);
         for (EventEntity event : events) {
             event.setDay(day);
             day.addEvent(event);
         }
-        CompetitionEntity saved = repo.save(competition);
+        var saved = repo.save(competition);
         repo.flush();
         return saved;
     }
 
     @Test
     void returnsCompetitionWithEventWithoutAnyLinks() {
-        CompetitionEntity expected = saveCompetition("unfilled", event("", ""));
+        var expected = saveCompetition("unfilled", event("", ""));
 
-        List<CompetitionEntity> result = repo.findAllWithNotFilledEvents();
+        var result = repo.findAllWithNotFilledEvents();
 
         assertEquals(List.of(expected.getId()), result.stream().map(CompetitionEntity::getId).toList());
     }
 
     @Test
     void treatsNullLinksAsEmpty() {
-        CompetitionEntity expected = saveCompetition("null links", event(null, null));
+        var expected = saveCompetition("null links", event(null, null));
 
-        List<CompetitionEntity> result = repo.findAllWithNotFilledEvents();
+        var result = repo.findAllWithNotFilledEvents();
 
         assertEquals(List.of(expected.getId()), result.stream().map(CompetitionEntity::getId).toList());
     }
@@ -69,10 +67,10 @@ class CompetitionRepoNotFilledEventsTest {
 
     @Test
     void returnsCompetitionOnlyOnce_whenSeveralEventsAreNotFilled() {
-        CompetitionEntity expected = saveCompetition("mixed",
+        var expected = saveCompetition("mixed",
                 event("", ""), event("", ""), event("http://start", ""));
 
-        List<CompetitionEntity> result = repo.findAllWithNotFilledEvents();
+        var result = repo.findAllWithNotFilledEvents();
 
         assertEquals(List.of(expected.getId()), result.stream().map(CompetitionEntity::getId).toList());
     }

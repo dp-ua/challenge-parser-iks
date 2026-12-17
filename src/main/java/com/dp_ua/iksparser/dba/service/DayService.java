@@ -24,7 +24,7 @@ public class DayService {
     }
 
     public DayDto toDTO(DayEntity day) {
-        DayDto dayDto = new DayDto();
+        var dayDto = new DayDto();
         dayDto.setId(day.getId());
         dayDto.setDate(day.getDate());
         dayDto.setDayName(day.getDayName());

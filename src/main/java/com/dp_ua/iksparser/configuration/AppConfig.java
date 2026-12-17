@@ -43,14 +43,14 @@ public class AppConfig {
 
     @Bean
     public PlatformTransactionManager transactionManager(EntityManagerFactory entityManagerFactory) {
-        JpaTransactionManager transactionManager = new JpaTransactionManager();
+        var transactionManager = new JpaTransactionManager();
         transactionManager.setEntityManagerFactory(entityManagerFactory);
         return transactionManager;
     }
 
     @Bean("taskExecutor")
     public TaskExecutor defaultTaskExecutor() {
-        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor();
+        var executor = new SimpleAsyncTaskExecutor();
         executor.setThreadNamePrefix("DefaultExecutor-");
         return executor;
     }
@@ -71,7 +71,7 @@ public class AppConfig {
 
     @Bean
     public Map<ResponseType, Class<? extends ResponseContentGenerator>> contentMap(List<ResponseContentGenerator> contentGenerators) {
-        Map<ResponseType, Class<? extends ResponseContentGenerator>> contentMap = contentGenerators.stream()
+        var contentMap = contentGenerators.stream()
                 .filter(content -> content.getClass().isAnnotationPresent(ResponseTypeMarker.class))
                 .collect(Collectors.toMap(
                         content -> content.getClass().getAnnotation(ResponseTypeMarker.class).value(),

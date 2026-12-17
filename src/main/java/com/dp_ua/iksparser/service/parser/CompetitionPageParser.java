@@ -1,6 +1,6 @@
 package com.dp_ua.iksparser.service.parser;
 
-import static com.dp_ua.iksparser.exeption.ExceptionType.CANT_PARSE_DAYS;
+import static com.dp_ua.iksparser.exception.ExceptionType.CANT_PARSE_DAYS;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 import com.dp_ua.iksparser.dba.entity.DayEntity;
 import com.dp_ua.iksparser.dba.entity.EventEntity;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,10 +30,10 @@ public class CompetitionPageParser {
 
     public List<EventEntity> getUnsavedEvents(Document document, DayEntity day) {
         List<EventEntity> events = new ArrayList<>();
-        Elements rows = document.select("div#timetable-" + day.getDateId() + " table tbody tr");
+        var rows = document.select("div#timetable-" + day.getDateId() + " table tbody tr");
         checkEvents(rows);
         for (Element row : rows) {
-            EventEntity event = parseEvent(row);
+            var event = parseEvent(row);
             if (event.getEventName().contains(RELAY_HEAT)) {
                 log.debug("Ignoring relay Event: {}", event.getEventName());
             } else {
@@ -45,13 +45,13 @@ public class CompetitionPageParser {
     }
 
     public List<DayEntity> getUnsavedUnfilledDays(Document document) throws ParsingException {
-        Elements days = document.select("ul#timetable li a");
+        var days = document.select("ul#timetable li a");
         checkDays(days);
         List<DayEntity> result = new ArrayList<>();
         for (Element day : days) {
-            String dayText = day.text();
-            String dayId = day.attr("href").substring(1);
-            DayEntity dayEntity = serviceParser.parseDay(dayText + " (" + dayId + ")");
+            var dayText = day.text();
+            var dayId = day.attr("href").substring(1);
+            var dayEntity = serviceParser.parseDay(dayText + " (" + dayId + ")");
             result.add(dayEntity);
         }
         log.debug("Days count: {}", result.size());
@@ -71,14 +71,14 @@ public class CompetitionPageParser {
     }
 
     public EventEntity parseEvent(Element row) {
-        Elements cells = row.select("td");
+        var cells = row.select("td");
 
-        String time = parseTime(cells);
-        String eventName = parseEventName(cells);
-        String category = parseCategory(cells);
-        String round = parseRound(cells);
-        String startListUrl = parseStartUrl(cells);
-        String resultUrl = parseResultUrl(cells);
+        var time = parseTime(cells);
+        var eventName = parseEventName(cells);
+        var category = parseCategory(cells);
+        var round = parseRound(cells);
+        var startListUrl = parseStartUrl(cells);
+        var resultUrl = parseResultUrl(cells);
 
         return new EventEntity(time, eventName, category, round, startListUrl, resultUrl);
     }
@@ -100,7 +100,7 @@ public class CompetitionPageParser {
      */
     private String parseEventName(Elements cells) {
         try {
-            Element cell = cells.get(1);
+            var cell = cells.get(1);
             if (cell.childNodes().get(0).childNodes().size() == 4) {
                 return cell.childNodes().get(0).childNode(0).childNode(0).toString().trim() +
                         ". (" +
@@ -143,9 +143,9 @@ public class CompetitionPageParser {
      */
     private String parseStartUrl(Elements cells) {
         try {
-            Elements buttons = cells.get(4).select(BUTTON);
+            var buttons = cells.get(4).select(BUTTON);
             for (Element button : buttons) {
-                String onclickAttr = button.attr(ONCLICK);
+                var onclickAttr = button.attr(ONCLICK);
                 if (onclickAttr.contains("start")) {
                     return onclickAttr.split("'")[1].trim();
                 }
@@ -161,17 +161,17 @@ public class CompetitionPageParser {
      */
     private String parseResultUrl(Elements cells) {
         try {
-            Elements buttons = cells.get(4).select(BUTTON);
+            var buttons = cells.get(4).select(BUTTON);
             for (Element button : buttons) {
-                String onclickAttr = button.attr(ONCLICK);
+                var onclickAttr = button.attr(ONCLICK);
                 if (onclickAttr.contains("result")) {
                     return onclickAttr.split("'")[1].trim();
                 }
             }
             if (cells.size() > 5) {
-                Elements resultButtons = cells.get(5).select(BUTTON);
+                var resultButtons = cells.get(5).select(BUTTON);
                 for (Element button : resultButtons) {
-                    String onclickAttr = button.attr(ONCLICK);
+                    var onclickAttr = button.attr(ONCLICK);
                     if (onclickAttr.contains("result")) {
                         return onclickAttr.split("'")[1].trim();
                     }

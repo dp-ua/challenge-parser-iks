@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 import com.dp_ua.iksparser.dba.dto.CoachDto;
 import com.dp_ua.iksparser.dba.entity.CoachEntity;
 import com.dp_ua.iksparser.dba.repo.CoachRepo;
-import com.dp_ua.iksparser.service.SqlPreprocessorService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 public class CoachService {
 
     private final CoachRepo repo;
-    private final SqlPreprocessorService sqlPreprocessorService;
 
     @Transactional
     public CoachEntity save(CoachEntity coach) {
@@ -31,7 +29,7 @@ public class CoachService {
     }
 
     public CoachEntity findByName(String name) {
-        List<CoachEntity> coaches = repo.findAllByName(name);
+        var coaches = repo.findAllByName(name);
         if (coaches.isEmpty()) {
             return null;
         }
@@ -65,17 +63,18 @@ public class CoachService {
     }
 
     public CoachDto toDto(CoachEntity coach) {
-        if (coach == null) {
+        if (Objects.isNull(coach)) {
             return null;
         }
-        CoachDto coachDto = new CoachDto();
+        var coachDto = new CoachDto();
         coachDto.setId(coach.getId());
         coachDto.setName(coach.getName());
         return coachDto;
     }
 
     public Page<CoachDto> getByNamePartialMatch(String name, int page, int size) {
-        String namePart = sqlPreprocessorService.escapeSpecialCharacters(Objects.requireNonNullElse(name, ""));
+        // Spring Data escapes % and _ of a "containing" parameter itself
+        var namePart = Objects.requireNonNullElse(name, "");
         return searchByNamePartialMatch(namePart, PageRequest.of(page, size)).map(this::toDto);
     }
 

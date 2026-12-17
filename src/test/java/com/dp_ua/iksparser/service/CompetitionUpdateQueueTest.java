@@ -95,7 +95,7 @@ class CompetitionUpdateQueueTest {
         Executor rejecting = task -> {
             throw new RejectedExecutionException("full");
         };
-        CompetitionUpdateQueue rejectingQueue = new CompetitionUpdateQueue(rejecting, updater);
+        var rejectingQueue = new CompetitionUpdateQueue(rejecting, updater);
 
         assertFalse(rejectingQueue.requestUpdate(1L));
         assertFalse(rejectingQueue.requestUpdate(1L));

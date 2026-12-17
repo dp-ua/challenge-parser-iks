@@ -14,8 +14,8 @@ CommandSearchByBibNumber command;
 
     @Test
     void shouldGenerateCorrectCallBackCommand() {
-        String expected = "/searchbybibnumber {\"ci\":\"123\"}";
-        String actual = CommandSearchByBibNumber.getCallbackCommand(123);
+        var expected = "/searchbybibnumber {\"ci\":\"123\"}";
+        var actual = CommandSearchByBibNumber.getCallbackCommand(123);
         assertEquals(expected, actual);
     }
 }

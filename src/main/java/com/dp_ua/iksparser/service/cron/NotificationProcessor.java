@@ -22,9 +22,9 @@ public class NotificationProcessor {
     private final NotificationConfigProperties config;
 
     /**
-     * Process pending notifications every 25 minutes
+     * Process pending notifications; the schedule is {@code notification.processor.cron-pattern}.
      */
-    @Scheduled(cron = "0 0/30 10-23 * * *")
+    @Scheduled(cron = "#{@notificationConfigProperties.processor.cronPattern}")
     public void processPendingNotifications() {
         log.info("Scheduled notification processing triggered");
         facade.processAllPendingNotifications();

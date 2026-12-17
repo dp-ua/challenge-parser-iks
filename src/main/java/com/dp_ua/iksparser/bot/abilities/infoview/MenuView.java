@@ -59,23 +59,23 @@ public class MenuView {
     }
 
     public InlineKeyboardMarkup menuButtons() {
-        List<List<InlineKeyboardButton>> resultKeyboard = new ArrayList<>();
+        var resultKeyboard = new ArrayList<List<InlineKeyboardButton>>();
 
-        InlineKeyboardMarkup competitionsKeyboard = competitionView.getCompetitionsKeyboard();
-        InlineKeyboardMarkup participantsKeyboard = participantView.getShowParticipantsKeyboard();
-        InlineKeyboardMarkup subscriptionsKeyboard = subscriptionView.getSubscriptionsKeyboard();
+        var competitionsKeyboard = competitionView.getCompetitionsKeyboard();
+        var participantsKeyboard = participantView.getShowParticipantsKeyboard();
+        var subscriptionsKeyboard = subscriptionView.getSubscriptionsKeyboard();
 
         resultKeyboard.addAll(competitionsKeyboard.getKeyboard());
         resultKeyboard.addAll(participantsKeyboard.getKeyboard());
         resultKeyboard.addAll(subscriptionsKeyboard.getKeyboard());
 
-        InlineKeyboardMarkup result = new InlineKeyboardMarkup();
+        var result = new InlineKeyboardMarkup();
         result.setKeyboard(resultKeyboard);
         return result;
     }
 
     public String startText(String visibleName, String botURL) {
-        StringBuilder sb = new StringBuilder();
+        var sb = new StringBuilder();
         sb
                 .append("Вітаю, мене звуть ")
                 .append(LINK)
@@ -115,8 +115,8 @@ public class MenuView {
     }
 
     public InlineKeyboardMarkup startButtons() {
-        InlineKeyboardMarkup keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
+        var keyboard = new InlineKeyboardMarkup();
+        var rows = new ArrayList<List<InlineKeyboardButton>>();
         keyboard.setKeyboard(rows);
 
         rows.add(SERVICE.getMainButton());

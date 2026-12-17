@@ -4,6 +4,7 @@ import static com.dp_ua.iksparser.api.v1.Variables.API_V1_URI;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Objects;
 import java.time.format.DateTimeFormatter;
 
 import org.springframework.context.annotation.Conditional;
@@ -21,7 +22,7 @@ import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.EventEntity;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.EventService;
-import com.dp_ua.iksparser.exeption.ParsingException;
+import com.dp_ua.iksparser.exception.ParsingException;
 import com.dp_ua.iksparser.monitor.LogRequestDetails;
 import com.dp_ua.iksparser.service.CompetitionUpdateQueue;
 
@@ -53,8 +54,8 @@ public class ServiceController {
     public ResponseEntity<String> removeEvent(
             @Parameter(description = "ID of the event to be deleted") @PathVariable long eventId) {
         log.info("Trying to delete event: {}", eventId);
-        EventEntity event = eventService.findById(eventId);
-        if (event == null) {
+        var event = eventService.findById(eventId);
+        if (Objects.isNull(event)) {
             return ResponseEntity.notFound().build();
         }
         log.info("Deleting event: {}", event);
@@ -65,7 +66,7 @@ public class ServiceController {
     @GetMapping("/competition/update")
     @LogRequestDetails(parameters = {"year"})
     public ResponseEntity<String> updateCompetitionList(@RequestParam(required = false) Integer year) {
-        if (year == null) {
+        if (Objects.isNull(year)) {
             year = LocalDate.now().getYear();
         }
         log.info("Going to update competition list for year: {}", year);
@@ -81,8 +82,8 @@ public class ServiceController {
     @GetMapping("/competition/update/{id}")
     @LogRequestDetails(parameters = {"id"})
     public ResponseEntity<String> updateCompetitionById(@PathVariable Long id) {
-        CompetitionEntity competition = competitionService.findById(id);
-        if (competition == null) {
+        var competition = competitionService.findById(id);
+        if (Objects.isNull(competition)) {
             return ResponseEntity.notFound().build();
         }
         requestCompetitionUpdate(competition);
@@ -117,8 +118,8 @@ public class ServiceController {
                 request.getRemoteAddr(),
                 request.getHeader("User-Agent"));
 
-        CompetitionEntity competition = competitionService.findById(id);
-        if (competition == null) {
+        var competition = competitionService.findById(id);
+        if (Objects.isNull(competition)) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(competition);

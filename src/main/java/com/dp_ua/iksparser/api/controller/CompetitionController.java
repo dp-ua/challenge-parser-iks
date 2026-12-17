@@ -6,6 +6,7 @@ import static com.dp_ua.iksparser.api.v1.Variables.COMPETITIONS_URI;
 import static com.dp_ua.iksparser.api.v1.Variables.DEFAULT_PAGE_SIZE;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -62,8 +63,8 @@ public class CompetitionController {
             @Schema(description = "Competition id")
             @PathVariable Long id) {
 
-        CompetitionEntity competition = competitionService.findById(id);
-        if (competition == null) {
+        var competition = competitionService.findById(id);
+        if (Objects.isNull(competition)) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(competitionService.toDTO(competition));
