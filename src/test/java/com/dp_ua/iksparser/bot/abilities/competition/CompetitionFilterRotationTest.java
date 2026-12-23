@@ -41,11 +41,18 @@ class CompetitionFilterRotationTest {
     }
 
     @Test
+    @DisplayName("month: from any a step in either direction starts from the current month")
+    void monthFromAnyStartsFromTheCurrentMonth() {
+        assertThat(CompetitionFilterRotation.month(0, 1, 7)).isEqualTo(7);
+        assertThat(CompetitionFilterRotation.month(0, -1, 7)).isEqualTo(7);
+    }
+
+    @Test
     void monthGoesThroughJanuaryAndDecemberBackToAny() {
-        assertThat(CompetitionFilterRotation.month(0, 1)).isEqualTo(1);
-        assertThat(CompetitionFilterRotation.month(12, 1)).isZero();
-        assertThat(CompetitionFilterRotation.month(0, -1)).isEqualTo(12);
-        assertThat(CompetitionFilterRotation.month(1, -1)).isZero();
+        assertThat(CompetitionFilterRotation.month(11, 1, 7)).isEqualTo(12);
+        assertThat(CompetitionFilterRotation.month(12, 1, 7)).isZero();
+        assertThat(CompetitionFilterRotation.month(1, -1, 7)).isZero();
+        assertThat(CompetitionFilterRotation.month(7, -1, 7)).isEqualTo(6);
     }
 
     @Test

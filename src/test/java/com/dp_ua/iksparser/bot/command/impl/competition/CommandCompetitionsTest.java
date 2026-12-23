@@ -87,6 +87,11 @@ class CommandCompetitionsTest {
     }
 
     @Test
+    void callbackAnswerNamesTheList() {
+        assertThat(command.getTextForCallBackAnswer(message("/competitions"))).contains("змагання");
+    }
+
+    @Test
     void commandIsInTheMenu() {
         assertThat(command.isNeedToAddToMenu()).isTrue();
         assertThat(command.description()).isNotBlank();

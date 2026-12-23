@@ -23,7 +23,9 @@ import static com.dp_ua.iksparser.service.MessageCreator.END_LINE;
 import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -113,15 +115,16 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private CompetitionFilter applyAction(CompetitionListAction action, CompetitionFilter filter, Instant now) {
+        var today = LocalDate.ofInstant(now, ZoneId.systemDefault());
         return switch (action) {
             case RESET -> CompetitionFilter.NONE;
             case PAGE, TODAY, KEEP -> filter;
             case CITY_NEXT -> filter.withCity(CompetitionFilterRotation.city(cityRanking.getCities(now), filter.city(), 1));
             case CITY_PREVIOUS -> filter.withCity(CompetitionFilterRotation.city(cityRanking.getCities(now), filter.city(), -1));
-            case MONTH_NEXT -> filter.withMonth(CompetitionFilterRotation.month(filter.month(), 1));
-            case MONTH_PREVIOUS -> filter.withMonth(CompetitionFilterRotation.month(filter.month(), -1));
-            case YEAR_NEXT -> filter.withYear(CompetitionFilterRotation.year(competitionService.getMinAndMaxYear(), filter.year(), 1));
-            case YEAR_PREVIOUS -> filter.withYear(CompetitionFilterRotation.year(competitionService.getMinAndMaxYear(), filter.year(), -1));
+            case MONTH_NEXT -> filter.withMonth(CompetitionFilterRotation.month(filter.month(), 1, today.getMonthValue()));
+            case MONTH_PREVIOUS -> filter.withMonth(CompetitionFilterRotation.month(filter.month(), -1, today.getMonthValue()));
+            case YEAR_NEXT -> filter.withYear(CompetitionFilterRotation.year(competitionService.getMinAndMaxYear(), filter.year(), 1, today.getYear()));
+            case YEAR_PREVIOUS -> filter.withYear(CompetitionFilterRotation.year(competitionService.getMinAndMaxYear(), filter.year(), -1, today.getYear()));
             case FILLED_NEXT -> filter.withFilled(CompetitionFilterRotation.filled(filter.filled()));
         };
     }

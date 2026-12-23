@@ -31,26 +31,40 @@ public final class CompetitionFilterRotation {
         return values.get(Math.floorMod(index + step, values.size()));
     }
 
-    /** @return 0 (any) or the number of the month 1-12 */
-    public static int month(int current, int step) {
+    /**
+     * @param current      0 (any) or the number of the month 1-12
+     * @param currentMonth the month of today: from "any" a step in either direction starts from it
+     * @return 0 (any) or the number of the month 1-12
+     */
+    public static int month(int current, int step, int currentMonth) {
+        if (current == 0) {
+            return currentMonth;
+        }
         return Math.floorMod(current + step, MONTH_VALUES);
     }
 
     /**
-     * @param range   years of the competitions in the database; without competitions only "any" exists
-     * @param current 0 (any) or a year; a year outside the range starts from "any"
+     * @param range       years of the competitions in the database; without competitions only "any" exists
+     * @param current     0 (any) or a year
+     * @param currentYear the year of today: from "any" (or from a year outside the range) a step in either direction
+     *                    starts from it, moved into the range when the database has no competitions of this year
      * @return 0 (any) or a year from the first to the last year of the range
      */
-    public static int year(YearRange range, int current, int step) {
+    public static int year(YearRange range, int current, int step, int currentYear) {
+        if (StringUtils.isEmpty(range.getMinYear()) || StringUtils.isEmpty(range.getMaxYear())) {
+            return 0;
+        }
+        var first = Integer.parseInt(range.getMinYear());
+        var last = Integer.parseInt(range.getMaxYear());
+        if (current < first || current > last) {
+            return Math.min(Math.max(currentYear, first), last);
+        }
         var values = new ArrayList<Integer>();
         values.add(0);
-        if (StringUtils.isNotEmpty(range.getMinYear()) && StringUtils.isNotEmpty(range.getMaxYear())) {
-            for (var year = Integer.parseInt(range.getMinYear()); year <= Integer.parseInt(range.getMaxYear()); year++) {
-                values.add(year);
-            }
+        for (var year = first; year <= last; year++) {
+            values.add(year);
         }
-        var index = Math.max(values.indexOf(current), 0);
-        return values.get(Math.floorMod(index + step, values.size()));
+        return values.get(Math.floorMod(values.indexOf(current) + step, values.size()));
     }
 
     public static FilledMode filled(FilledMode current) {

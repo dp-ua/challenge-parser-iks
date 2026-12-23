@@ -272,6 +272,16 @@ class CompetitionViewTest {
         assertThat(view.getTextForCompetitionsPage(page, CompetitionFilter.NONE)).doesNotContain("Місто:");
     }
 
+    @ParameterizedTest
+    @CsvSource({"5,0,Місяць: Травень", "0,2024,Рік: 2024"})
+    void pageTextShowsAFilterWithoutACity(int month, int year, String expected) {
+        var page = new PageImpl<>(List.of(placedCompetition(1)), PageRequest.of(0, 3), 1);
+
+        var text = view.getTextForCompetitionsPage(page, new CompetitionFilter(null, month, year, FilledMode.ALL));
+
+        assertThat(text).contains(Icon.FIND + " _" + expected).doesNotContain("Місто:");
+    }
+
     @Test
     @DisplayName("filter rows rotate in both directions, the middle button works as the right one")
     void keyboardHasFilterRowsWithRotationCallbacks() {

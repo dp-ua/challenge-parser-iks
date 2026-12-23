@@ -6,6 +6,8 @@ import static com.dp_ua.iksparser.configuration.Constants.INPUT_SURNAME;
 import static com.dp_ua.iksparser.configuration.Constants.MAX_PARTICIPANTS_SIZE_TO_FIND;
 import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
 import static com.dp_ua.iksparser.testdata.DayTestUtils.day;
+import static com.dp_ua.iksparser.testdata.EventTestUtils.event;
+import static com.dp_ua.iksparser.testdata.HeatTestUtils.heat;
 import static com.dp_ua.iksparser.testdata.HeatTestUtils.heatLine;
 import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,6 +22,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -61,6 +64,7 @@ import com.dp_ua.iksparser.dba.entity.CoachEntity;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionListAction;
 import com.dp_ua.iksparser.bot.command.impl.competition.CommandCompetitions;
 import com.dp_ua.iksparser.configuration.CompetitionProperties;
+import com.dp_ua.iksparser.dba.dto.CompetitionDto;
 import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.dto.CompetitionFilter.FilledMode;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
@@ -274,21 +278,33 @@ class CompetitionFacadeImplTest {
     }
 
     @Test
-    @DisplayName("year rotation walks from the first to the last year of the database and back to any")
-    void yearRotationUsesTheYearsOfTheDatabase() {
+    @DisplayName("year: from any either arrow opens the current year, then the arrows walk through the years and any")
+    void yearRotationStartsFromTheCurrentYear() {
+        var thisYear = LocalDate.now().getYear();
         stateIs(CompetitionFilter.NONE, 0);
-        when(competitionService.getMinAndMaxYear()).thenReturn(new YearRange("2021", "2022"));
-        closestPageIs(CompetitionFilter.NONE.withYear(2021), pageOf(0));
-        facade.showCompetitions(CHAT_ID, CompetitionListAction.YEAR_NEXT, -1, EDIT_MESSAGE_ID);
-        assertThat(rememberedState().filter().year()).isEqualTo(2021);
+        when(competitionService.getMinAndMaxYear()).thenReturn(new YearRange(String.valueOf(thisYear - 1), String.valueOf(thisYear + 1)));
+        closestPageIs(CompetitionFilter.NONE.withYear(thisYear), pageOf(0));
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.YEAR_PREVIOUS, -1, EDIT_MESSAGE_ID);
+        assertThat(rememberedState().filter().year()).isEqualTo(thisYear);
 
-        closestPageIs(CompetitionFilter.NONE.withYear(2022), pageOf(0));
+        closestPageIs(CompetitionFilter.NONE.withYear(thisYear + 1), pageOf(0));
         facade.showCompetitions(CHAT_ID, CompetitionListAction.YEAR_NEXT, -1, EDIT_MESSAGE_ID);
-        assertThat(rememberedState().filter().year()).isEqualTo(2022);
+        assertThat(rememberedState().filter().year()).isEqualTo(thisYear + 1);
 
         closestPageIs(CompetitionFilter.NONE, pageOf(0));
         facade.showCompetitions(CHAT_ID, CompetitionListAction.YEAR_NEXT, -1, EDIT_MESSAGE_ID);
         assertThat(rememberedState().filter().year()).isZero();
+    }
+
+    @Test
+    void monthFromAnyOpensTheCurrentMonthWhicheverArrowIsPressed() {
+        var thisMonth = LocalDate.now().getMonthValue();
+        stateIs(CompetitionFilter.NONE, 0);
+        closestPageIs(CompetitionFilter.NONE.withMonth(thisMonth), pageOf(0));
+
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.MONTH_PREVIOUS, -1, EDIT_MESSAGE_ID);
+
+        assertThat(rememberedState().filter().month()).isEqualTo(thisMonth);
     }
 
     @Test
@@ -422,6 +438,21 @@ class CompetitionFacadeImplTest {
     }
 
     @Test
+    @DisplayName("an interrupted thread does not lose the prompt and stays interrupted for the caller")
+    void promptIsSentAndInterruptionIsKept() {
+        Thread.currentThread().interrupt();
+        try {
+            facade.searchingByName(CHAT_ID, nameRequest(COMPETITION_ID, "ab"), null);
+
+            assertThat(Thread.currentThread().isInterrupted()).isTrue();
+        } finally {
+            Thread.interrupted();
+        }
+        assertThat(sentTexts()).hasSize(2);
+        assertThat(sentTexts().get(1)).contains(INPUT_SURNAME);
+    }
+
+    @Test
     void surnameSearchInUnknownCompetitionAnswersNotFound() {
         facade.searchingByName(CHAT_ID, nameRequest(999L, "Petrenko"), null);
 
@@ -510,6 +541,20 @@ class CompetitionFacadeImplTest {
     }
 
     @Test
+    void bibSearchWithTooManyOwnersAsksNothingButToSearchAgain() {
+        when(heatLineService.getHeatLinesInCompetitionByBib(COMPETITION_ID, "15"))
+                .thenReturn(linesOfParticipants(MAX_PARTICIPANTS_SIZE_TO_FIND + 1));
+
+        facade.searchingByBibNumber(CHAT_ID, "{\"id\":\"5\",\"bib\":\"15\"}", null);
+
+        var texts = sentTexts();
+        assertThat(texts).hasSize(2);
+        assertThat(texts.get(0)).isEqualTo("Знайдено забагато спортсменів під цим номером");
+        assertThat(texts.get(1)).contains(INPUT_BIB);
+        verify(generator, never()).getContainer(any(Object[].class));
+    }
+
+    @Test
     void bibWithoutOwnerSaysNobodyWithThisNumber() {
         when(heatLineService.getHeatLinesInCompetitionByBib(COMPETITION_ID, "99")).thenReturn(List.of());
 
@@ -519,6 +564,24 @@ class CompetitionFacadeImplTest {
     }
 
     // ---- search by coach
+
+    @Test
+    void coachSearchInUnknownCompetitionAnswersNotFound() {
+        facade.searchingByCoachWithName(CHAT_ID, "{\"id\":\"999\",\"coachName\":\"Ivanov\"}", null);
+
+        assertThat(sentTexts()).containsExactly(NOT_FOUND);
+    }
+
+    @Test
+    void tooShortCoachNameIsRejectedAndSearchStaysArmed() {
+        facade.searchingByCoachWithName(CHAT_ID, "{\"id\":\"5\",\"coachName\":\"Iv\"}", null);
+
+        var texts = sentTexts();
+        assertThat(texts.get(0)).isEqualTo("Ви вказали занадто коротке прізвище");
+        assertThat(texts.get(1)).contains(INPUT_SURNAME);
+        verify(coachService, never()).searchByNamePartialMatch(anyString());
+        assertThat(stateService.getState(CHAT_ID)).isEqualTo(CommandSearchByCoachWithName.getTextForState(COMPETITION_ID));
+    }
 
     @Test
     void unknownCoachAnswersNotFoundAndOffersToSearchAgain() {
@@ -587,6 +650,15 @@ class CompetitionFacadeImplTest {
     }
 
     @Test
+    void participationDetailsOfUnknownCompetitionFail() {
+        when(participantService.findById(1L)).thenReturn(Optional.of(participant(1L)));
+
+        assertThatThrownBy(() -> facade.showAthleteCompetitionParticipationDetails(CHAT_ID, null, 1L, 999L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("not found");
+    }
+
+    @Test
     void participationDetailsAreEditedInPlace() {
         var athlete = participant(1L);
         when(participantService.findById(1L)).thenReturn(Optional.of(athlete));
@@ -600,6 +672,35 @@ class CompetitionFacadeImplTest {
     }
 
     // ---- competition list update and statistics
+
+    @Test
+    @DisplayName("competitions of a participant are taken from his heat lines, each competition once")
+    void competitionsOfParticipantAreDistinct() {
+        var athlete = participant(3L);
+        var first = competition(1L);
+        var second = competition(2L);
+        athlete.addHeatLine(heatLineIn(first));
+        athlete.addHeatLine(heatLineIn(first));
+        athlete.addHeatLine(heatLineIn(second));
+        var firstDto = new CompetitionDto();
+        var secondDto = new CompetitionDto();
+        when(competitionService.toDTO(first)).thenReturn(firstDto);
+        when(competitionService.toDTO(second)).thenReturn(secondDto);
+
+        var result = facade.getCompetitionsForParticipant(athlete);
+
+        assertThat(result).containsExactly(firstDto, secondDto);
+    }
+
+    private static HeatLineEntity heatLineIn(CompetitionEntity competition) {
+        var line = heatLine(participant(3L), 1);
+        var heat = heat();
+        line.setHeat(heat);
+        var event = event();
+        heat.setEvent(event);
+        event.setDay(day(1, competition));
+        return line;
+    }
 
     @Test
     void updateCompetitionsListSavesEveryParsedCompetition() throws Throwable {
