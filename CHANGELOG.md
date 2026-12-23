@@ -10,6 +10,10 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Added
 
+- Competitions menu: filters by city (the cities with most filled competitions first), month, year and filled/not filled
+  (each rotates in a circle through "all"), jumps to the
+  first, last and today pages, the filters and the page are shown in the text, "back" from a competition returns to the same
+  page; the page size is `competition.menu-page-size` (default 3).
 - Admin commands `/updatedetails <competition id> | closest | all` (load competition details on demand; `all` skips
   frozen competitions like the daily job) and `/admin` (the list of admin commands with descriptions and buttons for ready
   calls; a new admin command appears there when it describes itself).

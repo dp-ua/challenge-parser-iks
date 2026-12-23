@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.dba.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 
@@ -16,6 +17,7 @@ import org.springframework.data.domain.Page;
 
 import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
+import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.repo.CompetitionRepo;
 import com.dp_ua.iksparser.dba.repo.DayRepo;
@@ -111,7 +113,7 @@ class CompetitionServiceTest {
 
     @Test
     void pageClosestToDateHoldsTheCompetitionWithTheNearestBeginDate() {
-        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 1);
+        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 1, CompetitionFilter.NONE);
 
         assertEquals(2, page.getNumber());
         assertEquals("Test competition beta", page.getContent().get(0).getName());
@@ -119,7 +121,7 @@ class CompetitionServiceTest {
 
     @Test
     void pageClosestToDateUsesThePageSizeToFindThePage() {
-        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 2);
+        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 2, CompetitionFilter.NONE);
 
         assertEquals(1, page.getNumber());
         assertEquals(2, page.getContent().size());
@@ -129,10 +131,15 @@ class CompetitionServiceTest {
     void pageClosestToDateOfEmptyBaseIsTheFirstEmptyPage() {
         repo.deleteAll();
 
-        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 2);
+        var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2022, 3, 1, 12, 0), 2, CompetitionFilter.NONE);
 
         assertEquals(0, page.getNumber());
         assertEquals(0, page.getContent().size());
+    }
+
+    private static CompetitionEntity inCity(CompetitionEntity competition, String city) {
+        competition.setCity(city);
+        return competition;
     }
 
     private void prepareCompetitionRepo() {

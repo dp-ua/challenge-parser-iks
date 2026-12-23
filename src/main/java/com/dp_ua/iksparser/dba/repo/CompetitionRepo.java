@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 
+import com.dp_ua.iksparser.dba.dto.CityStatistics;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 
 @Repository
@@ -44,6 +45,12 @@ public interface CompetitionRepo extends CrudRepository<CompetitionEntity, Long>
             "WHERE (e.startListUrl IS NULL OR e.startListUrl = '') " +
             "AND (e.resultUrl IS NULL OR e.resultUrl = '')")
     List<CompetitionEntity> findAllWithNotFilledEvents();
+
+    @Query("SELECT new com.dp_ua.iksparser.dba.dto.CityStatistics(c.city, COUNT(DISTINCT c.id), "
+            + "COUNT(DISTINCT CASE WHEN d.id IS NOT NULL THEN c.id END)) "
+            + "FROM CompetitionEntity c LEFT JOIN c.days d "
+            + "WHERE c.city IS NOT NULL AND c.city <> '' GROUP BY c.city")
+    List<CityStatistics> findCityStatistics();
 
     @Query("SELECT c.id FROM CompetitionEntity c WHERE c.days IS NOT EMPTY")
     List<Long> findAllFilledIds();

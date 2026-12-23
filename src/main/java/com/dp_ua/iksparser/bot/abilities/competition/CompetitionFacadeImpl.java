@@ -6,10 +6,10 @@ import static com.dp_ua.iksparser.bot.Icon.FIND;
 import static com.dp_ua.iksparser.bot.Icon.NUMBER;
 import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.FIND_PARTICIPANT_IN_COMPETITION;
 import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.SEARCH_BY_BIB_NUMBER;
+import static com.dp_ua.iksparser.bot.command.BaseCommand.DEFAULT_NO_PAGE_ARGUMENT;
 import static com.dp_ua.iksparser.configuration.Constants.BIB;
 import static com.dp_ua.iksparser.configuration.Constants.BIB_REGEX;
 import static com.dp_ua.iksparser.configuration.Constants.COACH_NAME;
-import static com.dp_ua.iksparser.configuration.Constants.COMPETITIONS_PAGE_SIZE;
 import static com.dp_ua.iksparser.configuration.Constants.ID;
 import static com.dp_ua.iksparser.configuration.Constants.INPUT_BIB;
 import static com.dp_ua.iksparser.configuration.Constants.INPUT_SURNAME;
@@ -22,7 +22,10 @@ import static com.dp_ua.iksparser.configuration.Constants.SURNAME_REGEX;
 import static com.dp_ua.iksparser.service.MessageCreator.END_LINE;
 import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -52,12 +55,15 @@ import com.dp_ua.iksparser.bot.command.impl.CommandSearchByName;
 import com.dp_ua.iksparser.bot.command.impl.CommandSearchByNameWithName;
 import com.dp_ua.iksparser.bot.command.impl.competition.CommandCompetitions;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
+import com.dp_ua.iksparser.configuration.CompetitionProperties;
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
+import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.entity.CoachEntity;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.dba.service.CoachService;
+import com.dp_ua.iksparser.dba.service.CompetitionCityRanking;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.HeatLineService;
 import com.dp_ua.iksparser.dba.service.ParticipantService;
@@ -82,20 +88,53 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     private final ParticipantView participantView;
     private final SearchView searchView;
     private final HeatLineService heatLineService;
+    private final CompetitionProperties competitionProperties;
+    private final CompetitionListStateHolder listStateHolder;
+    private final CompetitionCityRanking cityRanking;
 
     @Override
-    public void showCompetitions(String chatId, int pageNumber, Integer editMessageId) {
-        log.info("showCompetitions. Page {}, chatId:{} ", pageNumber, chatId);
+    public void showCompetitions(String chatId, CompetitionListAction action, int page, Integer editMessageId) {
+        log.info("showCompetitions. Action {}, page {}, chatId:{} ", action, page, chatId);
         sendTypingAction(chatId);
-        var content = getCompetitionsPage(pageNumber);
-        publishEvent(getMessageForCompetitions(content, chatId, editMessageId));
+        var now = Instant.now();
+        var previous = listStateHolder.find(chatId, now);
+        // buttons of a list that is no longer remembered work as a new entry into the menu
+        var effectiveAction = previous.isPresent() ? action : CompetitionListAction.RESET;
+        var state = previous.orElse(CompetitionListState.INITIAL);
+
+        var filter = applyAction(effectiveAction, state.filter(), now);
+        var requestedPage = switch (effectiveAction) {
+            case PAGE -> page;
+            case KEEP -> state.page();
+            default -> DEFAULT_NO_PAGE_ARGUMENT;
+        };
+        var content = getCompetitionsPage(requestedPage, filter);
+
+        listStateHolder.save(chatId, new CompetitionListState(filter, content.getNumber()), now);
+        publishEvent(getMessageForCompetitions(content, filter, chatId, editMessageId));
     }
 
-    private Page<CompetitionEntity> getCompetitionsPage(int page) {
+    private CompetitionFilter applyAction(CompetitionListAction action, CompetitionFilter filter, Instant now) {
+        var today = LocalDate.ofInstant(now, ZoneId.systemDefault());
+        return switch (action) {
+            case RESET -> CompetitionFilter.NONE;
+            case PAGE, TODAY, KEEP -> filter;
+            case CITY_NEXT -> filter.withCity(CompetitionFilterRotation.city(cityRanking.getCities(now), filter.city(), 1));
+            case CITY_PREVIOUS -> filter.withCity(CompetitionFilterRotation.city(cityRanking.getCities(now), filter.city(), -1));
+            case MONTH_NEXT -> filter.withMonth(CompetitionFilterRotation.month(filter.month(), 1, today.getMonthValue()));
+            case MONTH_PREVIOUS -> filter.withMonth(CompetitionFilterRotation.month(filter.month(), -1, today.getMonthValue()));
+            case YEAR_NEXT -> filter.withYear(CompetitionFilterRotation.year(competitionService.getMinAndMaxYear(), filter.year(), 1, today.getYear()));
+            case YEAR_PREVIOUS -> filter.withYear(CompetitionFilterRotation.year(competitionService.getMinAndMaxYear(), filter.year(), -1, today.getYear()));
+            case FILLED_NEXT -> filter.withFilled(CompetitionFilterRotation.filled(filter.filled()));
+        };
+    }
+
+    private Page<CompetitionEntity> getCompetitionsPage(int page, CompetitionFilter filter) {
+        var pageSize = competitionProperties.getMenuPageSize();
         if (page < 0) {
-            return competitionService.getPagedCompetitionsClosetToDate(LocalDateTime.now(), COMPETITIONS_PAGE_SIZE);
+            return competitionService.getPagedCompetitionsClosetToDate(LocalDateTime.now(), pageSize, filter);
         }
-        return competitionService.getPagedCompetitions(page, COMPETITIONS_PAGE_SIZE);
+        return competitionService.getPagedCompetitions(page, pageSize, filter);
     }
 
     @Override
@@ -492,7 +531,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     private InlineKeyboardMarkup getBackToCompetitionsKeyboard() {
         var rows = new ArrayList<List<InlineKeyboardButton>>();
 
-        var row = SERVICE.getBackButton(CommandCompetitions.getCallbackCommand());
+        var row = SERVICE.getBackButton(CommandCompetitions.getCallbackCommand(CompetitionListAction.KEEP));
         rows.add(row);
 
         return SERVICE.getKeyboard(rows);
@@ -513,7 +552,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
 
     private InlineKeyboardMarkup getCompetitionDetailsKeyboard(CompetitionEntity competition, boolean competitionFilled) {
         var rows = new ArrayList<List<InlineKeyboardButton>>();
-        rows.add(SERVICE.getBackButton("/" + CommandCompetitions.command));
+        rows.add(SERVICE.getBackButton(CommandCompetitions.getCallbackCommand(CompetitionListAction.KEEP)));
         if (competitionFilled) {
             rows.add(lookAtBibNumber(competition));
             rows.add(lookAtCompetitionByNameButton(competition));
@@ -553,10 +592,10 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private SendMessageEvent getMessageForCompetitions(
-            Page<CompetitionEntity> content, String chatId, Integer messageId) {
+            Page<CompetitionEntity> content, CompetitionFilter filter, String chatId, Integer messageId) {
 
-        var text = competitionView.getTextForCompetitionsPage(content);
-        var keyboard = competitionView.getKeyboardForCompetitionsPage(content);
+        var text = competitionView.getTextForCompetitionsPage(content, filter);
+        var keyboard = competitionView.getKeyboardForCompetitionsPage(content, filter);
 
         return prepareSendMessageEvent(chatId, messageId, text, keyboard);
     }

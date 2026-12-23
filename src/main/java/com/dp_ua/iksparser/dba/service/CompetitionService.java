@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
+import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.CompetitionStatus;
 import com.dp_ua.iksparser.dba.entity.DayEntity;
@@ -249,15 +250,41 @@ public class CompetitionService {
         return dto;
     }
 
-    public Page<CompetitionEntity> getPagedCompetitionsClosetToDate(LocalDateTime date, int pageSize) {
-        var content = findAllOrderByBeginDateDesc();
+    public Page<CompetitionEntity> getPagedCompetitionsClosetToDate(LocalDateTime date, int pageSize, CompetitionFilter filter) {
+        var content = findFiltered(filter);
         int page = getPage(date, pageSize, content);
         return pageableService.getPage(content, page, pageSize);
     }
 
-    public Page<CompetitionEntity> getPagedCompetitions(int page, int pageSize) {
-        var content = findAllOrderByBeginDateDesc();
+    public Page<CompetitionEntity> getPagedCompetitions(int page, int pageSize, CompetitionFilter filter) {
+        var content = findFiltered(filter);
         return pageableService.getPage(content, page, pageSize);
+    }
+
+    /**
+     * @return competitions matching the filter, newest first
+     */
+    public List<CompetitionEntity> findFiltered(CompetitionFilter filter) {
+        var content = findAllOrderByBeginDateDesc();
+        if (StringUtils.isNotEmpty(filter.city())) {
+            content = content.stream().filter(c -> filter.city().equals(c.getCity())).toList();
+        }
+        if (filter.month() > 0) {
+            content = content.stream()
+                    .filter(c -> getParsedDate(c.getBeginDate()).getMonthValue() == filter.month())
+                    .toList();
+        }
+        if (filter.year() > 0) {
+            content = content.stream()
+                    .filter(c -> getParsedDate(c.getBeginDate()).getYear() == filter.year())
+                    .toList();
+        }
+        if (filter.filled() != CompetitionFilter.FilledMode.ALL) {
+            var filledIds = findFilledCompetitionIds();
+            var wantFilled = filter.filled() == CompetitionFilter.FilledMode.FILLED;
+            content = content.stream().filter(c -> filledIds.contains(c.getId()) == wantFilled).toList();
+        }
+        return content;
     }
 
     private int getPage(LocalDateTime date, int pageSize, List<CompetitionEntity> content) {

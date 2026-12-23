@@ -10,12 +10,15 @@ import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
+import com.dp_ua.iksparser.bot.abilities.competition.CompetitionListAction;
 import com.dp_ua.iksparser.service.JsonReader;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,14 +46,49 @@ class CommandCompetitionsTest {
     void showsThePageFromTheCallback() {
         command.perform(message(CommandCompetitions.getCallbackCommand(2)));
 
-        verify(competitionFacade).showCompetitions(CHAT, 2, EDIT_MESSAGE_ID);
+        verify(competitionFacade).showCompetitions(CHAT, CompetitionListAction.PAGE, 2, EDIT_MESSAGE_ID);
     }
 
     @Test
     void textCommandWithoutPageUsesTheDefaultMarker() {
         command.perform(message("/competitions"));
 
-        verify(competitionFacade).showCompetitions(CHAT, DEFAULT_NO_PAGE_ARGUMENT, EDIT_MESSAGE_ID);
+        verify(competitionFacade).showCompetitions(CHAT, CompetitionListAction.RESET, DEFAULT_NO_PAGE_ARGUMENT, EDIT_MESSAGE_ID);
+    }
+
+    @Test
+    void callbackWithoutPageUsesTheMarkerAndResets() {
+        command.perform(message(CommandCompetitions.getCallbackCommand()));
+
+        verify(competitionFacade).showCompetitions(CHAT, CompetitionListAction.RESET, DEFAULT_NO_PAGE_ARGUMENT, EDIT_MESSAGE_ID);
+    }
+
+    @ParameterizedTest
+    @EnumSource(CompetitionListAction.class)
+    void everyActionSurvivesTheCallbackRoundTrip(CompetitionListAction action) {
+        command.perform(message(CommandCompetitions.getCallbackCommand(action)));
+
+        verify(competitionFacade).showCompetitions(CHAT, action, DEFAULT_NO_PAGE_ARGUMENT, EDIT_MESSAGE_ID);
+    }
+
+    @Test
+    void unknownActionStartsFromScratch() {
+        command.perform(message("/competitions {\"a\":\"zzz\"}"));
+
+        verify(competitionFacade).showCompetitions(CHAT, CompetitionListAction.RESET, DEFAULT_NO_PAGE_ARGUMENT, EDIT_MESSAGE_ID);
+    }
+
+    @Test
+    void callbackStaysWithinTheTelegramLimit() {
+        for (var action : CompetitionListAction.values()) {
+            assertThat(CommandCompetitions.getCallbackCommand(action).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                    .hasSizeLessThanOrEqualTo(64);
+        }
+    }
+
+    @Test
+    void callbackAnswerNamesTheList() {
+        assertThat(command.getTextForCallBackAnswer(message("/competitions"))).contains("змагання");
     }
 
     @Test

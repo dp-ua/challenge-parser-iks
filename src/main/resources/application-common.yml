@@ -42,3 +42,5 @@ competition:
   stale-failed-days: 20
   # only competitions that ended no more than N days ago (or are not finished) are polled every few minutes
   frequent-update-window-days: 7
+  # number of competitions on one page of the competitions menu in the bot
+  menu-page-size: 3
