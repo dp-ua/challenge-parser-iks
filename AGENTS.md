@@ -1,8 +1,8 @@
 # ChallengeParser (iks-bot): instructions for the assistant
 
 Telegram bot that tracks athletics competitions registered on https://iks.org.ua/ : competitions, events, heats,
-participants, coaches, subscriptions and notifications. Java 17, Spring Boot 3.1.2, Maven, PostgreSQL (prod) / H2 (tests),
-Telegram Bots 6.9.0, Jsoup. The owner writes in Russian: **always answer in Russian.** Code, commits, `CONTEXT.md`
+participants, coaches, subscriptions and notifications. Java 21, Spring Boot 3.4.10, Maven, PostgreSQL (prod) / H2 (tests),
+Telegram Bots 10.3.0, Jsoup. The owner writes in Russian: **always answer in Russian.** Code, commits, `CONTEXT.md`
 and `CHANGELOG.md` are in English; owner files (`docs/plan.md`, `docs/done.md`, `docs/decisions.md`, `docs/ideas.md`,
 `docs/design/*`, `ReadMe.md`) are in Russian.
 
