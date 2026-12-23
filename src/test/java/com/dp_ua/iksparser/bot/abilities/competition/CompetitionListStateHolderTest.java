@@ -15,7 +15,7 @@ class CompetitionListStateHolderTest {
     private static final String CHAT = "1";
     private static final Instant NOW = Instant.parse("2026-12-23T10:00:00Z");
     private static final CompetitionListState STATE =
-            new CompetitionListState(new CompetitionFilter("Київ", 5, FilledMode.FILLED), 2);
+            new CompetitionListState(new CompetitionFilter("Київ", 5, 0, FilledMode.FILLED), 2);
 
     private final CompetitionListStateHolder holder = new CompetitionListStateHolder();
 

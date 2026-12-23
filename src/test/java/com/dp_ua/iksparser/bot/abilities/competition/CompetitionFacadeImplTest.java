@@ -66,10 +66,12 @@ import com.dp_ua.iksparser.dba.dto.CompetitionFilter.FilledMode;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.service.CoachService;
+import com.dp_ua.iksparser.dba.service.CompetitionCityRanking;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.HeatLineService;
 import com.dp_ua.iksparser.dba.service.ParticipantService;
 import com.dp_ua.iksparser.service.JsonReader;
+import com.dp_ua.iksparser.service.YearRange;
 import com.dp_ua.iksparser.service.MessageCreator;
 import com.dp_ua.iksparser.service.parser.MainParserService;
 
@@ -99,6 +101,7 @@ class CompetitionFacadeImplTest {
     private CompetitionEntity competition;
     private InlineKeyboardMarkup backToCompetition;
     private CompetitionListStateHolder listStateHolder;
+    private CompetitionCityRanking cityRanking;
     private CompetitionFacadeImpl facade;
 
     @BeforeEach
@@ -129,11 +132,12 @@ class CompetitionFacadeImplTest {
 
         when(competitionView.getTextForCompetitionsPage(any(), any())).thenReturn("list");
         listStateHolder = new CompetitionListStateHolder();
+        cityRanking = mock(CompetitionCityRanking.class);
         var properties = new CompetitionProperties();
         properties.setMenuPageSize(PAGE_SIZE);
         facade = new CompetitionFacadeImpl(subscribeFacade, mainParser, competitionService, coachService,
                 participantService, competitionView, heatLineView, participantView, searchView, heatLineService,
-                properties, listStateHolder);
+                properties, listStateHolder, cityRanking);
         ReflectionTestUtils.setField(facade, "publisher", publisher);
         ReflectionTestUtils.setField(facade, "stateService", stateService);
         ReflectionTestUtils.setField(facade, "contentFactory", contentFactory);
@@ -191,7 +195,7 @@ class CompetitionFacadeImplTest {
     @Test
     @DisplayName("entering the menu clears the filters and opens the competitions closest to today")
     void resetOpensClosestToDateWithoutFilters() {
-        stateIs(new CompetitionFilter("Київ", 5, FilledMode.FILLED), 4);
+        stateIs(new CompetitionFilter("Київ", 5, 0, FilledMode.FILLED), 4);
         var page = pageOf(7);
         closestPageIs(CompetitionFilter.NONE, page);
         when(competitionView.getTextForCompetitionsPage(page, CompetitionFilter.NONE)).thenReturn("list");
@@ -205,7 +209,7 @@ class CompetitionFacadeImplTest {
 
     @Test
     void numberedPageEditsTheMessageWithThatPageAndKeepsFilters() {
-        var filter = new CompetitionFilter("Київ", 0, FilledMode.ALL);
+        var filter = new CompetitionFilter("Київ", 0, 0, FilledMode.ALL);
         stateIs(filter, 0);
         var page = pageOf(2);
         when(competitionService.getPagedCompetitions(2, PAGE_SIZE, filter)).thenReturn(page);
@@ -228,15 +232,15 @@ class CompetitionFacadeImplTest {
 
         facade.showCompetitions(CHAT_ID, CompetitionListAction.CITY_NEXT, -1, EDIT_MESSAGE_ID);
 
-        verify(competitionService, never()).getCities();
+        verify(cityRanking, never()).getCities(any());
         assertThat(rememberedState().filter()).isEqualTo(CompetitionFilter.NONE);
     }
 
     @Test
     void cityRotationOpensTheClosestPageOfTheNewFilter() {
         stateIs(CompetitionFilter.NONE, 3);
-        when(competitionService.getCities()).thenReturn(List.of("Київ", "Львів"));
-        var filter = new CompetitionFilter("Київ", 0, FilledMode.ALL);
+        when(cityRanking.getCities(any())).thenReturn(List.of("Київ", "Львів"));
+        var filter = new CompetitionFilter("Київ", 0, 0, FilledMode.ALL);
         closestPageIs(filter, pageOf(1));
 
         facade.showCompetitions(CHAT_ID, CompetitionListAction.CITY_NEXT, -1, EDIT_MESSAGE_ID);
@@ -247,8 +251,8 @@ class CompetitionFacadeImplTest {
     @Test
     void cityRotationBackwardFromAnyGoesToTheLastCity() {
         stateIs(CompetitionFilter.NONE, 0);
-        when(competitionService.getCities()).thenReturn(List.of("Київ", "Львів"));
-        var filter = new CompetitionFilter("Львів", 0, FilledMode.ALL);
+        when(cityRanking.getCities(any())).thenReturn(List.of("Київ", "Львів"));
+        var filter = new CompetitionFilter("Львів", 0, 0, FilledMode.ALL);
         closestPageIs(filter, pageOf(0));
 
         facade.showCompetitions(CHAT_ID, CompetitionListAction.CITY_PREVIOUS, -1, EDIT_MESSAGE_ID);
@@ -258,20 +262,38 @@ class CompetitionFacadeImplTest {
 
     @Test
     void monthAndFilledRotationsChangeOnlyTheirOwnFilter() {
-        var start = new CompetitionFilter("Київ", 12, FilledMode.ALL);
+        var start = new CompetitionFilter("Київ", 12, 0, FilledMode.ALL);
         stateIs(start, 0);
         closestPageIs(start.withMonth(0), pageOf(0));
         facade.showCompetitions(CHAT_ID, CompetitionListAction.MONTH_NEXT, -1, EDIT_MESSAGE_ID);
-        assertThat(rememberedState().filter()).isEqualTo(new CompetitionFilter("Київ", 0, FilledMode.ALL));
+        assertThat(rememberedState().filter()).isEqualTo(new CompetitionFilter("Київ", 0, 0, FilledMode.ALL));
 
         closestPageIs(start.withMonth(0).withFilled(FilledMode.FILLED), pageOf(0));
         facade.showCompetitions(CHAT_ID, CompetitionListAction.FILLED_NEXT, -1, EDIT_MESSAGE_ID);
-        assertThat(rememberedState().filter()).isEqualTo(new CompetitionFilter("Київ", 0, FilledMode.FILLED));
+        assertThat(rememberedState().filter()).isEqualTo(new CompetitionFilter("Київ", 0, 0, FilledMode.FILLED));
+    }
+
+    @Test
+    @DisplayName("year rotation walks from the first to the last year of the database and back to any")
+    void yearRotationUsesTheYearsOfTheDatabase() {
+        stateIs(CompetitionFilter.NONE, 0);
+        when(competitionService.getMinAndMaxYear()).thenReturn(new YearRange("2021", "2022"));
+        closestPageIs(CompetitionFilter.NONE.withYear(2021), pageOf(0));
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.YEAR_NEXT, -1, EDIT_MESSAGE_ID);
+        assertThat(rememberedState().filter().year()).isEqualTo(2021);
+
+        closestPageIs(CompetitionFilter.NONE.withYear(2022), pageOf(0));
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.YEAR_NEXT, -1, EDIT_MESSAGE_ID);
+        assertThat(rememberedState().filter().year()).isEqualTo(2022);
+
+        closestPageIs(CompetitionFilter.NONE, pageOf(0));
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.YEAR_NEXT, -1, EDIT_MESSAGE_ID);
+        assertThat(rememberedState().filter().year()).isZero();
     }
 
     @Test
     void todayKeepsFiltersAndJumpsToTheClosestPage() {
-        var filter = new CompetitionFilter(null, 5, FilledMode.ALL);
+        var filter = new CompetitionFilter(null, 5, 0, FilledMode.ALL);
         stateIs(filter, 9);
         closestPageIs(filter, pageOf(2));
 
@@ -283,7 +305,7 @@ class CompetitionFacadeImplTest {
     @Test
     @DisplayName("keep shows the list on the page and with the filters the user left")
     void keepReturnsToTheRememberedPage() {
-        var filter = new CompetitionFilter("Київ", 5, FilledMode.NOT_FILLED);
+        var filter = new CompetitionFilter("Київ", 5, 0, FilledMode.NOT_FILLED);
         stateIs(filter, 4);
         when(competitionService.getPagedCompetitions(4, PAGE_SIZE, filter)).thenReturn(pageOf(4));
 
@@ -295,7 +317,7 @@ class CompetitionFacadeImplTest {
 
     @Test
     void stateOfOneChatDoesNotAffectAnother() {
-        stateIs(new CompetitionFilter("Київ", 0, FilledMode.ALL), 3);
+        stateIs(new CompetitionFilter("Київ", 0, 0, FilledMode.ALL), 3);
 
         assertThat(listStateHolder.find("another chat", Instant.now())).isEmpty();
     }

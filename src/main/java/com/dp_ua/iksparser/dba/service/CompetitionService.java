@@ -3,7 +3,6 @@ package com.dp_ua.iksparser.dba.service;
 import static com.dp_ua.iksparser.configuration.Constants.FORMATTER;
 import static org.apache.commons.lang3.StringUtils.SPACE;
 
-import java.text.Collator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -15,7 +14,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -276,20 +274,17 @@ public class CompetitionService {
                     .filter(c -> getParsedDate(c.getBeginDate()).getMonthValue() == filter.month())
                     .toList();
         }
+        if (filter.year() > 0) {
+            content = content.stream()
+                    .filter(c -> getParsedDate(c.getBeginDate()).getYear() == filter.year())
+                    .toList();
+        }
         if (filter.filled() != CompetitionFilter.FilledMode.ALL) {
             var filledIds = findFilledCompetitionIds();
             var wantFilled = filter.filled() == CompetitionFilter.FilledMode.FILLED;
             content = content.stream().filter(c -> filledIds.contains(c.getId()) == wantFilled).toList();
         }
         return content;
-    }
-
-    /**
-     * @return cities that have at least one competition, in alphabetical order of the Ukrainian alphabet
-     */
-    public List<String> getCities() {
-        var collator = Collator.getInstance(Locale.forLanguageTag("uk"));
-        return repo.findAllCities().stream().sorted(collator).toList();
     }
 
     private int getPage(LocalDateTime date, int pageSize, List<CompetitionEntity> content) {

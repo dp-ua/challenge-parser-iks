@@ -24,6 +24,8 @@ public enum CompetitionListAction {
     CITY_PREVIOUS("c-"),
     MONTH_NEXT("m+"),
     MONTH_PREVIOUS("m-"),
+    YEAR_NEXT("y+"),
+    YEAR_PREVIOUS("y-"),
     FILLED_NEXT("f+");
 
     private final String code;

@@ -137,16 +137,6 @@ class CompetitionServiceTest {
         assertEquals(0, page.getContent().size());
     }
 
-    @Test
-    void citiesAreDistinctWithoutEmptyOnes() {
-        repo.save(inCity(competition("In Kyiv 1", "01.02.2021"), "Київ"));
-        repo.save(inCity(competition("In Kyiv 2", "01.03.2021"), "Київ"));
-        repo.save(inCity(competition("In Lviv", "01.04.2021"), "Львів"));
-        repo.save(inCity(competition("Nowhere", "01.05.2021"), ""));
-
-        assertThat(service.getCities()).containsExactly("Київ", "Львів");
-    }
-
     private static CompetitionEntity inCity(CompetitionEntity competition, String city) {
         competition.setCity(city);
         return competition;

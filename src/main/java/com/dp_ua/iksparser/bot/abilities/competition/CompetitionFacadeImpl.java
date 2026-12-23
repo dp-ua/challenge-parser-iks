@@ -61,6 +61,7 @@ import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.dba.service.CoachService;
+import com.dp_ua.iksparser.dba.service.CompetitionCityRanking;
 import com.dp_ua.iksparser.dba.service.CompetitionService;
 import com.dp_ua.iksparser.dba.service.HeatLineService;
 import com.dp_ua.iksparser.dba.service.ParticipantService;
@@ -87,6 +88,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     private final HeatLineService heatLineService;
     private final CompetitionProperties competitionProperties;
     private final CompetitionListStateHolder listStateHolder;
+    private final CompetitionCityRanking cityRanking;
 
     @Override
     public void showCompetitions(String chatId, CompetitionListAction action, int page, Integer editMessageId) {
@@ -98,7 +100,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
         var effectiveAction = previous.isPresent() ? action : CompetitionListAction.RESET;
         var state = previous.orElse(CompetitionListState.INITIAL);
 
-        var filter = applyAction(effectiveAction, state.filter());
+        var filter = applyAction(effectiveAction, state.filter(), now);
         var requestedPage = switch (effectiveAction) {
             case PAGE -> page;
             case KEEP -> state.page();
@@ -110,14 +112,16 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
         publishEvent(getMessageForCompetitions(content, filter, chatId, editMessageId));
     }
 
-    private CompetitionFilter applyAction(CompetitionListAction action, CompetitionFilter filter) {
+    private CompetitionFilter applyAction(CompetitionListAction action, CompetitionFilter filter, Instant now) {
         return switch (action) {
             case RESET -> CompetitionFilter.NONE;
             case PAGE, TODAY, KEEP -> filter;
-            case CITY_NEXT -> filter.withCity(CompetitionFilterRotation.city(competitionService.getCities(), filter.city(), 1));
-            case CITY_PREVIOUS -> filter.withCity(CompetitionFilterRotation.city(competitionService.getCities(), filter.city(), -1));
+            case CITY_NEXT -> filter.withCity(CompetitionFilterRotation.city(cityRanking.getCities(now), filter.city(), 1));
+            case CITY_PREVIOUS -> filter.withCity(CompetitionFilterRotation.city(cityRanking.getCities(now), filter.city(), -1));
             case MONTH_NEXT -> filter.withMonth(CompetitionFilterRotation.month(filter.month(), 1));
             case MONTH_PREVIOUS -> filter.withMonth(CompetitionFilterRotation.month(filter.month(), -1));
+            case YEAR_NEXT -> filter.withYear(CompetitionFilterRotation.year(competitionService.getMinAndMaxYear(), filter.year(), 1));
+            case YEAR_PREVIOUS -> filter.withYear(CompetitionFilterRotation.year(competitionService.getMinAndMaxYear(), filter.year(), -1));
             case FILLED_NEXT -> filter.withFilled(CompetitionFilterRotation.filled(filter.filled()));
         };
     }

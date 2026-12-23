@@ -32,6 +32,7 @@ public class CompetitionView {
     private static final String ANY = "Всі";
     private static final String CITY_LABEL = "Місто: ";
     private static final String MONTH_LABEL = "Місяць: ";
+    private static final String YEAR_LABEL = "Рік: ";
     private static final String FILLED_LABEL = "Змагання: ";
     private static final String FIRST_PAGE = "⏮ Майбутнє";
     private static final String LAST_PAGE = "Минуле ⏭";
@@ -144,9 +145,10 @@ public class CompetitionView {
         });
         addIfNotEmpty(rows, numbers);
 
-        rows.add(getRowWithJumps(page));
+        addIfNotEmpty(rows, getRowWithJumps(page));
         rows.add(getFilterRow(CITY_LABEL + cityName(filter), CompetitionListAction.CITY_PREVIOUS, CompetitionListAction.CITY_NEXT));
         rows.add(getFilterRow(MONTH_LABEL + monthName(filter.month()), CompetitionListAction.MONTH_PREVIOUS, CompetitionListAction.MONTH_NEXT));
+        rows.add(getFilterRow(YEAR_LABEL + yearName(filter.year()), CompetitionListAction.YEAR_PREVIOUS, CompetitionListAction.YEAR_NEXT));
         rows.add(List.of(SERVICE.getKeyboardButton(
                 FILLED_LABEL + filledName(filter.filled()),
                 CommandCompetitions.getCallbackCommand(CompetitionListAction.FILLED_NEXT))));
@@ -164,6 +166,10 @@ public class CompetitionView {
         var row = new ArrayList<InlineKeyboardButton>();
         int number = page.getNumber();
         int totalPages = page.getTotalPages();
+        // with one page (or none) no jump leads anywhere
+        if (totalPages <= 1) {
+            return row;
+        }
         if (number > 0) {
             row.add(SERVICE.getKeyboardButton(FIRST_PAGE, CommandCompetitions.getCallbackCommand(0)));
         }
@@ -189,6 +195,9 @@ public class CompetitionView {
         if (filter.month() > 0) {
             parts.add(MONTH_LABEL + monthName(filter.month()));
         }
+        if (filter.year() > 0) {
+            parts.add(YEAR_LABEL + filter.year());
+        }
         if (filter.filled() != CompetitionFilter.FilledMode.ALL) {
             parts.add(filledName(filter.filled()));
         }
@@ -201,6 +210,10 @@ public class CompetitionView {
 
     private String monthName(int month) {
         return month == 0 ? ANY : MONTH_NAMES.get(month - 1);
+    }
+
+    private String yearName(int year) {
+        return year == 0 ? ANY : String.valueOf(year);
     }
 
     private String filledName(CompetitionFilter.FilledMode mode) {

@@ -192,7 +192,7 @@ class CompetitionServiceFilterTest {
         repositoryHas(competitionIn(1, "Київ", "01.01.2021"), competitionIn(2, "Львів", "01.01.2022"),
                 competitionIn(3, "Київ", "01.01.2023"));
 
-        var found = service.findFiltered(new CompetitionFilter("Київ", 0, FilledMode.ALL));
+        var found = service.findFiltered(new CompetitionFilter("Київ", 0, 0, FilledMode.ALL));
 
         assertThat(found).extracting(CompetitionEntity::getId).containsExactly(3L, 1L);
     }
@@ -203,9 +203,23 @@ class CompetitionServiceFilterTest {
         repositoryHas(competitionIn(1, "Київ", "10.05.2021"), competitionIn(2, "Київ", "10.06.2022"),
                 competitionIn(3, "Київ", "31.05.2023"));
 
-        var found = service.findFiltered(new CompetitionFilter(null, 5, FilledMode.ALL));
+        var found = service.findFiltered(new CompetitionFilter(null, 5, 0, FilledMode.ALL));
 
         assertThat(found).extracting(CompetitionEntity::getId).containsExactly(3L, 1L);
+    }
+
+    @Test
+    @DisplayName("year filter takes the year of the begin date; month without a year takes that month of every year")
+    void findFiltered_byYearAndMonth() {
+        repositoryHas(competitionIn(1, "Київ", "10.12.2021"), competitionIn(2, "Київ", "10.12.2022"),
+                competitionIn(3, "Київ", "10.06.2022"), competitionIn(4, "Київ", "10.12.2023"));
+
+        assertThat(service.findFiltered(new CompetitionFilter(null, 12, 2022, FilledMode.ALL)))
+                .extracting(CompetitionEntity::getId).containsExactly(2L);
+        assertThat(service.findFiltered(new CompetitionFilter(null, 12, 0, FilledMode.ALL)))
+                .extracting(CompetitionEntity::getId).containsExactly(4L, 2L, 1L);
+        assertThat(service.findFiltered(new CompetitionFilter(null, 0, 2022, FilledMode.ALL)))
+                .extracting(CompetitionEntity::getId).containsExactly(2L, 3L);
     }
 
     @Test
@@ -214,9 +228,9 @@ class CompetitionServiceFilterTest {
         repositoryHas(competitionIn(1, "Київ", "01.01.2021"), competitionIn(2, "Київ", "01.01.2022"));
         when(repo.findAllFilledIds()).thenReturn(List.of(2L));
 
-        assertThat(service.findFiltered(new CompetitionFilter(null, 0, FilledMode.FILLED)))
+        assertThat(service.findFiltered(new CompetitionFilter(null, 0, 0, FilledMode.FILLED)))
                 .extracting(CompetitionEntity::getId).containsExactly(2L);
-        assertThat(service.findFiltered(new CompetitionFilter(null, 0, FilledMode.NOT_FILLED)))
+        assertThat(service.findFiltered(new CompetitionFilter(null, 0, 0, FilledMode.NOT_FILLED)))
                 .extracting(CompetitionEntity::getId).containsExactly(1L);
         assertThat(service.findFiltered(ANY_FILLED)).hasSize(2);
     }
@@ -227,7 +241,7 @@ class CompetitionServiceFilterTest {
                 competitionIn(3, "Київ", "01.06.2023"), competitionIn(4, "Київ", "01.05.2024"));
         when(repo.findAllFilledIds()).thenReturn(List.of(4L));
 
-        var found = service.findFiltered(new CompetitionFilter("Київ", 5, FilledMode.FILLED));
+        var found = service.findFiltered(new CompetitionFilter("Київ", 5, 0, FilledMode.FILLED));
 
         assertThat(found).extracting(CompetitionEntity::getId).containsExactly(4L);
     }
@@ -241,7 +255,7 @@ class CompetitionServiceFilterTest {
 
         // Kyiv only, newest first: 5, 3, 1; the date is near 2021, so with page size 1 it is page 2
         var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2021, 3, 1, 12, 0), 1,
-                new CompetitionFilter("Київ", 0, FilledMode.ALL));
+                new CompetitionFilter("Київ", 0, 0, FilledMode.ALL));
 
         assertThat(page.getNumber()).isEqualTo(2);
         assertThat(page.getTotalElements()).isEqualTo(3);
@@ -253,17 +267,10 @@ class CompetitionServiceFilterTest {
         repositoryHas(competitionIn(1, "Київ", "01.01.2021"));
 
         var page = service.getPagedCompetitionsClosetToDate(LocalDateTime.of(2021, 3, 1, 12, 0), 3,
-                new CompetitionFilter("Одеса", 0, FilledMode.ALL));
+                new CompetitionFilter("Одеса", 0, 0, FilledMode.ALL));
 
         assertThat(page.getContent()).isEmpty();
         assertThat(page.getNumber()).isZero();
     }
 
-    @Test
-    @DisplayName("cities are sorted by the Ukrainian alphabet")
-    void getCities_sortedByUkrainianAlphabet() {
-        when(repo.findAllCities()).thenReturn(List.of("Харків", "Івано-Франківськ", "Київ", "Дніпро", "Ужгород"));
-
-        assertThat(service.getCities()).containsExactly("Дніпро", "Івано-Франківськ", "Київ", "Ужгород", "Харків");
-    }
 }

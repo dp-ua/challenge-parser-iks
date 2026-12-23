@@ -194,7 +194,7 @@ class CompetitionViewTest {
 
         var rows = view.getKeyboardForCompetitionsPage(page, CompetitionFilter.NONE).getKeyboard();
 
-        assertThat(rows).hasSize(6);
+        assertThat(rows).hasSize(7);
         assertThat(texts(rows.get(0))).containsExactly(Icon.PREVIOUS + " Свіжіші", "Старіші " + Icon.NEXT);
         assertThat(callbacks(rows.get(0))).containsExactly(
                 CommandCompetitions.getCallbackCommand(0), CommandCompetitions.getCallbackCommand(2));
@@ -236,24 +236,39 @@ class CompetitionViewTest {
     @Test
     void emptyFilteredPageSaysNothingFoundAndKeepsFilterButtons() {
         var page = new PageImpl<CompetitionEntity>(List.of(), PageRequest.of(0, 3), 0);
-        var filter = new CompetitionFilter("Київ", 0, FilledMode.ALL);
+        var filter = new CompetitionFilter("Київ", 0, 0, FilledMode.ALL);
 
         var text = view.getTextForCompetitionsPage(page, filter);
         var rows = view.getKeyboardForCompetitionsPage(page, filter).getKeyboard();
 
         assertThat(text).contains("За цими фільтрами змагань немає").doesNotContain("Сторінка");
         assertThat(rows).hasSize(4);
-        assertThat(callbacks(rows.get(0))).containsExactly(CommandCompetitions.getCallbackCommand(CompetitionListAction.TODAY));
+        assertThat(rows.stream().flatMap(List::stream).map(InlineKeyboardButton::getCallbackData))
+                .doesNotContain(CommandCompetitions.getCallbackCommand(CompetitionListAction.TODAY));
+        assertThat(callbacks(rows.get(0))).contains(CommandCompetitions.getCallbackCommand(CompetitionListAction.CITY_NEXT));
+    }
+
+    @Test
+    @DisplayName("one page: nothing to jump to, so neither page nor jump buttons are shown")
+    void singlePageHasNoNavigationRows() {
+        var page = new PageImpl<>(List.of(placedCompetition(1)), PageRequest.of(0, 3), 1);
+
+        var rows = view.getKeyboardForCompetitionsPage(page, CompetitionFilter.NONE).getKeyboard();
+
+        assertThat(rows).hasSize(5);
+        assertThat(texts(rows.get(0))).containsExactly(Icon.getIconForNumber(1).toString());
+        assertThat(rows.stream().flatMap(List::stream).map(InlineKeyboardButton::getCallbackData))
+                .doesNotContain(CommandCompetitions.getCallbackCommand(CompetitionListAction.TODAY));
     }
 
     @Test
     void pageTextShowsOnlyTheFiltersThatAreSet() {
         var page = new PageImpl<>(List.of(placedCompetition(1)), PageRequest.of(0, 3), 1);
-        var filter = new CompetitionFilter("Київ", 5, FilledMode.FILLED);
+        var filter = new CompetitionFilter("Київ", 5, 2024, FilledMode.FILLED);
 
         var text = view.getTextForCompetitionsPage(page, filter);
 
-        assertThat(text).contains(Icon.FIND + " _Місто: Київ · Місяць: Травень · Заповнені_\n");
+        assertThat(text).contains(Icon.FIND + " _Місто: Київ · Місяць: Травень · Рік: 2024 · Заповнені_\n");
         assertThat(view.getTextForCompetitionsPage(page, CompetitionFilter.NONE)).doesNotContain("Місто:");
     }
 
@@ -261,20 +276,25 @@ class CompetitionViewTest {
     @DisplayName("filter rows rotate in both directions, the middle button works as the right one")
     void keyboardHasFilterRowsWithRotationCallbacks() {
         var page = new PageImpl<>(List.of(placedCompetition(1)), PageRequest.of(0, 3), 1);
-        var filter = new CompetitionFilter("Київ", 5, FilledMode.NOT_FILLED);
+        var filter = new CompetitionFilter("Київ", 5, 2024, FilledMode.NOT_FILLED);
 
         var rows = view.getKeyboardForCompetitionsPage(page, filter).getKeyboard();
 
-        assertThat(texts(rows.get(2))).containsExactly(Icon.PREVIOUS.toString(), "Місто: Київ", Icon.NEXT.toString());
-        assertThat(callbacks(rows.get(2))).containsExactly(
+        assertThat(texts(rows.get(1))).containsExactly(Icon.PREVIOUS.toString(), "Місто: Київ", Icon.NEXT.toString());
+        assertThat(callbacks(rows.get(1))).containsExactly(
                 CommandCompetitions.getCallbackCommand(CompetitionListAction.CITY_PREVIOUS),
                 CommandCompetitions.getCallbackCommand(CompetitionListAction.CITY_NEXT),
                 CommandCompetitions.getCallbackCommand(CompetitionListAction.CITY_NEXT));
-        assertThat(texts(rows.get(3))).containsExactly(Icon.PREVIOUS.toString(), "Місяць: Травень", Icon.NEXT.toString());
-        assertThat(callbacks(rows.get(3))).containsExactly(
+        assertThat(texts(rows.get(2))).containsExactly(Icon.PREVIOUS.toString(), "Місяць: Травень", Icon.NEXT.toString());
+        assertThat(callbacks(rows.get(2))).containsExactly(
                 CommandCompetitions.getCallbackCommand(CompetitionListAction.MONTH_PREVIOUS),
                 CommandCompetitions.getCallbackCommand(CompetitionListAction.MONTH_NEXT),
                 CommandCompetitions.getCallbackCommand(CompetitionListAction.MONTH_NEXT));
+        assertThat(texts(rows.get(3))).containsExactly(Icon.PREVIOUS.toString(), "Рік: 2024", Icon.NEXT.toString());
+        assertThat(callbacks(rows.get(3))).containsExactly(
+                CommandCompetitions.getCallbackCommand(CompetitionListAction.YEAR_PREVIOUS),
+                CommandCompetitions.getCallbackCommand(CompetitionListAction.YEAR_NEXT),
+                CommandCompetitions.getCallbackCommand(CompetitionListAction.YEAR_NEXT));
         assertThat(texts(rows.get(4))).containsExactly("Змагання: Незаповнені");
         assertThat(callbacks(rows.get(4))).containsExactly(CommandCompetitions.getCallbackCommand(CompetitionListAction.FILLED_NEXT));
     }
