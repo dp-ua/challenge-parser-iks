@@ -39,14 +39,9 @@ public class ResponseParticipantsMain implements ResponseContentGenerator {
 
     @Override
     public InlineKeyboardMarkup keyboard(Object... args) {
-        var keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
-        keyboard.setKeyboard(rows);
-
-        rows.add(participantView.getParticipantsFindKeyboard());
-        rows.add(SERVICE.getMainButton());
-
-        return keyboard;
+        return SERVICE.getKeyboard(List.of(
+                participantView.getParticipantsFindKeyboard(),
+                SERVICE.getMainButton()));
     }
 
 }

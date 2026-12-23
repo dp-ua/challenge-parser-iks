@@ -147,7 +147,6 @@ public class SubscriptionView {
     }
 
     public InlineKeyboardMarkup getSubscriptionsKeyboard() {
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
         var row = new ArrayList<InlineKeyboardButton>();
         var button = SERVICE.getKeyboardButton(
@@ -156,8 +155,7 @@ public class SubscriptionView {
         );
         row.add(button);
         rows.add(row);
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
 }

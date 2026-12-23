@@ -21,10 +21,12 @@ import org.telegram.telegrambots.meta.api.methods.send.SendChatAction;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.DeleteMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
-import org.telegram.telegrambots.meta.api.objects.Message;
+import org.telegram.telegrambots.meta.api.objects.message.Message;
+import org.telegram.telegrambots.meta.api.objects.ApiResponse;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiRequestException;
+import org.telegram.telegrambots.meta.generics.TelegramClient;
 
-import com.dp_ua.iksparser.bot.Bot;
 import com.dp_ua.iksparser.bot.abilities.subscribe.SubscribeFacade;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent.MsgType;
@@ -36,15 +38,15 @@ class SendMessagePerformerTest {
     private static final String CHAT = "100";
     private static final String BLOCKED = "[403] Forbidden: bot was blocked by the user";
 
-    private Bot bot;
+    private TelegramClient client;
     private SubscribeFacade subscriptions;
     private SendMessagePerformer performer;
 
     @BeforeEach
     void setUp() {
-        bot = mock(Bot.class);
+        client = mock(TelegramClient.class);
         subscriptions = mock(SubscribeFacade.class);
-        performer = new SendMessagePerformer(bot, subscriptions);
+        performer = new SendMessagePerformer(client, subscriptions);
     }
 
     private static SendMessage sendMessage() {
@@ -70,7 +72,7 @@ class SendMessagePerformerTest {
     @DisplayName("a sent message completes the delivery of the event, so the notification queue knows it left")
     void delivery_completesOnSuccess() throws Exception {
         var message = sendMessage();
-        when(bot.execute(message)).thenReturn(sentMessage());
+        when(client.execute(message)).thenReturn(sentMessage());
         var delivery = new CompletableFuture<Void>();
 
         performer.onApplicationEvent(new SendMessageEvent("test", message, MsgType.SEND_MESSAGE, delivery));
@@ -82,7 +84,7 @@ class SendMessagePerformerTest {
     @DisplayName("a user who blocked the bot is reported as a refusal that must not be retried")
     void delivery_failsWithUserBlockedBot_whenBlocked() throws Exception {
         var message = sendMessage();
-        when(bot.execute(message)).thenThrow(new TelegramApiException(BLOCKED));
+        when(client.execute(message)).thenThrow(new TelegramApiException(BLOCKED));
         var delivery = new CompletableFuture<Void>();
 
         performer.onApplicationEvent(new SendMessageEvent("test", message, MsgType.SEND_MESSAGE, delivery));
@@ -92,9 +94,27 @@ class SendMessagePerformerTest {
     }
 
     @Test
+    @DisplayName("the library puts the method name before the Telegram description; the block is still recognised")
+    void blockedByUser_isRecognisedInTheLibraryErrorFormat() throws Exception {
+        var message = sendMessage();
+        var response = ApiResponse.<Boolean>builder()
+                .ok(false)
+                .errorCode(403)
+                .errorDescription("Forbidden: bot was blocked by the user")
+                .build();
+        when(client.execute(message)).thenThrow(new TelegramApiRequestException("Error executing SendMessage query", response));
+        var delivery = new CompletableFuture<Void>();
+
+        performer.onApplicationEvent(new SendMessageEvent("test", message, MsgType.SEND_MESSAGE, delivery));
+
+        assertThatThrownBy(delivery::get).hasCauseInstanceOf(UserBlockedBotException.class);
+        verify(subscriptions).unsubscribe(CHAT);
+    }
+
+    @Test
     void delivery_failsWithTheTelegramError_andTheErrorIsStillRethrown() throws Exception {
         var message = sendMessage();
-        when(bot.execute(message)).thenThrow(new TelegramApiException("[500] Internal error"));
+        when(client.execute(message)).thenThrow(new TelegramApiException("[500] Internal error"));
         var delivery = new CompletableFuture<Void>();
 
         assertThatThrownBy(() -> performer.onApplicationEvent(
@@ -107,11 +127,11 @@ class SendMessagePerformerTest {
     @Test
     void sendMessage_isExecuted() throws Exception {
         var message = sendMessage();
-        when(bot.execute(message)).thenReturn(sentMessage());
+        when(client.execute(message)).thenReturn(sentMessage());
 
         performer.onApplicationEvent(event(message, MsgType.SEND_MESSAGE));
 
-        verify(bot).execute(message);
+        verify(client).execute(message);
     }
 
     @Test
@@ -120,7 +140,7 @@ class SendMessagePerformerTest {
 
         performer.onApplicationEvent(event(edit, MsgType.EDIT_MESSAGE));
 
-        verify(bot).execute(edit);
+        verify(client).execute(edit);
     }
 
     @Test
@@ -131,15 +151,15 @@ class SendMessagePerformerTest {
         performer.onApplicationEvent(event(delete, MsgType.DELETE_MESSAGE));
         performer.onApplicationEvent(event(answer, MsgType.ANSWER_CALLBACK_QUERY));
 
-        verify(bot).execute(delete);
-        verify(bot).execute(answer);
+        verify(client).execute(delete);
+        verify(client).execute(answer);
     }
 
     @Test
     @DisplayName("a user who blocked the bot loses all subscriptions and the error is not rethrown")
     void blockedByUser_unsubscribesTheChat() throws Exception {
         var message = sendMessage();
-        when(bot.execute(message)).thenThrow(new TelegramApiException(BLOCKED));
+        when(client.execute(message)).thenThrow(new TelegramApiException(BLOCKED));
 
         assertThatCode(() -> performer.onApplicationEvent(event(message, MsgType.SEND_MESSAGE)))
                 .doesNotThrowAnyException();
@@ -153,9 +173,9 @@ class SendMessagePerformerTest {
         var edit = editMessage();
         var delete = new DeleteMessage(CHAT, 7);
         var action = SendChatAction.builder().chatId(CHAT).action("typing").build();
-        when(bot.execute(edit)).thenThrow(new TelegramApiException(BLOCKED));
-        when(bot.execute(delete)).thenThrow(new TelegramApiException(BLOCKED));
-        when(bot.execute(action)).thenThrow(new TelegramApiException(BLOCKED));
+        when(client.execute(edit)).thenThrow(new TelegramApiException(BLOCKED));
+        when(client.execute(delete)).thenThrow(new TelegramApiException(BLOCKED));
+        when(client.execute(action)).thenThrow(new TelegramApiException(BLOCKED));
 
         performer.onApplicationEvent(event(edit, MsgType.EDIT_MESSAGE));
         performer.onApplicationEvent(event(delete, MsgType.DELETE_MESSAGE));
@@ -168,7 +188,7 @@ class SendMessagePerformerTest {
     @DisplayName("an answer to a button has no chat: nobody is unsubscribed, not even a null chat")
     void blockedByUser_onCallbackAnswer_unsubscribesNobody() throws Exception {
         var answer = new AnswerCallbackQuery("query-1");
-        when(bot.execute(answer)).thenThrow(new TelegramApiException(BLOCKED));
+        when(client.execute(answer)).thenThrow(new TelegramApiException(BLOCKED));
 
         assertThatCode(() -> performer.onApplicationEvent(event(answer, MsgType.ANSWER_CALLBACK_QUERY)))
                 .doesNotThrowAnyException();
@@ -179,7 +199,7 @@ class SendMessagePerformerTest {
     @Test
     void otherTelegramError_isRethrown_withoutUnsubscribing() throws Exception {
         var message = sendMessage();
-        when(bot.execute(message)).thenThrow(new TelegramApiException("[500] Internal error"));
+        when(client.execute(message)).thenThrow(new TelegramApiException("[500] Internal error"));
 
         assertThatThrownBy(() -> performer.onApplicationEvent(event(message, MsgType.SEND_MESSAGE)))
                 .isInstanceOf(RuntimeException.class).hasCauseInstanceOf(TelegramApiException.class);
@@ -190,7 +210,7 @@ class SendMessagePerformerTest {
     @Test
     void editMessageError_isRethrown() throws Exception {
         var edit = editMessage();
-        when(bot.execute(edit)).thenThrow(new TelegramApiException("[400] message is not modified"));
+        when(client.execute(edit)).thenThrow(new TelegramApiException("[400] message is not modified"));
 
         assertThatThrownBy(() -> performer.onApplicationEvent(event(edit, MsgType.EDIT_MESSAGE)))
                 .isInstanceOf(RuntimeException.class);

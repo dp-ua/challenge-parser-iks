@@ -490,14 +490,12 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private InlineKeyboardMarkup getBackToCompetitionsKeyboard() {
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
 
         var row = SERVICE.getBackButton(CommandCompetitions.getCallbackCommand());
         rows.add(row);
 
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
 
@@ -514,7 +512,6 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     }
 
     private InlineKeyboardMarkup getCompetitionDetailsKeyboard(CompetitionEntity competition, boolean competitionFilled) {
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
         rows.add(SERVICE.getBackButton("/" + CommandCompetitions.command));
         if (competitionFilled) {
@@ -522,8 +519,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
             rows.add(lookAtCompetitionByNameButton(competition));
             rows.add(lookAtCompetitionByCoachButton(competition));
         }
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
     private List<InlineKeyboardButton> lookAtBibNumber(CompetitionEntity competition) {

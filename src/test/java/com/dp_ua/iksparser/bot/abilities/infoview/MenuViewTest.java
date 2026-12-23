@@ -11,6 +11,7 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 
 import java.util.List;
 
+import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
@@ -32,11 +33,8 @@ class MenuViewTest {
     }
 
     private static InlineKeyboardMarkup keyboardWithButton(String text) {
-        var button = new InlineKeyboardButton();
-        button.setText(text);
-        var keyboard = new InlineKeyboardMarkup();
-        keyboard.setKeyboard(List.of(List.of(button)));
-        return keyboard;
+        var button = InlineKeyboardButton.builder().text(text).build();
+        return SERVICE.getKeyboard(List.of(List.of(button)));
     }
 
     @Test

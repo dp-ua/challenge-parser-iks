@@ -3,20 +3,21 @@ package com.dp_ua.iksparser.bot.performer;
 import java.io.Serializable;
 import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
-import org.telegram.telegrambots.meta.api.methods.BotApiMethod;
+import org.telegram.telegrambots.meta.api.methods.botapimethods.BotApiMethod;
 import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
 import org.telegram.telegrambots.meta.api.methods.send.SendChatAction;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.DeleteMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
-import org.telegram.telegrambots.meta.api.objects.Message;
+import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.meta.generics.TelegramClient;
 
-import com.dp_ua.iksparser.bot.Bot;
 import com.dp_ua.iksparser.bot.abilities.subscribe.SubscribeFacade;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent.MsgType;
@@ -32,7 +33,7 @@ public class SendMessagePerformer implements ApplicationListener<SendMessageEven
 
     private static final String BOT_BLOCKED = "[403] Forbidden: bot was blocked by the user";
 
-    private final Bot bot;
+    private final TelegramClient client;
     private final SubscribeFacade subscriptions;
 
     /**
@@ -77,7 +78,8 @@ public class SendMessagePerformer implements ApplicationListener<SendMessageEven
 
     /** Telegram refused the request: a blocked bot is an expected outcome, everything else is an error. */
     private RuntimeException refusal(String chatId, TelegramApiException e) {
-        if (BOT_BLOCKED.equals(e.getMessage())) {
+        // the library prefixes the Telegram description with the failed method, so the text is matched by a part
+        if (StringUtils.contains(e.getMessage(), BOT_BLOCKED)) {
             log.info("User blocked bot. ChatId: {}", chatId);
             if (Objects.nonNull(chatId)) {
                 subscriptions.unsubscribe(chatId);
@@ -123,7 +125,7 @@ public class SendMessagePerformer implements ApplicationListener<SendMessageEven
     }
 
     private <T extends Serializable> TelegramCall call(String chatId, BotApiMethod<T> method) {
-        return new TelegramCall(chatId, () -> bot.execute(method));
+        return new TelegramCall(chatId, () -> client.execute(method));
     }
 
     @FunctionalInterface

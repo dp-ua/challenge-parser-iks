@@ -5,6 +5,7 @@ import static com.dp_ua.iksparser.dba.entity.CompetitionStatus.C_FINISHED;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import org.slf4j.event.Level;
@@ -71,7 +72,7 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
         }
     }
 
-    private void updateCompetitions(String job, List<CompetitionEntity> competitions) {
+    private int updateCompetitions(String job, List<CompetitionEntity> competitions) {
         var canBeUpdated = competitions.stream()
                 .filter(CompetitionEntity::isCanBeUpdated)
                 .toList();
@@ -83,7 +84,7 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
         log.atLevel(level).log("[{}] Competitions: {}, no usable url: {}, stale (manual update only): {}, queued for update: {}",
                 job, competitions.size(), competitions.size() - canBeUpdated.size(),
                 canBeUpdated.size() - toUpdate.size(), toUpdate.size());
-        toUpdate.forEach(this::requestCompetitionUpdate);
+        return (int) toUpdate.stream().filter(this::requestCompetitionUpdate).count();
     }
 
     @Scheduled(cron = "0 0/9 10-23 * * *") // every 9 minutes check not filled events from 10 to 23
@@ -98,6 +99,16 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
     @Scheduled(cron = "0 15 6 * * *") // every day at 6:15 update all competition
     @Transactional
     public void updateAllCompetitionsDetails() {
+        requestAllUpdates();
+    }
+
+    /**
+     * The daily job on demand: every competition that is not frozen.
+     *
+     * @return how many competitions went to the update queue
+     */
+    @Transactional
+    public int requestAllUpdates() {
         var today = LocalDate.now();
         var filledIds = competitionService.findFilledCompetitionIds();
         var all = competitionService.findAllOrderByUpdated();
@@ -105,11 +116,20 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
                 .filter(competition -> !updatePolicy.isFrozen(competition, today, filledIds.contains(competition.getId())))
                 .toList();
         log.info("[all] Frozen competitions (old and already loaded, manual update only): {}", all.size() - competitions.size());
-        updateCompetitions("all", competitions);
+        return updateCompetitions("all", competitions);
     }
 
     @Scheduled(cron = "0 0/20 10-23 * * *") // every 20 minutes check closest competitions
     public void updateClosestCompetitionDetails() {
+        requestClosestUpdates();
+    }
+
+    /**
+     * The "closest competitions" job on demand.
+     *
+     * @return how many competitions went to the update queue
+     */
+    public int requestClosestUpdates() {
         var date = LocalDate.now();
         var competitions = competitionService.findAllOrderByBeginDateDesc()
                 .stream()
@@ -117,7 +137,26 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
                         !finishedOrCanceledStatuses.contains(competition.getStatus()) && isWithinOneWeekFromBeginDate(competition, date))
                 .filter(competition -> updatePolicy.isInFrequentWindow(competition, date))
                 .toList();
-        updateCompetitions("closest", competitions);
+        return updateCompetitions("closest", competitions);
+    }
+
+    /**
+     * Queues one competition regardless of the update window, freezing, staleness and backoff: for the admin who
+     * wants the data now. Only a competition without a usable page address cannot be updated.
+     */
+    public ManualUpdateResult requestUpdate(long competitionId) {
+        var competition = competitionService.findById(competitionId);
+        if (Objects.isNull(competition)) {
+            return ManualUpdateResult.NOT_FOUND;
+        }
+        if (!competition.isCanBeUpdated()) {
+            return ManualUpdateResult.NO_USABLE_URL;
+        }
+        return updateQueue.requestUpdate(competitionId) ? ManualUpdateResult.QUEUED : ManualUpdateResult.ALREADY_QUEUED;
+    }
+
+    public enum ManualUpdateResult {
+        QUEUED, ALREADY_QUEUED, NOT_FOUND, NO_USABLE_URL
     }
 
     private boolean isWithinOneWeekFromBeginDate(CompetitionEntity competition, LocalDate date) {
@@ -127,21 +166,21 @@ public class CronCompetitionUpdater implements ApplicationListener<ContextRefres
         return !beginDate.isAfter(oneWeekFromNow);
     }
 
-    private void requestCompetitionUpdate(CompetitionEntity competition) {
+    private boolean requestCompetitionUpdate(CompetitionEntity competition) {
         if (competition.isURLEmpty()) {
             log.debug("Can't update. Competition URL is empty, id: {}", competition.getId());
-            return;
+            return false;
         }
         if (competition.isUrlNotValid()) {
             log.warn("Can't update. Competition URL is not valid, id: {}", competition.getId());
-            return;
+            return false;
         }
         if (backoff.isInBackoff(competition.getId())) {
             log.debug("[{}] Skip scheduled update, backoff after {} failures",
                     competition.getId(), backoff.failures(competition.getId()));
-            return;
+            return false;
         }
-        updateQueue.requestUpdate(competition.getId());
+        return updateQueue.requestUpdate(competition.getId());
     }
 
     @Override

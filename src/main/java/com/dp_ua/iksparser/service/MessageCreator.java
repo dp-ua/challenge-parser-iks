@@ -13,12 +13,14 @@ import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageTe
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.dp_ua.iksparser.bot.Icon.*;
 import static com.dp_ua.iksparser.bot.event.SendMessageEvent.MsgType.*;
@@ -54,17 +56,17 @@ public enum MessageCreator {
     }
 
     public InlineKeyboardMarkup getHideMessageKeyboard(String text) {
-        var keyboard = new InlineKeyboardMarkup();
-        List<List<InlineKeyboardButton>> rows = new ArrayList<>();
-        List<InlineKeyboardButton> row = new ArrayList<>();
         var button = getKeyboardButton(
                 text + ENOUGH,
                 "/" + CommandDeleteMessage.command
         );
-        row.add(button);
-        rows.add(row);
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return getKeyboard(List.of(List.of(button)));
+    }
+
+    /** Builds the inline keyboard from rows of buttons (the library wants its own row type); the row list stays mutable. */
+    public InlineKeyboardMarkup getKeyboard(List<? extends List<InlineKeyboardButton>> rows) {
+        return new InlineKeyboardMarkup(
+                rows.stream().map(InlineKeyboardRow::new).collect(Collectors.toCollection(ArrayList::new)));
     }
 
     public List<InlineKeyboardButton> getMainButton() {
@@ -78,17 +80,17 @@ public enum MessageCreator {
 
 
     public SendChatAction getChatAction(String chatId) {
-        var sendChatAction = new SendChatAction();
-        sendChatAction.setChatId(chatId);
-        sendChatAction.setAction(ActionType.TYPING);
-        return sendChatAction;
+        return SendChatAction.builder()
+                .chatId(chatId)
+                .action(ActionType.TYPING.toString())
+                .build();
     }
 
     public DeleteMessage getDeleteMessage(String chatId, Integer messageId) {
-        var deleteMessage = new DeleteMessage();
-        deleteMessage.setChatId(chatId);
-        deleteMessage.setMessageId(messageId);
-        return deleteMessage;
+        return DeleteMessage.builder()
+                .chatId(chatId)
+                .messageId(messageId)
+                .build();
     }
 
     public EditMessageText getEditMessageText(String chatId, Integer messageId, String text, InlineKeyboardMarkup keyboard, boolean enableMarkdown) {
@@ -145,28 +147,28 @@ public enum MessageCreator {
     }
 
     public InlineKeyboardButton getKeyboardButton(String text, String callbackData) {
-        final var button = new InlineKeyboardButton();
-        button.setText(text);
-        button.setCallbackData(callbackData);
-        return button;
+        return InlineKeyboardButton.builder()
+                .text(text)
+                .callbackData(callbackData)
+                .build();
     }
 
     public InlineKeyboardButton getURLButton(String text, String url) {
-        final var button = new InlineKeyboardButton();
-        button.setText(text);
-        button.setUrl(url);
-        return button;
+        return InlineKeyboardButton.builder()
+                .text(text)
+                .url(url)
+                .build();
     }
 
 
     public SendMessageEvent getAnswerCallbackQuery(String callBackQueryId, String message) {
         if (Objects.isNull(message) || Objects.isNull(callBackQueryId)) return null;
         if (!message.isEmpty()) {
-            var answerCallbackQuery = new AnswerCallbackQuery();
-            answerCallbackQuery.setCallbackQueryId(callBackQueryId);
-            answerCallbackQuery.setText(message);
-            return
-                    new SendMessageEvent(this, answerCallbackQuery, ANSWER_CALLBACK_QUERY);
+            var answerCallbackQuery = AnswerCallbackQuery.builder()
+                    .callbackQueryId(callBackQueryId)
+                    .text(message)
+                    .build();
+            return new SendMessageEvent(this, answerCallbackQuery, ANSWER_CALLBACK_QUERY);
         }
         return null;
     }

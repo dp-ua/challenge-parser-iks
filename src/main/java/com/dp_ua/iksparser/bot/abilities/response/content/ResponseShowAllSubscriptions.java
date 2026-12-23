@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
 
 import com.dp_ua.iksparser.bot.Icon;
 import com.dp_ua.iksparser.bot.abilities.infoview.ParticipantView;
@@ -63,8 +64,8 @@ public class ResponseShowAllSubscriptions implements ResponseContentGenerator {
         var keyboard = participantView.getParticipantsKeyboard(participants);
         var navigation = getNavigationButtons(participants);
         var menu = getMenuButton();
-        keyboard.getKeyboard().add(0, navigation);
-        keyboard.getKeyboard().add(menu);
+        keyboard.getKeyboard().add(0, new InlineKeyboardRow(navigation));
+        keyboard.getKeyboard().add(new InlineKeyboardRow(menu));
 
         return keyboard;
     }

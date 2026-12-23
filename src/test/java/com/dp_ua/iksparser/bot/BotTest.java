@@ -7,8 +7,8 @@ import static org.mockito.Mockito.verify;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.telegram.telegrambots.meta.api.objects.Chat;
-import org.telegram.telegrambots.meta.api.objects.Message;
+import org.telegram.telegrambots.meta.api.objects.chat.Chat;
+import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.User;
 
@@ -19,18 +19,12 @@ class BotTest {
     private static final String BOT_NAME = "iks_bot";
 
     private final ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
-    private final Bot bot = new Bot("token", BOT_NAME);
+    private final Bot bot = new Bot(BOT_NAME, publisher);
 
     private static Update updateWithText(String text) {
-        var chat = new Chat();
-        chat.setId(100L);
-        var user = new User();
-        user.setId(5L);
-        user.setFirstName("Ivan");
-        var message = new Message();
-        message.setChat(chat);
-        message.setFrom(user);
-        message.setText(text);
+        var chat = Chat.builder().id(100L).type("private").build();
+        var user = User.builder().id(5L).firstName("Ivan").isBot(false).build();
+        var message = Message.builder().messageId(1).date(0).chat(chat).from(user).text(text).build();
         var update = new Update();
         update.setMessage(message);
         return update;
@@ -43,9 +37,8 @@ class BotTest {
 
     @Test
     void incomingUpdateIsPublishedAsMessageEvent() {
-        bot.publisher = publisher;
 
-        bot.onUpdateReceived(updateWithText("/menu"));
+        bot.consume(updateWithText("/menu"));
 
         var captor = ArgumentCaptor.forClass(GetMessageEvent.class);
         verify(publisher).publishEvent(captor.capture());
@@ -56,10 +49,9 @@ class BotTest {
 
     @Test
     void veryLongTextDoesNotBreakTheLogLine() {
-        bot.publisher = publisher;
         var text = "x".repeat(200);
 
-        bot.onUpdateReceived(updateWithText(text));
+        bot.consume(updateWithText(text));
 
         var captor = ArgumentCaptor.forClass(GetMessageEvent.class);
         verify(publisher).publishEvent(captor.capture());

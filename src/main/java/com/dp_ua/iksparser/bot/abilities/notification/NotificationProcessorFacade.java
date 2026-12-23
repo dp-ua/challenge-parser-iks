@@ -196,7 +196,6 @@ public class NotificationProcessorFacade {
     }
 
     private InlineKeyboardMarkup buildNotificationKeyboard(CompetitionEntity competition) {
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
 
         var row1 = new ArrayList<InlineKeyboardButton>();
@@ -215,8 +214,7 @@ public class NotificationProcessorFacade {
         row2.add(hideButton);
         rows.add(row2);
 
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
     private enum DeliveryOutcome {

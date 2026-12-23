@@ -18,6 +18,7 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,13 +42,10 @@ class ResponseShowAllSubscriptionsTest {
     }
 
     private static InlineKeyboardMarkup participantsKeyboard() {
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
-        var button = new InlineKeyboardButton();
-        button.setText("participant");
+        var button = InlineKeyboardButton.builder().text("participant").build();
         rows.add(new ArrayList<>(List.of(button)));
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
     @Test
