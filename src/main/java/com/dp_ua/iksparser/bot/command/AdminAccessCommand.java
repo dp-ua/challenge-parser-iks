@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.bot.command;
 
+import java.util.List;
 import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,23 @@ public abstract class AdminAccessCommand extends BaseCommand {
             return;
         }
         super.execute(message);
+    }
+
+    /**
+     * One line for the {@code /admin} list: the call with its arguments and what it does. Empty means the command
+     * is not listed.
+     */
+    public String adminDescription() {
+        return "";
+    }
+
+    /** Ready calls offered as buttons by {@code /admin}: only those that need no further input. */
+    public List<AdminButton> adminButtons() {
+        return List.of();
+    }
+
+    /** @param text the caption of the button; @param call the full command text sent when it is pressed */
+    public record AdminButton(String text, String call) {
     }
 
     private boolean isAdmin(String chatId) {

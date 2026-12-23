@@ -50,6 +50,11 @@ public class CommandSend extends AdminAccessCommand {
     }
 
     @Override
+    public String adminDescription() {
+        return "/send <chatId> <text> - send a message from the bot to the chat";
+    }
+
+    @Override
     public String command() {
         return command;
     }

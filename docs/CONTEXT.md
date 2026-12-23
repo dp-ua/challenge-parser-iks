@@ -155,4 +155,4 @@ through `NotificationMessageBuilder`.
 Bot: `Bot` receives updates; `TextCommandDetectorImpl` parses `/commands`, `CommandProvider` finds the
 `CommandInterface`, handlers in `bot/command/impl`; screens are built by `bot/abilities/infoview/*View` and
 `bot/abilities/response/content/*`; the dialog state per chat is in `StateService` (used by the search commands).
-Admin-only commands extend `AdminAccessCommand` (`TelegramBotProperties.adminId`).
+Admin-only commands extend `AdminAccessCommand` (`TelegramBotProperties.adminId`). A new admin command describes itself (`adminDescription`, `adminButtons`) and appears in `/admin`; descriptions must not contain Markdown characters (`*`, `_`, `[`, backtick).

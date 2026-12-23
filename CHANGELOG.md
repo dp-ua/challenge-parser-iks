@@ -10,6 +10,9 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Added
 
+- Admin commands `/updatedetails <competition id> | closest | all` (load competition details on demand; `all` skips
+  frozen competitions like the daily job) and `/admin` (the list of admin commands with descriptions and buttons for ready
+  calls; a new admin command appears there when it describes itself).
 - `PageNotAvailableException` and `UpdateBackoff`: scheduled updates of a competition that keeps failing slow down
   (20 min up to 6 h) and reset after a success.
 - Project documentation for working with an assistant: `AGENTS.md`, `docs/` (context, plan, journal, decisions, ideas, test

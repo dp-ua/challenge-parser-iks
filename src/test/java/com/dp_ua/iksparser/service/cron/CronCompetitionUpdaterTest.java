@@ -1,5 +1,6 @@
 package com.dp_ua.iksparser.service.cron;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.dp_ua.iksparser.testdata.CompetitionTestUtils;
@@ -211,5 +213,85 @@ class CronCompetitionUpdaterTest {
 
         verify(updateQueue, never()).requestUpdate(1L);
         verify(updateQueue).requestUpdate(2L);
+    }
+
+    // ---- on demand (admin) ----
+
+    @Test
+    void requestAllUpdates_returnsHowManyWentToTheQueue_andSkipsBackoff() {
+        var failing = finishedCompetition(1, LocalDate.now().minusDays(1));
+        var healthy = finishedCompetition(2, LocalDate.now().minusDays(1));
+        backoff.registerFailure(1L);
+        backoff.registerFailure(1L);
+        backoff.registerFailure(1L);
+        when(competitionService.findAllOrderByUpdated()).thenReturn(List.of(failing, healthy));
+        when(competitionService.findFilledCompetitionIds()).thenReturn(Set.of());
+        when(updateQueue.requestUpdate(2L)).thenReturn(true);
+
+        assertThat(updater.requestAllUpdates()).isEqualTo(1);
+    }
+
+    @Test
+    void requestAllUpdates_doesNotCountCompetitionsAlreadyInTheQueue() {
+        var recent = finishedCompetition(2, LocalDate.now().minusDays(1));
+        when(competitionService.findAllOrderByUpdated()).thenReturn(List.of(recent));
+        when(competitionService.findFilledCompetitionIds()).thenReturn(Set.of());
+        when(updateQueue.requestUpdate(2L)).thenReturn(false);
+
+        assertThat(updater.requestAllUpdates()).isZero();
+    }
+
+    @Test
+    void requestClosestUpdates_queuesOnlyUnfinishedCompetitionsNearToday() {
+        var soon = competition(1, LocalDate.now().plusDays(2), LocalDate.now().plusDays(3), "Заплановано");
+        var finished = finishedCompetition(2, LocalDate.now().minusDays(1));
+        var far = competition(3, LocalDate.now().plusMonths(2), LocalDate.now().plusMonths(2).plusDays(1), "Заплановано");
+        when(competitionService.findAllOrderByBeginDateDesc()).thenReturn(List.of(far, soon, finished));
+        when(updateQueue.requestUpdate(1L)).thenReturn(true);
+
+        assertThat(updater.requestClosestUpdates()).isEqualTo(1);
+
+        verify(updateQueue, never()).requestUpdate(2L);
+        verify(updateQueue, never()).requestUpdate(3L);
+    }
+
+    @Test
+    @DisplayName("one competition is queued even when it is frozen, stale or in backoff")
+    void requestUpdate_ignoresWindowFreezeStaleAndBackoff() {
+        var old = finishedCompetition(7, LocalDate.now().minusYears(1));
+        old.setFailedUpdateDays(20);
+        backoff.registerFailure(7L);
+        backoff.registerFailure(7L);
+        backoff.registerFailure(7L);
+        when(competitionService.findById(7L)).thenReturn(old);
+        when(updateQueue.requestUpdate(7L)).thenReturn(true);
+
+        assertThat(updater.requestUpdate(7L)).isEqualTo(CronCompetitionUpdater.ManualUpdateResult.QUEUED);
+    }
+
+    @Test
+    void requestUpdate_reportsAnAlreadyQueuedCompetition() {
+        when(competitionService.findById(7L)).thenReturn(finishedCompetition(7, LocalDate.now()));
+        when(updateQueue.requestUpdate(7L)).thenReturn(false);
+
+        assertThat(updater.requestUpdate(7L)).isEqualTo(CronCompetitionUpdater.ManualUpdateResult.ALREADY_QUEUED);
+    }
+
+    @Test
+    void requestUpdate_unknownCompetition() {
+        assertThat(updater.requestUpdate(404L)).isEqualTo(CronCompetitionUpdater.ManualUpdateResult.NOT_FOUND);
+
+        verify(updateQueue, never()).requestUpdate(anyLong());
+    }
+
+    @Test
+    void requestUpdate_competitionWithoutUsableUrl() {
+        var withoutUrl = finishedCompetition(8, LocalDate.now());
+        withoutUrl.setUrl("");
+        when(competitionService.findById(8L)).thenReturn(withoutUrl);
+
+        assertThat(updater.requestUpdate(8L)).isEqualTo(CronCompetitionUpdater.ManualUpdateResult.NO_USABLE_URL);
+
+        verify(updateQueue, never()).requestUpdate(anyLong());
     }
 }
