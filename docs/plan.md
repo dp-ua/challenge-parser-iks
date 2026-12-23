@@ -14,7 +14,7 @@
 
 | Шаг | Что | Статус | Размер | Следующее действие |
 |-----|-----|--------|--------|--------------------|
-| [12](#step-12) | Платформа: Java 21, Spring Boot 3.4, Telegram Bots 10.3.0 (как в EventPlanner.v2) | 12.1 готов | L, риск | 12.2 Java 21 + Spring Boot 3.4 |
+| [12](#step-12) | Платформа: Java 21, Spring Boot 3.4, Telegram Bots 10.3.0 (как в EventPlanner.v2) | 12.2 готов | L, риск | 12.3 Telegram 10.3.0: приём и подключение |
 
 **1. Можно брать сейчас** (блокеров нет)
 
@@ -70,8 +70,6 @@
 
 Дизайн: `docs/design/platform-upgrade.md` (решение владельца: два PR, этап A это 12.2, этап B это 12.3-12.7). Подэтапы (каждый отдельным коммитом; ветка `step-12-platform-upgrade`; шаг 11 не смешивать):
 
-- [ ] 12.2 Java 21 и Spring Boot 3.4 с Telegram 6.9.0: `pom.xml`, Dockerfile, CI; все тесты зелёные; сравнить DDL H2 и
-  схему Hibernate до и после.
 - [ ] 12.3 Telegram Bots 10.3.0: подключение и приём обновлений (`Bot`, `BotController`, `AppConfig`).
 - [ ] 12.4 Telegram Bots 10.3.0: отправка (`SendMessagePerformer`, `MessageCreator`, клавиатуры, `*View`).
 - [ ] 12.5 Тесты: перевести тесты бота на новые типы; полный `mvn verify`, порог JaCoCo не снижать.

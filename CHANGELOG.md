@@ -28,6 +28,8 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Changed
 
+- Platform: Java 21 and Spring Boot 3.4.10 (was Java 17 and 3.1.2), springdoc 2.6.0, JaCoCo 0.8.12; Docker images
+  and CI use JDK 21. The H2 and PostgreSQL driver versions now come from Spring Boot.
 - Notifications that Telegram did not accept are sent again on the next processor run, up to
   `notification.aggregated.maxRetries` (3) times, then marked as errors; a user who blocked the bot is not retried.
   The processor waits for Telegram's confirmation (`notification.aggregated.deliveryTimeout`) before it marks a
