@@ -10,6 +10,12 @@
 
 ## Сводка
 
+**0. Первый приоритет** (владелец 2026-12-18): сначала выровнять платформу с EventPlanner.v2, остальные шаги после него
+
+| Шаг | Что | Статус | Размер | Следующее действие |
+|-----|-----|--------|--------|--------------------|
+| [12](#step-12) | Платформа: Java 21, Spring Boot 3.4, Telegram Bots 10.3.0 (как в EventPlanner.v2) | - | L, риск | 12.1 дизайн и инвентаризация |
+
 **1. Можно брать сейчас** (блокеров нет)
 
 | Шаг | Что | Статус | Размер | Следующее действие |
@@ -38,28 +44,44 @@
 |-----|-----|--------|--------|--------|
 | [5](#step-5) | Тренеры: персоны, модерация, поиск, подписка | - (дизайн готов) | L, риск | брать после шага 3 (поиск и состояние) |
 
-## Шаг 11. Покрытие бота и API (продолжение шага 9) <a id="step-11"></a>
+## Шаг 12. Платформа: Java 21, Spring Boot 3.4, Telegram Bots 10.3.0 <a id="step-12"></a>
 
-Замер `master` после слияния шага 9 (2026-12-17): строки **73.9%** (непокрыто 1001 из 3837; после исключений из отчёта 75.1%), инструкции около 70%; порог 0.70.
-Отчёт PR показывает низкие классы, потому что шаг 9 закрывал **логику** (парсеры, обновление, поиск, уведомления,
-`CompetitionFacadeImpl`), а не всё подряд: команды, часть экранов и REST-контроллеры в него не входили (в таблице шага 9
-они были в строке "низкая ценность"). Минус в колонке дельты в отчёте PR не объясняется нашими изменениями: замер до
-`d2ec7d4^` (до удаления `ComplexDBATest`) и после даёт одинаковые числа по `MainFacadeImpl`, `ResponseMenu`, `DayController`,
-`CommandSend`; минус в колонке дельты у `madrapps/jacoco-report` - не сравнение с базой, а доля непокрытых изменённых строк в файле.
+Цель: те же версии, что в `C:\Coding\EventPlanner.v2` (Java 21, Spring Boot 3.4.x, Telegram Bots 10.3.0). Это снимает 8.1 и
+готовит почву для общей библиотеки Telegram-ядра (идея отложена, черновик `docs/design/telegram-core-library.md`).
+Архитектуру бота этот шаг **не меняет**: только версии, импорты и API библиотеки Telegram.
 
-Непокрытые строки по группам (замер `jacoco.csv`):
+Объём (по чтению кода, 51 файл импортирует `org.telegram`):
 
-| Группа | Классы | Не покрыто строк |
-|---|---|---|
-| Команды бота | `CommandParticipantDetails`, `CommandShowFindAllParticipants`, `CommandShowHeatLinesInCompetitionForParticipant`, `CommandCompetitions`, `CommandMenu`, `CommandDeleteMessage`, `CommandParticipants`, `CommandCompetition`, `CommandSearchBy*` (6), `CommandSubscriptions`, `CommandSubscriptionsList`, `CommandUpdate`, `CommandSend` | ~170 |
-| Экраны и ответы | `ParticipantView` (1%), `EventView`, `HeatLineView`, `SubscriptionView` (остаток), `ResponseMenu`, `ResponseParticipantsMain`, `ResponseContentFactory`, `ResponseParticipantDetails` (остаток), `MainFacadeImpl` | ~230 |
-| Ядро бота | `CommandProvider` (18), `Bot`, `BotController`, `StatisticPerformer`, `CronStatisticInformer`, остатки `CompetitionFacadeImpl`, `NotificationMessageBuilder`, `ParticipantService`, `CompetitionService`, `MessageCreator` | ~190 |
-| REST | `ParticipantController`, `ServiceController`, `EventController`, `HeatController`, `HeatLineController`, `DayController`, `CoachController`, `CompetitionController` | ~140 |
-| Не гнаться | `DbServiceOperation` (94 строки, ручной сервис очистки), `NotificationProcessor` (только расписание); остальное (`App`, `ReceivedMessage`, `SelfMessage`, `RequestLoggingAspect`, `*Properties`, `Constants`, `Icon`) убрано из отчёта | ~110 |
+- `pom.xml`: parent 3.1.2 -> 3.4.x (версию взять как в EventPlanner), `java.version` и `maven.compiler.*` 17 -> 21,
+  `telegrambots` 6.9.0 -> `telegrambots-longpolling` + `telegrambots-client` 10.3.0, проверить `springdoc` (для Boot 3.4
+  нужна 2.6+), `jsoup`, `emoji-java`, Lombok, H2, PostgreSQL-драйвер, JaCoCo, плагины Maven.
+- Telegram 6 -> 10: `Bot extends TelegramLongPollingBot` -> `LongPollingSingleThreadUpdateConsumer` +
+  `TelegramBotsLongPollingApplication`; отправка через `TelegramClient` (`SendMessagePerformer`); `TelegramBotsApi` и
+  `BotSession` (`BotController`, `StateService`) уходят; новые пакеты (`...objects.message.Message`), у моделей builder
+  вместо сеттеров; `SendMessage`/`EditMessageText` и клавиатуры создаются иначе (`MessageCreator`, все `*View`).
+  Образец рабочего решения: `EventPlanner.v2/core` (`TelegramBotConfiguration`, `BotConnectionManager`,
+  `ResilientEventPlannerBot`, `docs/telegram-springboot-v10.3.0.md` в том проекте).
+- Spring Boot 3.1 -> 3.4: Hibernate 6.6 (запросы, `ddl-auto: update`, типы колонок), Spring Data, Jackson, проверка
+  `@Async`/`@Scheduled`/`ApplicationEvent` (в 3.4 изменён часть поведения), логирование.
+- Деплой и CI: `deploy/Dockerfile` (`maven:3.8.4-openjdk-17` и `eclipse-temurin:17-jre-alpine` -> образы с JDK 21),
+  `.github/workflows/github-actions.yml` (имя `[ver17]`, `Set up JDK 17` дважды -> 21).
+- Риски: бот на проде работает на long polling, ошибка в приёме обновлений ломает всё; схема БД не должна измениться
+  (сравнить DDL до и после, прод не трогать); `docs/ops/*` и `CONTEXT.md` упоминают версии.
 
-Принцип тот же, что в шаге 9: каждый подэтап - отдельный коммит; тесты по `docs/test-rules.md`; проверять поведение, а не
-вызовы ради строки; порог JaCoCo поднят в 11.6. Размер шага большой, но подэтапы независимы.
+Подэтапы (каждый отдельным коммитом; ветка `step-12-platform-upgrade`; шаг 11 не смешивать):
 
+- [ ] 12.1 Дизайн: `docs/design/platform-upgrade.md`. Инвентаризация использования `org.telegram` (какие классы и методы),
+  список зависимостей и их совместимых версий, решение: один шаг или два (сначала Java 21 + Boot 3.4 при Telegram 6.9,
+  потом Telegram 10). Моё предложение: два шага, потому что откат проще.
+- [ ] 12.2 Java 21 и Spring Boot 3.4 с Telegram 6.9.0: `pom.xml`, Dockerfile, CI; все тесты зелёные; сравнить DDL H2 и
+  схему Hibernate до и после.
+- [ ] 12.3 Telegram Bots 10.3.0: подключение и приём обновлений (`Bot`, `BotController`, `AppConfig`).
+- [ ] 12.4 Telegram Bots 10.3.0: отправка (`SendMessagePerformer`, `MessageCreator`, клавиатуры, `*View`).
+- [ ] 12.5 Тесты: перевести тесты бота на новые типы; полный `mvn verify`, порог JaCoCo не снижать.
+- [ ] 12.6 Проверка на живом боте (локальный запуск с тестовым токеном): команда, нажатие кнопки, редактирование и удаление
+  сообщения, блокировка бота пользователем, подписка и уведомление. Только после этого PR.
+- [ ] 12.7 Документы: `CONTEXT.md` (версии, команды), `ReadMe.md`, `CHANGELOG.md` (Changed), запись в `done.md`,
+  закрыть 8.1.
 
 ## Шаг 2. Продакшн: проверка и инструменты <a id="step-2"></a>
 
@@ -150,8 +172,8 @@
 
 ## Шаг 8. Технический долг <a id="step-8"></a>
 
-- [ ] 8.1 Spring Boot 3.1.2 больше не поддерживается: обновить до актуальной 3.x. Решение владельца: чем раньше, тем
-  лучше, до шага 5; после шага 9.2-9.3 (тесты как страховка).
+- [ ] 8.1 Spring Boot 3.1.2 больше не поддерживается: обновить до актуальной 3.x. **Перенесено в шаг 12** (вместе с
+  Java и Telegram Bots).
 - [ ] 8.2 Схема сейчас `ddl-auto: update`; подумать о Flyway/Liquibase после 8.1 и перед шагом 5 (там новые сущности и миграция данных).
 - [ ] 8.3 CI: в имени workflow `[ver17]`, проверить версии actions; порог JaCoCo 0.35 поднимать по мере роста покрытия.
 - [ ] 8.4 `ReadMe.md`: убрать раздел "баги/планы" (перенесён сюда), дописать описание команд и запуска.
