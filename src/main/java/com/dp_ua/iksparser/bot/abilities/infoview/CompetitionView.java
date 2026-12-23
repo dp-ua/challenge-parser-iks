@@ -33,8 +33,8 @@ public class CompetitionView {
     private static final String CITY_LABEL = "Місто: ";
     private static final String MONTH_LABEL = "Місяць: ";
     private static final String FILLED_LABEL = "Змагання: ";
-    private static final String FIRST_PAGE = "⏮ Найновіші";
-    private static final String LAST_PAGE = "Найстарші ⏭";
+    private static final String FIRST_PAGE = "⏮ Майбутнє";
+    private static final String LAST_PAGE = "Минуле ⏭";
     private static final String TODAY_BUTTON = "Сьогодні";
     private static final List<String> MONTH_NAMES = List.of("Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
             "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень");

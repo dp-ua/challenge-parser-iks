@@ -287,6 +287,7 @@ class CompetitionViewTest {
         var middleRow = view.getKeyboardForCompetitionsPage(middle, CompetitionFilter.NONE).getKeyboard().get(2);
         var firstRow = view.getKeyboardForCompetitionsPage(first, CompetitionFilter.NONE).getKeyboard().get(2);
 
+        assertThat(texts(middleRow)).containsExactly("⏮ Майбутнє", "Сьогодні", "Минуле ⏭");
         assertThat(callbacks(middleRow)).containsExactly(
                 CommandCompetitions.getCallbackCommand(0),
                 CommandCompetitions.getCallbackCommand(CompetitionListAction.TODAY),
