@@ -26,6 +26,11 @@ there. Anything worth keeping goes to the files above.
 
 ## Workflow
 
+0. **Sync with git before starting any work** (before even choosing a step): `git fetch --prune`, `git checkout master`,
+   `git pull --ff-only`, then `git branch -vv`, `git branch --merged master`, `git log --oneline -15`. Git is the source of
+   truth for what is done and merged. If the log or the merged branches show a step or substep finished that `plan.md`,
+   `done.md`, `CHANGELOG.md` or the summary table still show as open, fix the docs first (separate `[docs]` commit),
+   then continue. Delete local branches that are merged. Only then go to the step branch.
 1. Start of every iteration: `git status`, read `docs/ideas.md` and `docs/decisions.md`. Worthwhile new ideas go to the
    plan or to questions; mark them in `docs/ideas.md`. An answered question: put the consequences into the plan (or here
    if it is a working rule) and **delete the question** from `decisions.md`; the plan keeps no references to closed
