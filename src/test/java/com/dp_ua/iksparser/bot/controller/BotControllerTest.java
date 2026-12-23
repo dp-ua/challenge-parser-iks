@@ -13,10 +13,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
-import org.telegram.telegrambots.meta.TelegramBotsApi;
+import org.telegram.telegrambots.longpolling.BotSession;
+import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import org.telegram.telegrambots.meta.generics.BotSession;
 
 import com.dp_ua.iksparser.bot.Bot;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
@@ -26,13 +26,14 @@ import com.dp_ua.iksparser.configuration.TelegramBotProperties;
 class BotControllerTest {
 
     private static final String ADMIN = "1";
+    private static final String TOKEN = "1234567890:token";
 
     @Mock
     private ApplicationEventPublisher publisher;
     @Mock
     private Bot bot;
     @Mock
-    private TelegramBotsApi telegramBotsApi;
+    private TelegramBotsLongPollingApplication botsApplication;
     private TelegramBotProperties properties;
     private BotController controller;
 
@@ -40,8 +41,9 @@ class BotControllerTest {
     void setUp() {
         properties = new TelegramBotProperties();
         properties.setAdminId(ADMIN);
+        properties.setToken(TOKEN);
         properties.setReconnectTimeout(1L);
-        controller = new BotController(publisher, bot, telegramBotsApi, properties);
+        controller = new BotController(publisher, bot, botsApplication, properties);
     }
 
     private SendMessage publishedMessage() {
@@ -69,7 +71,7 @@ class BotControllerTest {
     @Test
     void successfulConnectReturnsTheSessionAndTellsTheAdmin() throws TelegramApiException {
         var session = mock(BotSession.class);
-        when(telegramBotsApi.registerBot(bot)).thenReturn(session);
+        when(botsApplication.registerBot(TOKEN, bot)).thenReturn(session);
 
         assertThat(controller.botConnect()).isSameAs(session);
 
@@ -78,12 +80,12 @@ class BotControllerTest {
 
     @Test
     void failedConnectIsRetriedAfterThePause() throws TelegramApiException {
-        when(telegramBotsApi.registerBot(bot))
+        when(botsApplication.registerBot(TOKEN, bot))
                 .thenThrow(new TelegramApiException("no network"))
                 .thenReturn(mock(BotSession.class));
 
         controller.botConnect();
 
-        verify(telegramBotsApi, times(2)).registerBot(bot);
+        verify(botsApplication, times(2)).registerBot(TOKEN, bot);
     }
 }

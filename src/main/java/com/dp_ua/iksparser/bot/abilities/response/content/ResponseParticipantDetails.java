@@ -82,9 +82,7 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
         int page = competitionsPage.getNumber();
         var competitions = competitionsPage.getContent();
 
-        var markup = new InlineKeyboardMarkup();
         List<List<InlineKeyboardButton>> rows = new ArrayList<>();
-        markup.setKeyboard(rows);
 
         rows.add(getNavigationButtons(competitionsPage, participant, page));
         rows.add(getProfileButton(participant));
@@ -92,7 +90,7 @@ public class ResponseParticipantDetails implements ResponseContentGenerator {
         rows.add(getCompetitionsNavButtons(competitions, participant));
         rows.add(getBackButton());
 
-        return markup;
+        return SERVICE.getKeyboard(rows);
     }
 
     private List<InlineKeyboardButton> getProfileButton(ParticipantEntity participant) {

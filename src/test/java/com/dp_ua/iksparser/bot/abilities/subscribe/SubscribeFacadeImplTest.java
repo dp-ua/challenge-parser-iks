@@ -22,6 +22,7 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMa
 
 import java.util.List;
 
+import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.SUBSCRIPTIONS_LIST;
 import static com.dp_ua.iksparser.testdata.ParticipantTestUtils.participant;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -114,7 +115,7 @@ class SubscribeFacadeImplTest {
     @Test
     void showSubscriptionsSendsANewMessageWithTextAndKeyboard() {
         var subscriptions = List.of(new SubscriberEntity(CHAT_ID, participant()));
-        var keyboard = new InlineKeyboardMarkup();
+        var keyboard = SERVICE.getKeyboard(List.of());
         when(subscriberService.findAllByChatId(CHAT_ID)).thenReturn(subscriptions);
         when(view.subscriptions(subscriptions)).thenReturn("subscriptions text");
         when(view.getSubscriptionsKeyboard()).thenReturn(keyboard);
@@ -133,7 +134,7 @@ class SubscribeFacadeImplTest {
     void showSubscriptionsEditsTheMessageWhenItsIdIsGiven() {
         when(subscriberService.findAllByChatId(CHAT_ID)).thenReturn(List.of());
         when(view.subscriptions(List.of())).thenReturn("subscriptions text");
-        when(view.getSubscriptionsKeyboard()).thenReturn(new InlineKeyboardMarkup());
+        when(view.getSubscriptionsKeyboard()).thenReturn(SERVICE.getKeyboard(List.of()));
 
         facade.showSubscriptions(CHAT_ID, 0, 55);
 
@@ -146,7 +147,7 @@ class SubscribeFacadeImplTest {
     void showSubscriptionsListAsksTheServiceForThePageOfConfiguredSizeAndRendersIt() {
         var page = new PageImpl<>(List.of(participant()));
         var generator = mock(ResponseContentGenerator.class);
-        var keyboard = new InlineKeyboardMarkup();
+        var keyboard = SERVICE.getKeyboard(List.of());
         when(subscriberService.getSubscriptions(CHAT_ID, 2, PAGE_SIZE)).thenReturn(page);
         when(responseContentFactory.getContentForResponse(SUBSCRIPTIONS_LIST)).thenReturn(generator);
         when(generator.getContainer(page)).thenReturn(new ResponseContainer("list text", keyboard));

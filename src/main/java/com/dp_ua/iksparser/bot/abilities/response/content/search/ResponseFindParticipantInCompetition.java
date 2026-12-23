@@ -3,6 +3,7 @@ package com.dp_ua.iksparser.bot.abilities.response.content.search;
 import static com.dp_ua.iksparser.bot.abilities.action.ActionType.SUB;
 import static com.dp_ua.iksparser.bot.abilities.action.ActionType.UNS;
 import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.FIND_PARTICIPANT_IN_COMPETITION;
+import static com.dp_ua.iksparser.service.MessageCreator.SERVICE;
 
 import java.util.List;
 
@@ -55,11 +56,8 @@ public class ResponseFindParticipantInCompetition implements ResponseContentGene
         var competition = getCompetition(args);
         boolean subscribed = getSubscribed(args);
 
-        var result = new InlineKeyboardMarkup();
         var inlineKeyboardButton = getSubscribeButton(subscribed, competition, participant);
-        result.setKeyboard(List.of(List.of(inlineKeyboardButton)));
-
-        return result;
+        return SERVICE.getKeyboard(List.of(List.of(inlineKeyboardButton)));
     }
 
     private InlineKeyboardButton getSubscribeButton(boolean subscribed, CompetitionEntity competition, ParticipantEntity participant) {

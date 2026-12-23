@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
 
 import com.dp_ua.iksparser.bot.abilities.FacadeMethods;
 import com.dp_ua.iksparser.bot.abilities.StateService;
@@ -85,7 +86,7 @@ public class ParticipantsFacadeImpl extends FacadeMethods implements Participant
         var container = content.getContainer(participants, search);
 
         var backButton = SERVICE.getBackButton(CommandParticipants.getCallbackCommand());
-        container.getKeyboard().getKeyboard().add(backButton);
+        container.getKeyboard().getKeyboard().add(new InlineKeyboardRow(backButton));
 
         setStateShowFindAll(chatId);
         var event = SERVICE.getSendMessageEvent(chatId, editMessageId, container);

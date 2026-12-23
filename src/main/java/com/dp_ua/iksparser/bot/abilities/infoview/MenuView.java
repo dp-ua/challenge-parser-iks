@@ -69,9 +69,7 @@ public class MenuView {
         resultKeyboard.addAll(participantsKeyboard.getKeyboard());
         resultKeyboard.addAll(subscriptionsKeyboard.getKeyboard());
 
-        var result = new InlineKeyboardMarkup();
-        result.setKeyboard(resultKeyboard);
-        return result;
+        return SERVICE.getKeyboard(resultKeyboard);
     }
 
     public String startText(String visibleName, String botURL) {
@@ -115,13 +113,7 @@ public class MenuView {
     }
 
     public InlineKeyboardMarkup startButtons() {
-        var keyboard = new InlineKeyboardMarkup();
-        var rows = new ArrayList<List<InlineKeyboardButton>>();
-        keyboard.setKeyboard(rows);
-
-        rows.add(SERVICE.getMainButton());
-
-        return keyboard;
+        return SERVICE.getKeyboard(List.of(SERVICE.getMainButton()));
     }
 
 }

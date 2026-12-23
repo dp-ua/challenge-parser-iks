@@ -76,7 +76,6 @@ public class ParticipantView {
     }
 
     public InlineKeyboardMarkup getShowParticipantsKeyboard() {
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
         var row = new ArrayList<InlineKeyboardButton>();
         var button = SERVICE.getKeyboardButton(
@@ -85,8 +84,7 @@ public class ParticipantView {
         );
         row.add(button);
         rows.add(row);
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
     public String participantsInfo(long participantsCount) {
@@ -137,14 +135,9 @@ public class ParticipantView {
     }
 
     public InlineKeyboardMarkup getParticipantsKeyboard(Page<ParticipantEntity> participants) {
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
-        keyboard.setKeyboard(rows);
 
         var content = participants.getContent();
-        if (content.isEmpty()) {
-            return keyboard;
-        }
         for (int i = 0; i < content.size(); i++) {
             if (i % ROW_LIMIT_BUTTON == 0) {
                 rows.add(new ArrayList<>());
@@ -158,7 +151,7 @@ public class ParticipantView {
             row.add(button);
         }
 
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
     private String getSurname(ParticipantEntity participant) {

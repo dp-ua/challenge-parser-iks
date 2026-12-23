@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
 
 import com.dp_ua.iksparser.bot.Icon;
 import com.dp_ua.iksparser.bot.abilities.infoview.ParticipantView;
@@ -77,7 +78,7 @@ public class ResponseShowAllParticipants implements ResponseContentGenerator {
 
         var keyboard = participantView.getParticipantsKeyboard(participants);
         var navigation = getNavigationButtons(participants, searchString.orElse(Strings.EMPTY));
-        keyboard.getKeyboard().add(0, navigation);
+        keyboard.getKeyboard().add(0, new InlineKeyboardRow(navigation));
 
         return keyboard;
     }

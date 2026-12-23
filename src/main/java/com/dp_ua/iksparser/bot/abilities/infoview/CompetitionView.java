@@ -98,7 +98,6 @@ public class CompetitionView {
 
     public InlineKeyboardMarkup getKeyboardForCompetitionsPage(Page<CompetitionEntity> page) {
         var competitions = page.getContent();
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
 
         rows.add(getRowWithPages(page));
@@ -115,8 +114,7 @@ public class CompetitionView {
         });
         rows.add(row);
 
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
     private List<InlineKeyboardButton> getRowWithPages(Page<CompetitionEntity> page) {
@@ -290,9 +288,7 @@ public class CompetitionView {
     }
 
     public InlineKeyboardMarkup getCompetitionsKeyboard() {
-        var keyboard = new InlineKeyboardMarkup();
-        keyboard.setKeyboard(getCompetitionsButtons());
-        return keyboard;
+        return SERVICE.getKeyboard(getCompetitionsButtons());
     }
 
     private List<List<InlineKeyboardButton>> getCompetitionsButtons() {
@@ -337,7 +333,6 @@ public class CompetitionView {
     }
 
     public InlineKeyboardMarkup getBackToCompetitionKeyboard(CompetitionEntity competition) {
-        var keyboard = new InlineKeyboardMarkup();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
 
         var row = SERVICE.getBackButton(
@@ -345,8 +340,7 @@ public class CompetitionView {
         );
         rows.add(row);
 
-        keyboard.setKeyboard(rows);
-        return keyboard;
+        return SERVICE.getKeyboard(rows);
     }
 
     public InlineKeyboardButton participantInCompetitionButton(String buttonText, CompetitionEntity competition, ParticipantEntity participant) {
