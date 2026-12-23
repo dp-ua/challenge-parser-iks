@@ -10,7 +10,10 @@ and `CHANGELOG.md` are in English; owner files (`docs/plan.md`, `docs/done.md`, 
 
 1. Read `docs/CONTEXT.md`. It holds all working rules (workflow, branches, commits, code rules, logging rules, commands,
    environment). Follow it exactly; this file only says where to start.
-2. Run `git status` and `git branch --show-current`. The owner files `docs/ideas.md` and `docs/decisions.md` may have
+2. **Sync git first**: `git fetch --prune`, `git checkout master`, `git pull --ff-only`, look at `git branch -vv`,
+   `git branch --merged master`, `git log --oneline -15` (rule 0 in `CONTEXT.md` Workflow). If git shows finished
+   steps that the docs still list as open, update the docs before anything else.
+   Then run `git status` and `git branch --show-current`. The owner files `docs/ideas.md` and `docs/decisions.md` may have
    uncommitted owner edits: handle them first as `CONTEXT.md` rule 6 says (commit as `[owner] owner notes`).
 3. Read `docs/decisions.md` (open questions), `docs/ideas.md`, `docs/plan.md` (summary table first). Read
    `docs/done.md`, `docs/design/*` and `docs/ops/*` only when needed.

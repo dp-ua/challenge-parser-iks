@@ -7,7 +7,7 @@ Russian and detailed. The owner writes in Russian: always answer in Russian.
 ## Project
 
 ChallengeParser (docker image `iks-bot`): Telegram bot over the data of https://iks.org.ua/ .
-Java 17, Spring Boot 3.1.2, Maven, PostgreSQL 14 (prod, container `iks-db`), H2 in PostgreSQL mode (tests), Telegram Bots 6.9.0
+Java 21, Spring Boot 3.4.10, Maven, PostgreSQL 14 (prod, container `iks-db`), H2 in PostgreSQL mode (tests), Telegram Bots 6.9.0
 (long polling), Jsoup for parsing, Lombok, springdoc (Swagger at `/swagger-ui/index.html`). Schema comes from
 `ddl-auto: update` (no Liquibase/Flyway yet): a data migration is written as code and must be idempotent.
 
@@ -26,6 +26,11 @@ there. Anything worth keeping goes to the files above.
 
 ## Workflow
 
+0. **Sync with git before starting any work** (before even choosing a step): `git fetch --prune`, `git checkout master`,
+   `git pull --ff-only`, then `git branch -vv`, `git branch --merged master`, `git log --oneline -15`. Git is the source of
+   truth for what is done and merged. If the log or the merged branches show a step or substep finished that `plan.md`,
+   `done.md`, `CHANGELOG.md` or the summary table still show as open, fix the docs first (separate `[docs]` commit),
+   then continue. Delete local branches that are merged. Only then go to the step branch.
 1. Start of every iteration: `git status`, read `docs/ideas.md` and `docs/decisions.md`. Worthwhile new ideas go to the
    plan or to questions; mark them in `docs/ideas.md`. An answered question: put the consequences into the plan (or here
    if it is a working rule) and **delete the question** from `decisions.md`; the plan keeps no references to closed
@@ -123,7 +128,7 @@ mvn verify                                # tests + JaCoCo check (CI runs this)
 
 ## Environment
 
-- Developer machine: Windows, git bash, JDK 17, Maven. Local profile `dev-h2` or `dev-postgres`
+- Developer machine: Windows, git bash, JDK 21, Maven. Local profile `dev-h2` or `dev-postgres`
   (`application-dev-*.yml`); mock configs in `src/main/resources/mock-configs`.
 - Prod: one Linux host with Docker; containers `iks-bot` (this app, port 8181), `iks-db` (PostgreSQL 14),
   `nginx-reverse-proxy`, `certbot`, `pgadmin4_container`, plus unrelated bots. Profile `prod`. Environment variables:
