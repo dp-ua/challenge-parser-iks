@@ -37,4 +37,10 @@ public class CompetitionProperties {
     @Positive(message = "competition.frequent-update-window-days must be positive")
     private int frequentUpdateWindowDays = 7;
 
+    /**
+     * Number of competitions on one page of the competitions menu in the bot.
+     */
+    @Positive(message = "competition.menu-page-size must be positive")
+    private int menuPageSize = 3;
+
 }

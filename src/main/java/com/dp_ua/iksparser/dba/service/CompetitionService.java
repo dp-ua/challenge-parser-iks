@@ -3,6 +3,7 @@ package com.dp_ua.iksparser.dba.service;
 import static com.dp_ua.iksparser.configuration.Constants.FORMATTER;
 import static org.apache.commons.lang3.StringUtils.SPACE;
 
+import java.text.Collator;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -14,6 +15,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -25,6 +27,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
+import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.CompetitionStatus;
 import com.dp_ua.iksparser.dba.entity.DayEntity;
@@ -249,15 +252,44 @@ public class CompetitionService {
         return dto;
     }
 
-    public Page<CompetitionEntity> getPagedCompetitionsClosetToDate(LocalDateTime date, int pageSize) {
-        var content = findAllOrderByBeginDateDesc();
+    public Page<CompetitionEntity> getPagedCompetitionsClosetToDate(LocalDateTime date, int pageSize, CompetitionFilter filter) {
+        var content = findFiltered(filter);
         int page = getPage(date, pageSize, content);
         return pageableService.getPage(content, page, pageSize);
     }
 
-    public Page<CompetitionEntity> getPagedCompetitions(int page, int pageSize) {
-        var content = findAllOrderByBeginDateDesc();
+    public Page<CompetitionEntity> getPagedCompetitions(int page, int pageSize, CompetitionFilter filter) {
+        var content = findFiltered(filter);
         return pageableService.getPage(content, page, pageSize);
+    }
+
+    /**
+     * @return competitions matching the filter, newest first
+     */
+    public List<CompetitionEntity> findFiltered(CompetitionFilter filter) {
+        var content = findAllOrderByBeginDateDesc();
+        if (StringUtils.isNotEmpty(filter.city())) {
+            content = content.stream().filter(c -> filter.city().equals(c.getCity())).toList();
+        }
+        if (filter.month() > 0) {
+            content = content.stream()
+                    .filter(c -> getParsedDate(c.getBeginDate()).getMonthValue() == filter.month())
+                    .toList();
+        }
+        if (filter.filled() != CompetitionFilter.FilledMode.ALL) {
+            var filledIds = findFilledCompetitionIds();
+            var wantFilled = filter.filled() == CompetitionFilter.FilledMode.FILLED;
+            content = content.stream().filter(c -> filledIds.contains(c.getId()) == wantFilled).toList();
+        }
+        return content;
+    }
+
+    /**
+     * @return cities that have at least one competition, in alphabetical order of the Ukrainian alphabet
+     */
+    public List<String> getCities() {
+        var collator = Collator.getInstance(Locale.forLanguageTag("uk"));
+        return repo.findAllCities().stream().sorted(collator).toList();
     }
 
     private int getPage(LocalDateTime date, int pageSize, List<CompetitionEntity> content) {

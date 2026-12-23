@@ -9,7 +9,6 @@ import static com.dp_ua.iksparser.bot.abilities.response.ResponseType.SEARCH_BY_
 import static com.dp_ua.iksparser.configuration.Constants.BIB;
 import static com.dp_ua.iksparser.configuration.Constants.BIB_REGEX;
 import static com.dp_ua.iksparser.configuration.Constants.COACH_NAME;
-import static com.dp_ua.iksparser.configuration.Constants.COMPETITIONS_PAGE_SIZE;
 import static com.dp_ua.iksparser.configuration.Constants.ID;
 import static com.dp_ua.iksparser.configuration.Constants.INPUT_BIB;
 import static com.dp_ua.iksparser.configuration.Constants.INPUT_SURNAME;
@@ -52,7 +51,9 @@ import com.dp_ua.iksparser.bot.command.impl.CommandSearchByName;
 import com.dp_ua.iksparser.bot.command.impl.CommandSearchByNameWithName;
 import com.dp_ua.iksparser.bot.command.impl.competition.CommandCompetitions;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
+import com.dp_ua.iksparser.configuration.CompetitionProperties;
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
+import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.entity.CoachEntity;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
@@ -82,6 +83,7 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
     private final ParticipantView participantView;
     private final SearchView searchView;
     private final HeatLineService heatLineService;
+    private final CompetitionProperties competitionProperties;
 
     @Override
     public void showCompetitions(String chatId, int pageNumber, Integer editMessageId) {
@@ -93,9 +95,9 @@ public class CompetitionFacadeImpl extends FacadeMethods implements CompetitionF
 
     private Page<CompetitionEntity> getCompetitionsPage(int page) {
         if (page < 0) {
-            return competitionService.getPagedCompetitionsClosetToDate(LocalDateTime.now(), COMPETITIONS_PAGE_SIZE);
+            return competitionService.getPagedCompetitionsClosetToDate(LocalDateTime.now(), competitionProperties.getMenuPageSize(), CompetitionFilter.NONE);
         }
-        return competitionService.getPagedCompetitions(page, COMPETITIONS_PAGE_SIZE);
+        return competitionService.getPagedCompetitions(page, competitionProperties.getMenuPageSize(), CompetitionFilter.NONE);
     }
 
     @Override

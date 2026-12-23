@@ -1,7 +1,6 @@
 package com.dp_ua.iksparser.bot.abilities.competition;
 
 import static com.dp_ua.iksparser.bot.event.SendMessageEvent.MsgType.CHAT_ACTION;
-import static com.dp_ua.iksparser.configuration.Constants.COMPETITIONS_PAGE_SIZE;
 import static com.dp_ua.iksparser.configuration.Constants.INPUT_BIB;
 import static com.dp_ua.iksparser.configuration.Constants.INPUT_SURNAME;
 import static com.dp_ua.iksparser.configuration.Constants.MAX_PARTICIPANTS_SIZE_TO_FIND;
@@ -57,6 +56,8 @@ import com.dp_ua.iksparser.bot.command.impl.CommandSearchByNameWithName;
 import com.dp_ua.iksparser.bot.command.impl.competition.CommandCompetitions;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.dba.entity.CoachEntity;
+import com.dp_ua.iksparser.configuration.CompetitionProperties;
+import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.service.CoachService;
@@ -73,6 +74,7 @@ class CompetitionFacadeImplTest {
     private static final int EDIT_MESSAGE_ID = 77;
     private static final long COMPETITION_ID = 5L;
     private static final String SCREEN_TEXT = "screen text";
+    private static final int PAGE_SIZE = 4;
     private static final String NOT_FOUND = "Змагання не знайдено";
 
     private CompetitionService competitionService;
@@ -118,8 +120,11 @@ class CompetitionFacadeImplTest {
         var contentFactory = mock(ResponseContentFactory.class);
         when(contentFactory.getContentForResponse(any(ResponseType.class))).thenReturn(generator);
 
+        var properties = new CompetitionProperties();
+        properties.setMenuPageSize(PAGE_SIZE);
         facade = new CompetitionFacadeImpl(subscribeFacade, mainParser, competitionService, coachService,
-                participantService, competitionView, heatLineView, participantView, searchView, heatLineService);
+                participantService, competitionView, heatLineView, participantView, searchView, heatLineService,
+                properties);
         ReflectionTestUtils.setField(facade, "publisher", publisher);
         ReflectionTestUtils.setField(facade, "stateService", stateService);
         ReflectionTestUtils.setField(facade, "contentFactory", contentFactory);
@@ -162,20 +167,20 @@ class CompetitionFacadeImplTest {
     @DisplayName("a negative page opens the list on the competitions closest to today")
     void negativePageOpensClosestToDate() {
         Page<CompetitionEntity> page = new PageImpl<>(List.of(competition));
-        when(competitionService.getPagedCompetitionsClosetToDate(any(), eq(COMPETITIONS_PAGE_SIZE))).thenReturn(page);
+        when(competitionService.getPagedCompetitionsClosetToDate(any(), eq(PAGE_SIZE), eq(CompetitionFilter.NONE))).thenReturn(page);
         when(competitionView.getTextForCompetitionsPage(page)).thenReturn("list");
         when(competitionView.getKeyboardForCompetitionsPage(page)).thenReturn(backToCompetition);
 
         facade.showCompetitions(CHAT_ID, -1, null);
 
         assertThat(sentTexts()).containsExactly("list");
-        verify(competitionService, never()).getPagedCompetitions(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt());
+        verify(competitionService, never()).getPagedCompetitions(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(), any());
     }
 
     @Test
     void numberedPageEditsTheMessageWithThatPage() {
         Page<CompetitionEntity> page = new PageImpl<>(List.of(competition));
-        when(competitionService.getPagedCompetitions(2, COMPETITIONS_PAGE_SIZE)).thenReturn(page);
+        when(competitionService.getPagedCompetitions(2, PAGE_SIZE, CompetitionFilter.NONE)).thenReturn(page);
         when(competitionView.getTextForCompetitionsPage(page)).thenReturn("page 2");
 
         facade.showCompetitions(CHAT_ID, 2, EDIT_MESSAGE_ID);

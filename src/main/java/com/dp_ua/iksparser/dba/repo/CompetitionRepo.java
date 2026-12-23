@@ -45,6 +45,9 @@ public interface CompetitionRepo extends CrudRepository<CompetitionEntity, Long>
             "AND (e.resultUrl IS NULL OR e.resultUrl = '')")
     List<CompetitionEntity> findAllWithNotFilledEvents();
 
+    @Query("SELECT DISTINCT c.city FROM CompetitionEntity c WHERE c.city IS NOT NULL AND c.city <> ''")
+    List<String> findAllCities();
+
     @Query("SELECT c.id FROM CompetitionEntity c WHERE c.days IS NOT EMPTY")
     List<Long> findAllFilledIds();
 
