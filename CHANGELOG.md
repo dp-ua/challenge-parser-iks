@@ -24,6 +24,10 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Fixed
 
+- A day of a competition is identified by its `dateId`: when the organizer renames a day on the site the stored day gets the
+  new labels instead of a second day with the same date appearing next to it.
+- A changed competition URL now deletes the old days with their events, heats and heat lines (they were only detached
+  before), together with the queued notifications that pointed at them.
 - Notification sending no longer holds a database transaction while waiting for Telegram; the schedule is read from
   `notification.processor.cron-pattern` (the default is the schedule that was hard-coded before).
 - A chat that blocked the bot is now unsubscribed also when Telegram refuses an edit, delete or chat action request,
