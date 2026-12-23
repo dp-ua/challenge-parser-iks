@@ -7,7 +7,7 @@ Russian and detailed. The owner writes in Russian: always answer in Russian.
 ## Project
 
 ChallengeParser (docker image `iks-bot`): Telegram bot over the data of https://iks.org.ua/ .
-Java 21, Spring Boot 3.4.10, Maven, PostgreSQL 14 (prod, container `iks-db`), H2 in PostgreSQL mode (tests), Telegram Bots 6.9.0
+Java 21, Spring Boot 3.4.10, Maven, PostgreSQL 14 (prod, container `iks-db`), H2 in PostgreSQL mode (tests), Telegram Bots 10.3.0
 (long polling), Jsoup for parsing, Lombok, springdoc (Swagger at `/swagger-ui/index.html`). Schema comes from
 `ddl-auto: update` (no Liquibase/Flyway yet): a data migration is written as code and must be idempotent.
 
