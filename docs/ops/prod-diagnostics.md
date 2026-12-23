@@ -34,6 +34,17 @@ curl -sI "<url>" | head -5                   # отвечает ли сайт
 
 Имена таблиц и колонок свериться по схеме: они создаются Hibernate (`ddl-auto: update`).
 
+## "Кривые" дни (шаг 3.3a, только чтение)
+
+```bash
+PSQL="docker exec iks-db psql -U <user> -d iks_db -c"
+$PSQL "select count(*) as orphan_days from day_entity where competition_id is null;"
+$PSQL "select competition_id, date_id, count(*) from day_entity where competition_id is not null group by 1,2 having count(*)>1 limit 20;"
+$PSQL "select count(*) as empty_days from day_entity d where not exists (select 1 from event_entity e where e.day_id=d.id);"
+```
+
+Имена таблиц и колонок сверить по схеме (Hibernate); результат записать в `docs/done.md`.
+
 ## Состояние контейнеров
 
 ```bash
