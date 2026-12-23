@@ -19,6 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -46,7 +47,7 @@ class ParticipantControllerTest {
     void searchSplitsTextIntoNameParts() throws Exception {
         var participant = participant();
         when(participantService.findAllBySurnameAndNameParts(List.of("Viktor", "Pavlik"), 0, 20))
-                .thenReturn(new PageImpl<>(List.of(participant)));
+                .thenReturn(new PageImpl<>(List.of(participant), PageRequest.of(0, 5), 1));
         when(participantService.toDTO(participant)).thenReturn(participantDto(1));
 
         mvc.perform(get("/api/v1/participants").param("text", "Viktor Pavlik"))
@@ -57,7 +58,7 @@ class ParticipantControllerTest {
     @Test
     void searchWithoutTextUsesEmptyParts() throws Exception {
         when(participantService.findAllBySurnameAndNameParts(List.of(), 0, 20))
-                .thenReturn(new PageImpl<>(List.of()));
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 5), 0));
 
         mvc.perform(get("/api/v1/participants"))
                 .andExpect(status().isOk())

@@ -17,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -67,7 +68,7 @@ class CoachControllerTest {
     @Test
     void searchesCoachesByNamePart() throws Exception {
         when(coachService.getByNamePartialMatch("petr", 1, 5))
-                .thenReturn(new PageImpl<>(List.of(coachDto(1, COACH_NAME))));
+                .thenReturn(new PageImpl<>(List.of(coachDto(1, COACH_NAME)), PageRequest.of(1, 5), 6));
 
         mvc.perform(get("/api/v1/coaches").param("text", "petr").param("page", "1").param("size", "5"))
                 .andExpect(status().isOk())
