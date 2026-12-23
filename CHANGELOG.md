@@ -10,10 +10,10 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Added
 
-- Competitions menu: filters by city (the cities with most filled competitions first), month, year and filled/not filled
-  (each rotates in a circle through "all"), jumps to the
-  first, last and today pages, the filters and the page are shown in the text, "back" from a competition returns to the same
-  page; the page size is `competition.menu-page-size` (default 3).
+- Competitions menu: filters by city (cities with the most filled competitions first), month, year and filled/not filled.
+  Each filter rotates in a circle through "all"; month and year start from the current ones. The list shows the active
+  filters and the page, has jumps to the future, today and the past (only when there is more than one page), and "back"
+  from a competition returns to the same page. The page size is `competition.menu-page-size` (default 3).
 - Admin commands `/updatedetails <competition id> | closest | all` (load competition details on demand; `all` skips
   frozen competitions like the daily job) and `/admin` (the list of admin commands with descriptions and buttons for ready
   calls; a new admin command appears there when it describes itself).
@@ -24,6 +24,10 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Fixed
 
+- A day of a competition is identified by its `dateId`: when the organizer renames a day on the site the stored day gets the
+  new labels instead of a second day with the same date appearing next to it.
+- A changed competition URL now deletes the old days with their events, heats and heat lines (they were only detached
+  before), together with the queued notifications that pointed at them.
 - Notification sending no longer holds a database transaction while waiting for Telegram; the schedule is read from
   `notification.processor.cron-pattern` (the default is the schedule that was hard-coded before).
 - A chat that blocked the bot is now unsubscribed also when Telegram refuses an edit, delete or chat action request,

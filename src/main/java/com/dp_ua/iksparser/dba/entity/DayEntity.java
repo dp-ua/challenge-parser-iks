@@ -2,6 +2,7 @@ package com.dp_ua.iksparser.dba.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -44,11 +45,24 @@ public class DayEntity extends DomainElement {
         events.add(event);
     }
 
+    /**
+     * The day is identified by {@code dateId}: it is the anchor of the day on the page and the id of its block with the
+     * events, so it is unique within a competition page. The labels may be corrected by the organizer.
+     */
     public boolean isTheSame(DayEntity day) {
-        return this.date.equals(day.getDate()) &&
-                this.dateId.equals(day.getDateId()) &&
-                this.dayName.equals(day.getDayName()) &&
-                this.dayNameEn.equals(day.getDayNameEn());
+        return Objects.equals(dateId, day.getDateId());
+    }
+
+    public boolean hasSameLabels(DayEntity day) {
+        return Objects.equals(date, day.getDate()) &&
+                Objects.equals(dayName, day.getDayName()) &&
+                Objects.equals(dayNameEn, day.getDayNameEn());
+    }
+
+    public void updateLabels(DayEntity day) {
+        this.date = day.getDate();
+        this.dayName = day.getDayName();
+        this.dayNameEn = day.getDayNameEn();
     }
 
     @Override

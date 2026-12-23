@@ -14,6 +14,13 @@ public final class DayTestUtils {
         return new DayEntity("0" + number + ".01.2023", "day" + number, "Day " + number, "Day " + number + " EN");
     }
 
+    /** The same day (same date and id) as {@link #day(int)} under another label, as after the organizer renamed it. */
+    public static DayEntity day(int number, String dayName) {
+        var day = day(number);
+        day.setDayName(dayName);
+        return day;
+    }
+
     /** Day {@code number} that is already part of the competition, on both sides of the relation. */
     public static DayEntity day(int number, CompetitionEntity competition) {
         var day = day(number);

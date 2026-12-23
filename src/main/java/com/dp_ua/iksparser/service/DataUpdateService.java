@@ -283,10 +283,19 @@ public class DataUpdateService {
             updatedDays.forEach(newDay -> oldDays.stream()
                     .filter(newDay::isTheSame)
                     .findFirst()
-                    .ifPresentOrElse(oldDay -> dayService.save(oldDay),
+                    .ifPresentOrElse(oldDay -> updateDay(competition, oldDay, newDay),
                             () -> saveDayAndSetRelationToCompetition(competition, newDay)
                     ));
         }
+    }
+
+    private void updateDay(CompetitionEntity competition, DayEntity oldDay, DayEntity siteDay) {
+        if (!oldDay.hasSameLabels(siteDay)) {
+            log.info("[{}] Day {} is renamed on the site: {} -> {}", competition.getId(),
+                    oldDay.getDateId(), oldDay, siteDay);
+            oldDay.updateLabels(siteDay);
+        }
+        dayService.save(oldDay);
     }
 
     private void saveDayAndSetRelationToCompetition(CompetitionEntity competition, DayEntity day) {

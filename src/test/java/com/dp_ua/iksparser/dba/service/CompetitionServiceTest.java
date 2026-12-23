@@ -168,7 +168,7 @@ class CompetitionServiceTest {
         public CompetitionService competitionService(CompetitionRepo repo,
                                                      PageableService pageableService,
                                                      DayService dayService) {
-            return new CompetitionService(repo, pageableService, dayService);
+            return new CompetitionService(repo, pageableService, dayService, mock(CompetitionDaysCleaner.class));
         }
 
         @Bean

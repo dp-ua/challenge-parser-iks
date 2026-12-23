@@ -155,4 +155,7 @@ through `NotificationMessageBuilder`.
 Bot: `Bot` receives updates; `TextCommandDetectorImpl` parses `/commands`, `CommandProvider` finds the
 `CommandInterface`, handlers in `bot/command/impl`; screens are built by `bot/abilities/infoview/*View` and
 `bot/abilities/response/content/*`; the dialog state per chat is in `StateService` (used by the search commands).
+The competitions menu keeps its filters and page per chat in memory (`CompetitionListStateHolder`, one hour; a Telegram callback is
+limited to 64 bytes); a lost state means a new entry into the menu. The order of the cities comes from `CompetitionCityRanking`
+(filled competitions first, remembered for 10 minutes).
 Admin-only commands extend `AdminAccessCommand` (`TelegramBotProperties.adminId`). A new admin command describes itself (`adminDescription`, `adminButtons`) and appears in `/admin`; descriptions must not contain Markdown characters (`*`, `_`, `[`, backtick).
