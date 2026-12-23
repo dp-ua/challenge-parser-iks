@@ -7,7 +7,7 @@ import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.exception.ParsingException;
 
 public interface CompetitionFacade {
-    void showCompetitions(String chatId, int page, Integer editMessageId);
+    void showCompetitions(String chatId, CompetitionListAction action, int page, Integer editMessageId);
 
     void showCompetition(String chatId, long commandArgument, Integer editMessageId);
 

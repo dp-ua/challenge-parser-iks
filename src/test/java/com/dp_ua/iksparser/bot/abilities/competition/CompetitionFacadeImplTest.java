@@ -19,6 +19,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +35,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
@@ -56,8 +58,11 @@ import com.dp_ua.iksparser.bot.command.impl.CommandSearchByNameWithName;
 import com.dp_ua.iksparser.bot.command.impl.competition.CommandCompetitions;
 import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.dba.entity.CoachEntity;
+import com.dp_ua.iksparser.bot.abilities.competition.CompetitionListAction;
+import com.dp_ua.iksparser.bot.command.impl.competition.CommandCompetitions;
 import com.dp_ua.iksparser.configuration.CompetitionProperties;
 import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
+import com.dp_ua.iksparser.dba.dto.CompetitionFilter.FilledMode;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.service.CoachService;
@@ -75,6 +80,7 @@ class CompetitionFacadeImplTest {
     private static final long COMPETITION_ID = 5L;
     private static final String SCREEN_TEXT = "screen text";
     private static final int PAGE_SIZE = 4;
+    private static final String KEEP_LIST = CommandCompetitions.getCallbackCommand(CompetitionListAction.KEEP);
     private static final String NOT_FOUND = "Змагання не знайдено";
 
     private CompetitionService competitionService;
@@ -92,6 +98,7 @@ class CompetitionFacadeImplTest {
     private StateService stateService;
     private CompetitionEntity competition;
     private InlineKeyboardMarkup backToCompetition;
+    private CompetitionListStateHolder listStateHolder;
     private CompetitionFacadeImpl facade;
 
     @BeforeEach
@@ -120,11 +127,13 @@ class CompetitionFacadeImplTest {
         var contentFactory = mock(ResponseContentFactory.class);
         when(contentFactory.getContentForResponse(any(ResponseType.class))).thenReturn(generator);
 
+        when(competitionView.getTextForCompetitionsPage(any(), any())).thenReturn("list");
+        listStateHolder = new CompetitionListStateHolder();
         var properties = new CompetitionProperties();
         properties.setMenuPageSize(PAGE_SIZE);
         facade = new CompetitionFacadeImpl(subscribeFacade, mainParser, competitionService, coachService,
                 participantService, competitionView, heatLineView, participantView, searchView, heatLineService,
-                properties);
+                properties, listStateHolder);
         ReflectionTestUtils.setField(facade, "publisher", publisher);
         ReflectionTestUtils.setField(facade, "stateService", stateService);
         ReflectionTestUtils.setField(facade, "contentFactory", contentFactory);
@@ -163,32 +172,132 @@ class CompetitionFacadeImplTest {
 
     // ---- list of competitions
 
-    @Test
-    @DisplayName("a negative page opens the list on the competitions closest to today")
-    void negativePageOpensClosestToDate() {
-        Page<CompetitionEntity> page = new PageImpl<>(List.of(competition));
-        when(competitionService.getPagedCompetitionsClosetToDate(any(), eq(PAGE_SIZE), eq(CompetitionFilter.NONE))).thenReturn(page);
-        when(competitionView.getTextForCompetitionsPage(page)).thenReturn("list");
-        when(competitionView.getKeyboardForCompetitionsPage(page)).thenReturn(backToCompetition);
+    private Page<CompetitionEntity> pageOf(int number) {
+        return new PageImpl<>(List.of(competition), PageRequest.of(number, PAGE_SIZE), 100);
+    }
 
-        facade.showCompetitions(CHAT_ID, -1, null);
+    private void closestPageIs(CompetitionFilter filter, Page<CompetitionEntity> page) {
+        when(competitionService.getPagedCompetitionsClosetToDate(any(), eq(PAGE_SIZE), eq(filter))).thenReturn(page);
+    }
 
-        assertThat(sentTexts()).containsExactly("list");
-        verify(competitionService, never()).getPagedCompetitions(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(), any());
+    private void stateIs(CompetitionFilter filter, int page) {
+        listStateHolder.save(CHAT_ID, new CompetitionListState(filter, page), Instant.now());
+    }
+
+    private CompetitionListState rememberedState() {
+        return listStateHolder.find(CHAT_ID, Instant.now()).orElseThrow();
     }
 
     @Test
-    void numberedPageEditsTheMessageWithThatPage() {
-        Page<CompetitionEntity> page = new PageImpl<>(List.of(competition));
-        when(competitionService.getPagedCompetitions(2, PAGE_SIZE, CompetitionFilter.NONE)).thenReturn(page);
-        when(competitionView.getTextForCompetitionsPage(page)).thenReturn("page 2");
+    @DisplayName("entering the menu clears the filters and opens the competitions closest to today")
+    void resetOpensClosestToDateWithoutFilters() {
+        stateIs(new CompetitionFilter("Київ", 5, FilledMode.FILLED), 4);
+        var page = pageOf(7);
+        closestPageIs(CompetitionFilter.NONE, page);
+        when(competitionView.getTextForCompetitionsPage(page, CompetitionFilter.NONE)).thenReturn("list");
+        when(competitionView.getKeyboardForCompetitionsPage(page, CompetitionFilter.NONE)).thenReturn(backToCompetition);
 
-        facade.showCompetitions(CHAT_ID, 2, EDIT_MESSAGE_ID);
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.RESET, -1, null);
+
+        assertThat(sentTexts()).containsExactly("list");
+        assertThat(rememberedState()).isEqualTo(new CompetitionListState(CompetitionFilter.NONE, 7));
+    }
+
+    @Test
+    void numberedPageEditsTheMessageWithThatPageAndKeepsFilters() {
+        var filter = new CompetitionFilter("Київ", 0, FilledMode.ALL);
+        stateIs(filter, 0);
+        var page = pageOf(2);
+        when(competitionService.getPagedCompetitions(2, PAGE_SIZE, filter)).thenReturn(page);
+        when(competitionView.getTextForCompetitionsPage(page, filter)).thenReturn("page 2");
+
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.PAGE, 2, EDIT_MESSAGE_ID);
 
         var events = sentMessages();
         assertThat(events).hasSize(1);
         assertThat(events.get(0).getMessage()).isInstanceOf(EditMessageText.class);
         assertThat(sentTexts()).containsExactly("page 2");
+        assertThat(rememberedState()).isEqualTo(new CompetitionListState(filter, 2));
+    }
+
+    @Test
+    @DisplayName("a button of a list that is not remembered works as entering the menu")
+    void unknownChatStartsFromScratch() {
+        var page = pageOf(0);
+        closestPageIs(CompetitionFilter.NONE, page);
+
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.CITY_NEXT, -1, EDIT_MESSAGE_ID);
+
+        verify(competitionService, never()).getCities();
+        assertThat(rememberedState().filter()).isEqualTo(CompetitionFilter.NONE);
+    }
+
+    @Test
+    void cityRotationOpensTheClosestPageOfTheNewFilter() {
+        stateIs(CompetitionFilter.NONE, 3);
+        when(competitionService.getCities()).thenReturn(List.of("Київ", "Львів"));
+        var filter = new CompetitionFilter("Київ", 0, FilledMode.ALL);
+        closestPageIs(filter, pageOf(1));
+
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.CITY_NEXT, -1, EDIT_MESSAGE_ID);
+
+        assertThat(rememberedState()).isEqualTo(new CompetitionListState(filter, 1));
+    }
+
+    @Test
+    void cityRotationBackwardFromAnyGoesToTheLastCity() {
+        stateIs(CompetitionFilter.NONE, 0);
+        when(competitionService.getCities()).thenReturn(List.of("Київ", "Львів"));
+        var filter = new CompetitionFilter("Львів", 0, FilledMode.ALL);
+        closestPageIs(filter, pageOf(0));
+
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.CITY_PREVIOUS, -1, EDIT_MESSAGE_ID);
+
+        assertThat(rememberedState().filter()).isEqualTo(filter);
+    }
+
+    @Test
+    void monthAndFilledRotationsChangeOnlyTheirOwnFilter() {
+        var start = new CompetitionFilter("Київ", 12, FilledMode.ALL);
+        stateIs(start, 0);
+        closestPageIs(start.withMonth(0), pageOf(0));
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.MONTH_NEXT, -1, EDIT_MESSAGE_ID);
+        assertThat(rememberedState().filter()).isEqualTo(new CompetitionFilter("Київ", 0, FilledMode.ALL));
+
+        closestPageIs(start.withMonth(0).withFilled(FilledMode.FILLED), pageOf(0));
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.FILLED_NEXT, -1, EDIT_MESSAGE_ID);
+        assertThat(rememberedState().filter()).isEqualTo(new CompetitionFilter("Київ", 0, FilledMode.FILLED));
+    }
+
+    @Test
+    void todayKeepsFiltersAndJumpsToTheClosestPage() {
+        var filter = new CompetitionFilter(null, 5, FilledMode.ALL);
+        stateIs(filter, 9);
+        closestPageIs(filter, pageOf(2));
+
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.TODAY, 9, EDIT_MESSAGE_ID);
+
+        assertThat(rememberedState()).isEqualTo(new CompetitionListState(filter, 2));
+    }
+
+    @Test
+    @DisplayName("keep shows the list on the page and with the filters the user left")
+    void keepReturnsToTheRememberedPage() {
+        var filter = new CompetitionFilter("Київ", 5, FilledMode.NOT_FILLED);
+        stateIs(filter, 4);
+        when(competitionService.getPagedCompetitions(4, PAGE_SIZE, filter)).thenReturn(pageOf(4));
+
+        facade.showCompetitions(CHAT_ID, CompetitionListAction.KEEP, -1, EDIT_MESSAGE_ID);
+
+        verify(competitionService).getPagedCompetitions(4, PAGE_SIZE, filter);
+        assertThat(rememberedState()).isEqualTo(new CompetitionListState(filter, 4));
+    }
+
+    @Test
+    void stateOfOneChatDoesNotAffectAnother() {
+        stateIs(new CompetitionFilter("Київ", 0, FilledMode.ALL), 3);
+
+        assertThat(listStateHolder.find("another chat", Instant.now())).isEmpty();
     }
 
     // ---- one competition
@@ -205,7 +314,7 @@ class CompetitionFacadeImplTest {
         assertThat(sentTexts()).containsExactly("info|details" + MessageCreator.END_LINE);
         var keyboard = (InlineKeyboardMarkup) ((SendMessage) sentMessages().get(0).getMessage()).getReplyMarkup();
         assertThat(callbacksOf(keyboard)).containsExactly(
-                "/competitions",
+                KEEP_LIST,
                 "/searchbybibnumber {\"ci\":\"5\"}",
                 "/searchbyname 5",
                 "/searchbycoach 5");
@@ -221,7 +330,7 @@ class CompetitionFacadeImplTest {
 
         assertThat(sentTexts()).containsExactly("info|not filled");
         var keyboard = (InlineKeyboardMarkup) ((SendMessage) sentMessages().get(0).getMessage()).getReplyMarkup();
-        assertThat(callbacksOf(keyboard)).containsExactly("/competitions");
+        assertThat(callbacksOf(keyboard)).containsExactly(KEEP_LIST);
     }
 
     @Test
@@ -230,7 +339,7 @@ class CompetitionFacadeImplTest {
 
         assertThat(sentTexts()).containsExactly(NOT_FOUND);
         var keyboard = (InlineKeyboardMarkup) ((SendMessage) sentMessages().get(0).getMessage()).getReplyMarkup();
-        assertThat(callbacksOf(keyboard)).containsExactly(CommandCompetitions.getCallbackCommand());
+        assertThat(callbacksOf(keyboard)).containsExactly(KEEP_LIST);
     }
 
     // ---- start of a search arms the dialog state

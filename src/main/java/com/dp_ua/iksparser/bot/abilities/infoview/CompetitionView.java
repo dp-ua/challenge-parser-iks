@@ -1,14 +1,17 @@
 package com.dp_ua.iksparser.bot.abilities.infoview;
 
 import com.dp_ua.iksparser.bot.Icon;
+import com.dp_ua.iksparser.bot.abilities.competition.CompetitionListAction;
 import com.dp_ua.iksparser.bot.command.impl.competition.CommandCompetition;
 import com.dp_ua.iksparser.bot.command.impl.competition.CommandCompetitions;
 import com.dp_ua.iksparser.bot.command.impl.participants.CommandShowHeatLinesInCompetitionForParticipant;
+import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.CompetitionStatus;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.service.YearRange;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
@@ -26,7 +29,17 @@ import static com.dp_ua.iksparser.service.MessageCreator.*;
 @Component
 public class CompetitionView {
 
-    public String getTextForCompetitionsPage(Page<CompetitionEntity> page) {
+    private static final String ANY = "Всі";
+    private static final String CITY_LABEL = "Місто: ";
+    private static final String MONTH_LABEL = "Місяць: ";
+    private static final String FILLED_LABEL = "Змагання: ";
+    private static final String FIRST_PAGE = "⏮ Найновіші";
+    private static final String LAST_PAGE = "Найстарші ⏭";
+    private static final String TODAY_BUTTON = "Сьогодні";
+    private static final List<String> MONTH_NAMES = List.of("Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
+            "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень");
+
+    public String getTextForCompetitionsPage(Page<CompetitionEntity> page, CompetitionFilter filter) {
         var competitions = page.getContent();
         var result = new StringBuilder();
         result
@@ -34,8 +47,17 @@ public class CompetitionView {
                 .append(BOLD)
                 .append("Список змагань:")
                 .append(BOLD)
-                .append(END_LINE)
                 .append(END_LINE);
+        if (!filter.isEmpty()) {
+            result
+                    .append(FIND)
+                    .append(SPACE)
+                    .append(ITALIC)
+                    .append(filterDescription(filter))
+                    .append(ITALIC)
+                    .append(END_LINE);
+        }
+        result.append(END_LINE);
 
         result.append(
                 IntStream.range(0, competitions.size())
@@ -54,12 +76,20 @@ public class CompetitionView {
                             return sb.toString();
                         })
                         .reduce((s1, s2) -> s1 + END_LINE + s2)
-                        .orElse("Список пустий")
+                        .orElse(filter.isEmpty() ? "Список пустий" : "За цими фільтрами змагань немає")
         );
 
         result.append(END_LINE)
                 .append(END_LINE);
+        if (competitions.isEmpty()) {
+            return result.toString();
+        }
         result
+                .append("Знайдено: ")
+                .append(BOLD)
+                .append(page.getTotalElements())
+                .append(BOLD)
+                .append(END_LINE)
                 .append(PAGE_WITH_CURL)
                 .append(" Сторінка ")
                 .append("(")
@@ -96,13 +126,13 @@ public class CompetitionView {
         return sb.toString();
     }
 
-    public InlineKeyboardMarkup getKeyboardForCompetitionsPage(Page<CompetitionEntity> page) {
+    public InlineKeyboardMarkup getKeyboardForCompetitionsPage(Page<CompetitionEntity> page, CompetitionFilter filter) {
         var competitions = page.getContent();
         var rows = new ArrayList<List<InlineKeyboardButton>>();
 
-        rows.add(getRowWithPages(page));
+        addIfNotEmpty(rows, getRowWithPages(page));
 
-        var row = new ArrayList<InlineKeyboardButton>();
+        var numbers = new ArrayList<InlineKeyboardButton>();
         IntStream.range(0, competitions.size()).forEach(i -> {
             var competition = competitions.get(i);
             int count = i + 1;
@@ -110,11 +140,75 @@ public class CompetitionView {
                     Icon.getIconForNumber(count).toString(),
                     CommandCompetition.getCallbackCommand(competition.getId())
             );
-            row.add(button);
+            numbers.add(button);
         });
-        rows.add(row);
+        addIfNotEmpty(rows, numbers);
+
+        rows.add(getRowWithJumps(page));
+        rows.add(getFilterRow(CITY_LABEL + cityName(filter), CompetitionListAction.CITY_PREVIOUS, CompetitionListAction.CITY_NEXT));
+        rows.add(getFilterRow(MONTH_LABEL + monthName(filter.month()), CompetitionListAction.MONTH_PREVIOUS, CompetitionListAction.MONTH_NEXT));
+        rows.add(List.of(SERVICE.getKeyboardButton(
+                FILLED_LABEL + filledName(filter.filled()),
+                CommandCompetitions.getCallbackCommand(CompetitionListAction.FILLED_NEXT))));
 
         return SERVICE.getKeyboard(rows);
+    }
+
+    private static void addIfNotEmpty(List<List<InlineKeyboardButton>> rows, List<InlineKeyboardButton> row) {
+        if (!row.isEmpty()) {
+            rows.add(row);
+        }
+    }
+
+    private List<InlineKeyboardButton> getRowWithJumps(Page<CompetitionEntity> page) {
+        var row = new ArrayList<InlineKeyboardButton>();
+        int number = page.getNumber();
+        int totalPages = page.getTotalPages();
+        if (number > 0) {
+            row.add(SERVICE.getKeyboardButton(FIRST_PAGE, CommandCompetitions.getCallbackCommand(0)));
+        }
+        row.add(SERVICE.getKeyboardButton(TODAY_BUTTON, CommandCompetitions.getCallbackCommand(CompetitionListAction.TODAY)));
+        if (number < totalPages - 1) {
+            row.add(SERVICE.getKeyboardButton(LAST_PAGE, CommandCompetitions.getCallbackCommand(totalPages - 1)));
+        }
+        return row;
+    }
+
+    private List<InlineKeyboardButton> getFilterRow(String label, CompetitionListAction previous, CompetitionListAction next) {
+        return List.of(
+                SERVICE.getKeyboardButton(PREVIOUS.toString(), CommandCompetitions.getCallbackCommand(previous)),
+                SERVICE.getKeyboardButton(label, CommandCompetitions.getCallbackCommand(next)),
+                SERVICE.getKeyboardButton(NEXT.toString(), CommandCompetitions.getCallbackCommand(next)));
+    }
+
+    private String filterDescription(CompetitionFilter filter) {
+        var parts = new ArrayList<String>();
+        if (StringUtils.isNotEmpty(filter.city())) {
+            parts.add(CITY_LABEL + filter.city());
+        }
+        if (filter.month() > 0) {
+            parts.add(MONTH_LABEL + monthName(filter.month()));
+        }
+        if (filter.filled() != CompetitionFilter.FilledMode.ALL) {
+            parts.add(filledName(filter.filled()));
+        }
+        return String.join(" · ", parts);
+    }
+
+    private String cityName(CompetitionFilter filter) {
+        return StringUtils.isEmpty(filter.city()) ? ANY : filter.city();
+    }
+
+    private String monthName(int month) {
+        return month == 0 ? ANY : MONTH_NAMES.get(month - 1);
+    }
+
+    private String filledName(CompetitionFilter.FilledMode mode) {
+        return switch (mode) {
+            case ALL -> ANY;
+            case FILLED -> "Заповнені";
+            case NOT_FILLED -> "Незаповнені";
+        };
     }
 
     private List<InlineKeyboardButton> getRowWithPages(Page<CompetitionEntity> page) {

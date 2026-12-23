@@ -15,6 +15,22 @@ public record CompetitionFilter(String city, int month, FilledMode filled) {
         }
     }
 
+    public CompetitionFilter withCity(String newCity) {
+        return new CompetitionFilter(newCity, month, filled);
+    }
+
+    public CompetitionFilter withMonth(int newMonth) {
+        return new CompetitionFilter(city, newMonth, filled);
+    }
+
+    public CompetitionFilter withFilled(FilledMode newFilled) {
+        return new CompetitionFilter(city, month, newFilled);
+    }
+
+    public boolean isEmpty() {
+        return Objects.isNull(city) && month == 0 && filled == FilledMode.ALL;
+    }
+
     public enum FilledMode {
         ALL, FILLED, NOT_FILLED
     }

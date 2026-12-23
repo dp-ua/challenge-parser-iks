@@ -2,12 +2,14 @@ package com.dp_ua.iksparser.bot.command.impl.competition;
 
 import com.dp_ua.iksparser.bot.Icon;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
+import com.dp_ua.iksparser.bot.abilities.competition.CompetitionListAction;
 import com.dp_ua.iksparser.bot.command.BaseCommand;
 import com.dp_ua.iksparser.bot.message.Message;
 import lombok.ToString;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import static com.dp_ua.iksparser.bot.command.CommandArgumentName.ACTION;
 import static com.dp_ua.iksparser.bot.command.CommandArgumentName.PAGE;
 
 
@@ -43,8 +45,17 @@ public class CommandCompetitions extends BaseCommand {
     @Override
     protected void perform(Message message) {
         var chatId = message.getChatId();
-        int page = getPage(message);
-        competitionFacade.showCompetitions(chatId, page, message.getEditMessageId());
+        var page = getPage(message);
+        competitionFacade.showCompetitions(chatId, getAction(message, page), page, message.getEditMessageId());
+    }
+
+    private CompetitionListAction getAction(Message message, int page) {
+        try {
+            var code = parseArgumentFromFullText(message.getMessageText(), ACTION);
+            return CompetitionListAction.fromCode(code).orElse(CompetitionListAction.RESET);
+        } catch (Exception e) {
+            return page == DEFAULT_NO_PAGE_ARGUMENT ? CompetitionListAction.RESET : CompetitionListAction.PAGE;
+        }
     }
 
     private int getPage(Message message) {
@@ -60,6 +71,14 @@ public class CommandCompetitions extends BaseCommand {
                 command +
                 BRACKET_OPEN +
                 paramPage(page) +
+                BRACKET_CLOSE;
+    }
+
+    public static String getCallbackCommand(CompetitionListAction action) {
+        return SLASH +
+                command +
+                BRACKET_OPEN +
+                paramObject(ACTION, action.getCode()) +
                 BRACKET_CLOSE;
     }
 
