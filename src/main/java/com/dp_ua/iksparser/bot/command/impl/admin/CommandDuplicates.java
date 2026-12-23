@@ -1,5 +1,7 @@
 package com.dp_ua.iksparser.bot.command.impl.admin;
 
+import java.util.List;
+
 import com.dp_ua.iksparser.bot.command.AdminAccessCommand;
 import com.dp_ua.iksparser.bot.message.Message;
 import com.dp_ua.iksparser.service.db.DbServiceOperation;
@@ -21,6 +23,16 @@ public class CommandDuplicates extends AdminAccessCommand {
     protected void perform(Message message) {
         dbServiceOperation.operateParticipantsDuplicates();
         dbServiceOperation.operateCompetitionsDuplicates();
+    }
+
+    @Override
+    public String adminDescription() {
+        return "/duplicates - find and merge duplicate participants and competitions";
+    }
+
+    @Override
+    public List<AdminButton> adminButtons() {
+        return List.of(new AdminButton("Merge duplicates", "/" + command));
     }
 
     @Override

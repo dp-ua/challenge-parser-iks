@@ -1,5 +1,8 @@
 package com.dp_ua.iksparser.bot.command.impl.admin;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
 import com.dp_ua.iksparser.bot.command.AdminAccessCommand;
 import com.dp_ua.iksparser.bot.controller.BotController;
@@ -42,6 +45,19 @@ public class CommandUpdate extends AdminAccessCommand {
         } catch (ParsingException e) {
             log.error("Error while updating competitions list", e);
         }
+    }
+
+    @Override
+    public String adminDescription() {
+        return "/update <year> - reload the list of competitions of the year from the site (days and events are not loaded)";
+    }
+
+    @Override
+    public List<AdminButton> adminButtons() {
+        var year = LocalDate.now().getYear();
+        return List.of(
+                new AdminButton("Update list " + year, "/" + command + " " + year),
+                new AdminButton("Update list " + (year + 1), "/" + command + " " + (year + 1)));
     }
 
     @Override
