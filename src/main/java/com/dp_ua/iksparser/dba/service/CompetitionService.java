@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
@@ -22,13 +21,11 @@ import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-import org.springframework.util.CollectionUtils;
 
 import com.dp_ua.iksparser.dba.dto.CompetitionDto;
 import com.dp_ua.iksparser.dba.dto.CompetitionFilter;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.CompetitionStatus;
-import com.dp_ua.iksparser.dba.entity.DayEntity;
 import com.dp_ua.iksparser.dba.entity.HeatLineEntity;
 import com.dp_ua.iksparser.dba.entity.ParticipantEntity;
 import com.dp_ua.iksparser.dba.repo.CompetitionRepo;
@@ -46,6 +43,7 @@ public class CompetitionService {
     private final CompetitionRepo repo;
     private final PageableService pageableService;
     private final DayService dayService;
+    private final CompetitionDaysCleaner daysCleaner;
 
     public List<CompetitionEntity> findAllOrderByUpdated() {
         return repo.findAllByOrderByUpdated();
@@ -221,15 +219,7 @@ public class CompetitionService {
      * @param competition The competition entity whose days should be cleared
      */
     private void clearCompetitionDays(CompetitionEntity competition) {
-        if (!CollectionUtils.isEmpty(competition.getDays())) {
-            var daysToRemove = new ArrayList<>(competition.getDays());
-
-            for (DayEntity day : daysToRemove) {
-                day.setCompetition(null);
-            }
-
-            competition.getDays().clear();
-        }
+        daysCleaner.removeAllDays(competition);
     }
 
     public CompetitionDto toDTO(CompetitionEntity competition) {

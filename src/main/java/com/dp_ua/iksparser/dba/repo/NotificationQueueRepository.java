@@ -57,6 +57,14 @@ public interface NotificationQueueRepository extends JpaRepository<NotificationQ
     int deleteByProcessedAtBefore(@Param("date") LocalDateTime date);
 
     /**
+     * Deletes the notifications (any status) of all heat lines that belong to the given days; the lines are going away
+     */
+    @Modifying
+    @Query("DELETE FROM NotificationQueueEntity n WHERE n.heatLine.id IN " +
+            "(SELECT hl.id FROM HeatLineEntity hl WHERE hl.heat.event.day.id IN :dayIds)")
+    int deleteByDayIds(@Param("dayIds") List<Long> dayIds);
+
+    /**
      * Count notifications by status
      */
     long countByStatus(NotificationStatus status);

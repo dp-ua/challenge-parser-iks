@@ -225,6 +225,22 @@ class DataUpdateServiceEventsTest {
     }
 
     @Test
+    @DisplayName("a day renamed on the site keeps its identity: one day with the new label, no second day")
+    void renamedDay_isUpdatedNotDuplicated() throws Throwable {
+        var storedDay = day(1, "Day 3");
+        storedDay.addEvent(eventWithStartList());
+        competition.addDay(storedDay);
+        siteHasEvents(eventWithStartList());
+
+        service.update(COMPETITION_ID);
+
+        assertThat(competition.getDays()).containsExactly(storedDay);
+        assertThat(storedDay).usingRecursiveComparison()
+                .ignoringFields("id", "created", "updated", "events", "competition")
+                .isEqualTo(day(1));
+    }
+
+    @Test
     @DisplayName("a day whose events cannot be parsed is skipped, the update still succeeds")
     void eventParsingFailure_doesNotFailUpdate() throws Throwable {
         when(competitionParser.getUnsavedEvents(any(), any())).thenThrow(new IllegalStateException("bad markup"));

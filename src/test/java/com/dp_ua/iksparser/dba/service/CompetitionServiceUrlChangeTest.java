@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static com.dp_ua.iksparser.testdata.CompetitionTestUtils.competition;
@@ -25,6 +27,7 @@ import static com.dp_ua.iksparser.testdata.DayTestUtils.day;
 import com.dp_ua.iksparser.dba.entity.CompetitionEntity;
 import com.dp_ua.iksparser.dba.entity.DayEntity;
 import com.dp_ua.iksparser.dba.repo.CompetitionRepo;
+import com.dp_ua.iksparser.dba.repo.NotificationQueueRepository;
 import com.dp_ua.iksparser.service.PageableService;
 import com.dp_ua.iksparser.service.SqlPreprocessorService;
 
@@ -46,6 +49,9 @@ class CompetitionServiceUrlChangeTest {
 
     @Mock
     private DayService dayService;
+
+    @Spy
+    private CompetitionDaysCleaner daysCleaner = new CompetitionDaysCleaner(mock(NotificationQueueRepository.class));
 
     @InjectMocks
     private CompetitionService competitionService;

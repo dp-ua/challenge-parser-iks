@@ -43,7 +43,7 @@ class CompetitionServiceFilterTest {
     @BeforeEach
     void setUp() {
         repo = mock(CompetitionRepo.class);
-        service = new CompetitionService(repo, new PageableService(), mock(DayService.class));
+        service = new CompetitionService(repo, new PageableService(), mock(DayService.class), mock(CompetitionDaysCleaner.class));
     }
 
     private static CompetitionEntity competition(long id, String name, String beginDate, String status) {

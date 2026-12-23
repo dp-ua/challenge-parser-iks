@@ -38,7 +38,7 @@ public class CompetitionEntity extends DomainElement {
     private String url;
     private Integer failedUpdateDays;
     private LocalDate lastFailedUpdateDate;
-    @OneToMany(mappedBy = "competition", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "competition", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DayEntity> days;
 
     @Override
