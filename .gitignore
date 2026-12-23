@@ -19,3 +19,6 @@ docs/codemie/
 docs/superpowers/
 # temporary checks of the assistant
 src/test/java/com/dp_ua/iksparser/tmpcheck/
+
+# IDE project files
+*.iml
