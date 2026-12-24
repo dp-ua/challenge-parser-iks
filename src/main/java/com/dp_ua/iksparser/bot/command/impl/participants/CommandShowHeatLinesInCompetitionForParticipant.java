@@ -4,6 +4,7 @@ import static com.dp_ua.iksparser.bot.Icon.ATHLETE;
 
 import org.springframework.stereotype.Component;
 
+import com.dp_ua.iksparser.bot.abilities.action.ActionController;
 import com.dp_ua.iksparser.bot.abilities.action.ActionType;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
 import com.dp_ua.iksparser.bot.command.BaseCommand;
@@ -19,6 +20,7 @@ import lombok.ToString;
 public class CommandShowHeatLinesInCompetitionForParticipant extends BaseCommand {
     private static final String COMMAND = "shlcfp"; // show heat lines in competition for participant
     private final CompetitionFacade competitionFacade;
+    private final ActionController actionController;
 
     @Override
     public String command() {
@@ -35,6 +37,7 @@ public class CommandShowHeatLinesInCompetitionForParticipant extends BaseCommand
         var chatId = message.getChatId();
         var editMessageId = message.getEditMessageId();
         var text = message.getMessageText();
+        actionController.performIfPresent(chatId, getCommandArgumentString(text));
         long participantId = Long.parseLong(parseArgumentFromFullText(text, CommandArgumentName.PARTICIPANT_ID));
         long competitionId = Long.parseLong(parseArgumentFromFullText(text, CommandArgumentName.COMPETITION_ID));
 

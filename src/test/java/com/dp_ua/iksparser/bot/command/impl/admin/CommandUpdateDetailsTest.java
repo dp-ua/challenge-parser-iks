@@ -16,7 +16,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
-import com.dp_ua.iksparser.bot.abilities.action.ActionController;
 import com.dp_ua.iksparser.bot.controller.BotController;
 import com.dp_ua.iksparser.configuration.TelegramBotProperties;
 import com.dp_ua.iksparser.service.cron.CronCompetitionUpdater;
@@ -36,8 +35,6 @@ class CommandUpdateDetailsTest {
     private TelegramBotProperties botProperties;
     @Mock
     private ApplicationEventPublisher publisher;
-    @Mock
-    private ActionController actionController;
     @InjectMocks
     private CommandUpdateDetails command;
 

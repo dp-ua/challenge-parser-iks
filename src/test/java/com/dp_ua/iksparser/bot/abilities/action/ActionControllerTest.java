@@ -8,14 +8,19 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 
 import com.dp_ua.iksparser.bot.abilities.subscribe.SubscribeFacade;
+import com.dp_ua.iksparser.bot.event.SendMessageEvent;
 import com.dp_ua.iksparser.dba.service.ParticipantService;
 import com.dp_ua.iksparser.service.JsonReader;
 
@@ -28,13 +33,15 @@ class ActionControllerTest {
 
     private SubscribeFacade subscriptions;
     private ParticipantService participantService;
+    private ApplicationEventPublisher publisher;
     private ActionController controller;
 
     @BeforeEach
     void setUp() {
         subscriptions = mock(SubscribeFacade.class);
         participantService = mock(ParticipantService.class);
-        controller = new ActionController(new JsonReader(), subscriptions, participantService);
+        publisher = mock(ApplicationEventPublisher.class);
+        controller = new ActionController(new JsonReader(), subscriptions, participantService, publisher);
     }
 
     @Test
@@ -89,5 +96,46 @@ class ActionControllerTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining(String.valueOf(PARTICIPANT_ID));
         verify(subscriptions, never()).subscribe(anyString(), any());
+    }
+
+    @Test
+    void performIfPresent_performsTheActionOfTheArguments() {
+        var ivan = participant(PARTICIPANT_ID);
+        when(participantService.findById(PARTICIPANT_ID)).thenReturn(Optional.of(ivan));
+
+        controller.performIfPresent(USER, SUBSCRIBE);
+
+        verify(subscriptions).subscribe(USER, ivan);
+        verifyNoInteractions(publisher);
+    }
+
+    @Test
+    void performIfPresent_withoutAction_doesNothing() {
+        controller.performIfPresent(USER, "{\"pg\":\"1\",\"pi\":\"5\"}");
+
+        verifyNoInteractions(subscriptions, participantService, publisher);
+    }
+
+    @Test
+    void performIfPresent_unknownParticipant_tellsTheUser() {
+        when(participantService.findById(PARTICIPANT_ID)).thenReturn(Optional.empty());
+
+        controller.performIfPresent(USER, SUBSCRIBE);
+
+        var captor = ArgumentCaptor.forClass(SendMessageEvent.class);
+        verify(publisher).publishEvent(captor.capture());
+        var sent = (SendMessage) captor.getValue().getMessage();
+        assertThat(sent.getChatId()).isEqualTo(USER);
+        assertThat(sent.getText()).isEqualTo(ActionController.ACTION_FAILED_TEXT);
+        verify(subscriptions, never()).subscribe(anyString(), any());
+    }
+
+    @Test
+    void performIfPresent_unexpectedFailure_isNotHidden() {
+        when(participantService.findById(PARTICIPANT_ID)).thenThrow(new IllegalStateException("db is down"));
+
+        assertThatThrownBy(() -> controller.performIfPresent(USER, SUBSCRIBE))
+                .isInstanceOf(IllegalStateException.class);
+        verifyNoInteractions(publisher);
     }
 }

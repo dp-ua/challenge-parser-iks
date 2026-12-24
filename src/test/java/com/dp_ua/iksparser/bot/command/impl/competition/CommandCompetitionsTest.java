@@ -81,7 +81,7 @@ class CommandCompetitionsTest {
 
     @Test
     void menuCallbacksDoNotUseTheSubscriptionActionKey() {
-        var actionController = new ActionController(jsonReader, null, null);
+        var actionController = new ActionController(jsonReader, null, null, null);
 
         for (var action : CompetitionListAction.values()) {
             assertThat(actionController.getActionType(CommandCompetitions.getCallbackCommand(action))).isEmpty();

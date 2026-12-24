@@ -13,7 +13,6 @@ import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 
-import com.dp_ua.iksparser.bot.abilities.action.ActionController;
 import com.dp_ua.iksparser.bot.abilities.action.ActionType;
 import com.dp_ua.iksparser.bot.abilities.response.ResponseContainer;
 import com.dp_ua.iksparser.bot.abilities.response.ResponseContentFactory;
@@ -36,8 +35,6 @@ public abstract class BaseCommand implements CommandInterface {
     @Autowired
     protected ApplicationEventPublisher publisher;
     @Autowired
-    ActionController actionController;
-    @Autowired
     ResponseContentFactory responseContentFactory;
     @Autowired
     JsonReader jSonReader;
@@ -50,7 +47,6 @@ public abstract class BaseCommand implements CommandInterface {
     public void execute(Message message) {
         try {
             sendCallbackForMessage(message, getTextForCallBackAnswer(message));
-            performAction(message);
             perform(message);
         } catch (NotImplementedException e) {
             log.error("Not implemented yet: {}", e.getMessage());
@@ -67,17 +63,6 @@ public abstract class BaseCommand implements CommandInterface {
 
         var sendMessageEvent = SERVICE.getSendMessageEvent(chatId, null, container);
         publisher.publishEvent(sendMessageEvent);
-    }
-
-    private void performAction(Message message) {
-        try {
-            var arguments = getCommandArgumentString(message.getMessageText());
-            actionController.getActionType(arguments).ifPresent(actionType ->
-                    actionController.performAction(actionType, message.getChatId(), arguments)
-            );
-        } catch (Exception e) {
-            log.error("Error in performAction: {}", e.getMessage());
-        }
     }
 
     protected void sendCallbackForMessage(Message message, String text) {

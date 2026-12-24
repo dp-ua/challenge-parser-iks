@@ -17,7 +17,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
-import com.dp_ua.iksparser.bot.abilities.action.ActionController;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
 import com.dp_ua.iksparser.bot.controller.BotController;
 import com.dp_ua.iksparser.configuration.TelegramBotProperties;
@@ -37,8 +36,6 @@ class AdminCommandsTest {
         private TelegramBotProperties botProperties;
         @Mock
         private ApplicationEventPublisher publisher;
-        @Mock
-        private ActionController actionController;
         @InjectMocks
         private CommandSend command;
 
@@ -79,8 +76,6 @@ class AdminCommandsTest {
         private TelegramBotProperties botProperties;
         @Mock
         private ApplicationEventPublisher publisher;
-        @Mock
-        private ActionController actionController;
         @InjectMocks
         private CommandUpdate command;
 

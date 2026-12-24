@@ -51,7 +51,6 @@ class AdminAccessCommandTest {
         };
         command.publisher = publisher;
         command.botProperties = properties;
-        command.actionController = mock(com.dp_ua.iksparser.bot.abilities.action.ActionController.class);
     }
 
     private static Message message(String chatId, boolean callback) {
