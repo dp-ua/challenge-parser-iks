@@ -8,6 +8,8 @@ public enum CommandArgumentName {
     COMPETITION_ID("ci"),
     PAGE("pg"),
     ACTION("a"),
+    // "a" is the subscription action (ActionType) run by BaseCommand; the competitions menu has its own key
+    LIST_ACTION("la"),
     SEARCH("sh"),
     ;
     private final String value;
