@@ -24,6 +24,8 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Fixed
 
+- A failed subscribe or unsubscribe action (unknown participant) is now reported to the user and logged as a warning with
+  the cause instead of being swallowed in the log; the action runs only in the participant commands that use it.
 - Buttons of the competitions menu no longer produce `ERROR ... No enum constant ActionType` in the log: the menu has its
   own callback key `la` (the key `a` stays the subscription action), and the action parser ignores values it does not own.
 - A day of a competition is identified by its `dateId`: when the organizer renames a day on the site the stored day gets the
