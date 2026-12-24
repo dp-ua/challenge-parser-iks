@@ -54,6 +54,12 @@ class ActionControllerTest {
     }
 
     @Test
+    void getActionType_actionOfAnotherMenu_isEmpty() {
+        assertThat(controller.getActionType("{\"a\":\"f+\"}")).isEmpty();
+        assertThat(controller.getActionType("{\"a\":\"today\"}")).isEmpty();
+    }
+
+    @Test
     void subscribe_subscribesTheUserToTheParticipant() {
         var ivan = participant(PARTICIPANT_ID);
         when(participantService.findById(PARTICIPANT_ID)).thenReturn(Optional.of(ivan));
