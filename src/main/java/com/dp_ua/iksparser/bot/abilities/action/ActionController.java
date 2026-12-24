@@ -3,6 +3,7 @@ package com.dp_ua.iksparser.bot.abilities.action;
 import static com.dp_ua.iksparser.bot.command.CommandArgumentName.ACTION;
 import static com.dp_ua.iksparser.bot.command.CommandArgumentName.PARTICIPANT_ID;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 import org.json.JSONException;
@@ -49,7 +50,10 @@ public class ActionController {
         try {
             var action = jsonReader.getVal(text, ACTION.getValue());
             log.debug("ActionController: action: {}, text: {}", action, text);
-            return Optional.of(ActionType.valueOf(action));
+            // the "a" key is shared with other menus (competition filters): their values are not ours
+            return Arrays.stream(ActionType.values())
+                    .filter(type -> type.name().equals(action))
+                    .findFirst();
         } catch (JSONException e) {
             log.debug("ActionController: No action found in text: {}", text);
             return Optional.empty();

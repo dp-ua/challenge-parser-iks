@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.dp_ua.iksparser.bot.abilities.action.ActionController;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionFacade;
 import com.dp_ua.iksparser.bot.abilities.competition.CompetitionListAction;
 import com.dp_ua.iksparser.service.JsonReader;
@@ -73,9 +74,19 @@ class CommandCompetitionsTest {
 
     @Test
     void unknownActionStartsFromScratch() {
-        command.perform(message("/competitions {\"a\":\"zzz\"}"));
+        command.perform(message("/competitions {\"la\":\"zzz\"}"));
 
         verify(competitionFacade).showCompetitions(CHAT, CompetitionListAction.RESET, DEFAULT_NO_PAGE_ARGUMENT, EDIT_MESSAGE_ID);
+    }
+
+    @Test
+    void menuCallbacksDoNotUseTheSubscriptionActionKey() {
+        var actionController = new ActionController(jsonReader, null, null);
+
+        for (var action : CompetitionListAction.values()) {
+            assertThat(actionController.getActionType(CommandCompetitions.getCallbackCommand(action))).isEmpty();
+            assertThat(CommandCompetitions.getCallbackCommand(action)).doesNotContain("\"a\":");
+        }
     }
 
     @Test

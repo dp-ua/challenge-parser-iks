@@ -9,7 +9,7 @@ import lombok.ToString;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import static com.dp_ua.iksparser.bot.command.CommandArgumentName.ACTION;
+import static com.dp_ua.iksparser.bot.command.CommandArgumentName.LIST_ACTION;
 import static com.dp_ua.iksparser.bot.command.CommandArgumentName.PAGE;
 
 
@@ -51,7 +51,7 @@ public class CommandCompetitions extends BaseCommand {
 
     private CompetitionListAction getAction(Message message, int page) {
         try {
-            var code = parseArgumentFromFullText(message.getMessageText(), ACTION);
+            var code = parseArgumentFromFullText(message.getMessageText(), LIST_ACTION);
             return CompetitionListAction.fromCode(code).orElse(CompetitionListAction.RESET);
         } catch (Exception e) {
             return page == DEFAULT_NO_PAGE_ARGUMENT ? CompetitionListAction.RESET : CompetitionListAction.PAGE;
@@ -78,7 +78,7 @@ public class CommandCompetitions extends BaseCommand {
         return SLASH +
                 command +
                 BRACKET_OPEN +
-                paramObject(ACTION, action.getCode()) +
+                paramObject(LIST_ACTION, action.getCode()) +
                 BRACKET_CLOSE;
     }
 
