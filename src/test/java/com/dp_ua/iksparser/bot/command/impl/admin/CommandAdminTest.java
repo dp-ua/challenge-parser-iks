@@ -22,7 +22,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 
-import com.dp_ua.iksparser.bot.abilities.action.ActionController;
 import com.dp_ua.iksparser.bot.command.AdminAccessCommand;
 import com.dp_ua.iksparser.bot.command.CommandInterface;
 import com.dp_ua.iksparser.bot.command.CommandProvider;
@@ -40,8 +39,6 @@ class CommandAdminTest {
     private TelegramBotProperties botProperties;
     @Mock
     private ApplicationEventPublisher publisher;
-    @Mock
-    private ActionController actionController;
     @InjectMocks
     private CommandAdmin command;
 

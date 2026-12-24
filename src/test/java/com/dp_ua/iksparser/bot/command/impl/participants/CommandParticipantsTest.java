@@ -13,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.dp_ua.iksparser.bot.abilities.action.ActionController;
 import com.dp_ua.iksparser.bot.abilities.participant.ParticipantFacade;
 
 @ExtendWith(MockitoExtension.class)
@@ -20,6 +21,8 @@ class CommandParticipantsTest {
 
     @Mock
     private ParticipantFacade participantsFacade;
+    @Mock
+    private ActionController actionController;
     @InjectMocks
     private CommandParticipants command;
     @InjectMocks
