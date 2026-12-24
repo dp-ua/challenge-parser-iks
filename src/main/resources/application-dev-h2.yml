@@ -10,6 +10,9 @@ management:
 spring:
   config:
     import: application-common.yml
+  flyway:
+    # the migrations are PostgreSQL scripts; in-memory H2 gets its schema from the entities
+    enabled: false
   datasource:
     url: jdbc:h2:mem:mydb
     driverClassName: org.h2.Driver
