@@ -24,6 +24,8 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Fixed
 
+- Buttons of the competitions menu no longer produce `ERROR ... No enum constant ActionType` in the log: the participant
+  action parser ignores values of the shared `a` key that it does not own.
 - A day of a competition is identified by its `dateId`: when the organizer renames a day on the site the stored day gets the
   new labels instead of a second day with the same date appearing next to it.
 - A changed competition URL now deletes the old days with their events, heats and heat lines (they were only detached
