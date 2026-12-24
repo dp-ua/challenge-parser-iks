@@ -32,7 +32,7 @@ docker exec iks-db psql -U <user> -d iks_db -c "select id,name,url,status,begin_
 curl -sI "<url>" | head -5                   # отвечает ли сайт
 ```
 
-Имена таблиц и колонок свериться по схеме: они создаются Hibernate (`ddl-auto: update`).
+Имена таблиц и колонок свериться по схеме: `src/main/resources/db/migration` (Flyway) и сущности `dba/entity`.
 
 ## "Кривые" дни (шаг 3.3a, только чтение)
 
@@ -43,7 +43,7 @@ $PSQL "select competition_id, date_id, count(*) from day_entity where competitio
 $PSQL "select count(*) as empty_days from day_entity d where not exists (select 1 from event_entity e where e.day_id=d.id);"
 ```
 
-Имена таблиц и колонок сверить по схеме (Hibernate); результат записать в `docs/done.md`.
+Имена таблиц и колонок сверить по схеме (`db/migration`, сущности); результат записать в `docs/done.md`.
 
 ## Состояние контейнеров
 

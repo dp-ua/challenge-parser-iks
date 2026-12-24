@@ -13,7 +13,8 @@ docker exec -it docker-db-1 psql -U <TEST_DB_USERNAME> -d postgres -c "CREATE DA
 docker exec -it docker-db-1 psql -U <TEST_DB_USERNAME> -d postgres -c "\l"
 ```
 
-Таблицы создаёт приложение при старте (`ddl-auto: update`; после шага 8.2 их создаёт Flyway, см. `schema-migrations.md`). JVM запускать с `-Duser.timezone=UTC`. Если у пользователя нет права `CREATEDB`, выполнить команду
+Таблицы создаёт Flyway при старте приложения (`ddl-auto: validate`, см. `schema-migrations.md`; существующая БД получает baseline
+без пересоздания). JVM запускать с `-Duser.timezone=UTC`. Если у пользователя нет права `CREATEDB`, выполнить команду
 от пользователя `postgres`.
 
 Чистый отдельный контейнер вместо общего:
