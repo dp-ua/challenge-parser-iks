@@ -43,6 +43,10 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Changed
 
+- The database schema is now managed by Flyway migrations (`db/migration`); Hibernate only validates it (`ddl-auto: validate`).
+  The existing schema is the baseline (version 1); the unused table `update_status_entity` (a leftover of the removed update
+  journal) is dropped by `V2`. Tests and the `dev-h2` profile run without Flyway.
+
 - Telegram Bots library 6.9.0 -> 10.3.0 (`telegrambots-longpolling` + `telegrambots-client`): updates are received by a
   long polling consumer, requests go through `TelegramClient`; a user who blocked the bot is still recognised although
   the library now puts the method name before the Telegram description.

@@ -36,7 +36,7 @@
 
 ## 3. Ограничения (из кода)
 
-- Схема создаётся `ddl-auto: update`; Flyway/Liquibase нет → миграция данных кодом.
+- Схему меняют миграции Flyway (`V3` и дальше для шага 5; `ddl-auto: validate`), данные переносит код (`/coachmigrate`).
 - `CoachEntity.equals/hashCode` по `name`; `CoachService.findByName` берёт первую запись из нескольких.
 - `heatline_coach` (ManyToMany `HeatLineEntity.coaches`) остаётся как есть.
 - Admin-инфраструктура: `AdminAccessCommand`, `TelegramBotProperties.adminId` (один админ),

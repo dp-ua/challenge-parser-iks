@@ -1,4 +1,7 @@
 spring:
+  flyway:
+    # the migrations are PostgreSQL scripts; tests build the schema from the entities on H2
+    enabled: false
   profiles:
     active: test
   jpa:
