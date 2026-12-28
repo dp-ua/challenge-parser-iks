@@ -43,6 +43,8 @@ version in `pom.xml` is `2.0-SNAPSHOT`.
 
 ### Changed
 
+- Removed the explicit `PostgreSQLDialect` from the `prod` and `dev-postgres` profiles (Hibernate detects it; no more HHH90000025 warning).
+
 - The database schema is now managed by Flyway migrations (`db/migration`); Hibernate only validates it (`ddl-auto: validate`).
   The existing schema is the baseline (version 1); the unused table `update_status_entity` (a leftover of the removed update
   journal) is dropped by `V2`. Tests and the `dev-h2` profile run without Flyway.
