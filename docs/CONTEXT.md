@@ -136,7 +136,9 @@ mvn verify                                # tests + JaCoCo check (CI runs this)
 - Prod: one Linux host with Docker; containers `iks-bot` (this app, port 8181), `iks-db` (PostgreSQL 14),
   `nginx-reverse-proxy`, `certbot`, `pgadmin4_container`, plus unrelated bots. Profile `prod`. Environment variables:
   `IKS_TELEGRAM_BOT_NAME`, `IKS_TELEGRAM_ADMIN_ID`, `IKS_DB_USERNAME`, `IKS_DB_PASSWORD`, token variables of the profile.
-- Logs on the host: `/home/dp_ua/bots/logs/iks-bot/file.log` (rolled daily, `logs/` is gitignored locally).
+- Logs: the container writes `/app/logs/file.log` (volume `iks-bot_bot-data`, UTC, rolled daily at 00:00 UTC, 7 days kept); a root cron
+  copies the volume to `/home/dp_ua/bots/logs/iks-bot/` every 15 minutes (`docs/ops/copy-logs.sh`). Right after a deploy read
+  `docker exec iks-bot ... /app/logs/file.log`, not the copy. `logs/` is gitignored locally.
 - Build and deploy: `deploy/01-build.sh` (docker image `iks-bot:latest`), `deploy/02-run.sh`, `deploy/docker-compose.yml`.
   Details and the log recipes: `docs/ops/`.
 

@@ -1,6 +1,19 @@
 # Продакшн: как смотреть логи и состояние
 
 Хост: Linux + Docker. Контейнеры: `iks-bot` (приложение, порт 8181), `iks-db` (PostgreSQL 14), `nginx-reverse-proxy`.
+**Где лог.** Приложение пишет в именованный том `iks-bot_bot-data` (`/var/lib/docker/volumes/iks-bot_bot-data/_data`, в контейнере
+`/app/logs`). Каталог `/home/dp_ua/bots/logs/iks-bot/` ниже - копия: root-cron каждые 15 минут запускает `copy_logs.sh`
+(текст в `docs/ops/copy-logs.sh`), копия отстаёт до 15 минут, старые архивы там остаются дольше 7 дней, а время файлов - время
+копирования. Сразу после деплоя или перезапуска `grep` по копии ничего не покажет: смотреть настоящий файл:
+
+```bash
+docker exec iks-bot grep -E "ERROR|Migrating schema" /app/logs/file.log | tail
+docker logs iks-bot 2>&1 | tail -50
+```
+
+**Время в логе - UTC** (контейнер), на хосте CET: старт в 11:11 в логе это 12:11 по `date` на хосте. Спринговая ротация: архив
+дня создаётся в 00:00 UTC, хранится 7 дней.
+
 Лог приложения: `/home/dp_ua/bots/logs/iks-bot/file.log` (посуточные архивы рядом). Только чтение; на проде ничего не
 меняем руками.
 
